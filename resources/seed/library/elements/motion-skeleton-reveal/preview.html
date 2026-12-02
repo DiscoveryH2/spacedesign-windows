@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.sk { position: relative; width: 320px; padding: 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
+.sk .row { display: flex; gap: 12px; align-items: center; }
+.sk .layer { transition: none; }
+.sk .ghost { animation: sk-ghost 4s ease infinite; }
+.sk .real { position: absolute; inset: 16px; animation: sk-real 4s ease infinite; }
+.sk .b { background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%); background-size: 200% 100%; animation: sk-shine 1.2s linear infinite; border-radius: 6px; }
+.sk img, .sk .av { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+@keyframes sk-shine { to { background-position: -200% 0; } }
+@keyframes sk-ghost { 0%, 45% { opacity: 1; } 55%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sk-real { 0%, 45% { opacity: 0; transform: translateY(4px); } 55%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }</style><div class="sk">
+  <div class="ghost">
+    <div class="row"><div class="b av"></div><div style="flex:1"><div class="b" style="height:12px;width:60%"></div><div class="b" style="height:10px;width:40%;margin-top:8px"></div></div></div>
+    <div class="b" style="height:110px;margin-top:14px;border-radius:10px"></div>
+  </div>
+  <div class="real">
+    <div class="row"><div class="av" style="background:linear-gradient(135deg,var(--primary),var(--secondary))"></div><div><b style="font-size:14px">林夏</b><div style="font-size:12px;color:var(--muted)">刚刚分享了一个原型</div></div></div>
+    <div style="height:110px;margin-top:14px;border-radius:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 18%,var(--bg)),color-mix(in srgb,var(--secondary) 22%,var(--bg)))"></div>
+  </div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

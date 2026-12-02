@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="text-align:center;max-width:360px;padding:36px;border:1px dashed var(--border);border-radius:14px;background:var(--bg)">
+  <div style="width:56px;height:56px;margin:0 auto 16px;border-radius:14px;background:var(--surface-muted);display:flex;align-items:center;justify-content:center">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 12v5M9.5 14.5h5"/></svg>
+  </div>
+  <h3 style="font-size:16px;font-weight:600">还没有项目</h3>
+  <p style="color:var(--muted);font-size:13px;margin:6px 0 18px">新建一个项目，或者从模板开始，几分钟就能跑起来。</p>
+  <div style="display:flex;gap:8px;justify-content:center">
+    <a href="#" style="background:var(--primary);color:var(--primary-text);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none">新建项目</a>
+    <a href="#" style="color:var(--text);padding:8px 12px;font-size:13px;text-decoration:none">浏览模板</a>
+  </div>
+</div></div></body></html>

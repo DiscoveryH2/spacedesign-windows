@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:300px;height:520px;border-radius:34px;background:#0b0b0c;padding:8px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)">
+  <div style="height:100%;border-radius:27px;background:var(--bg);padding:22px;display:flex;flex-direction:column">
+    <div style="text-align:right;font-size:13px;color:var(--muted)">跳过</div>
+    <div style="flex:1;display:grid;place-items:center">
+      <div style="position:relative;width:180px;height:180px">
+        <div style="position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--primary) 14%,var(--bg))"></div>
+        <div style="position:absolute;left:30px;top:44px;width:96px;height:120px;border-radius:14px;background:var(--bg);box-shadow:0 12px 30px -12px rgba(0,0,0,.3);transform:rotate(-8deg)"></div>
+        <div style="position:absolute;left:66px;top:30px;width:96px;height:120px;border-radius:14px;background:var(--primary);box-shadow:0 12px 30px -12px rgba(0,0,0,.35);transform:rotate(6deg)"></div>
+      </div>
+    </div>
+    <div style="font-size:22px;font-weight:800;letter-spacing:-.02em">挑一套风格</div>
+    <div style="font-size:13.5px;color:var(--muted);margin:8px 0 18px">原型会照着它的配色、字体和组件来画。</div>
+    <div style="display:flex;gap:6px;margin-bottom:18px"><span style="width:20px;height:6px;border-radius:3px;background:var(--primary)"></span><span style="width:6px;height:6px;border-radius:3px;background:var(--border)"></span><span style="width:6px;height:6px;border-radius:3px;background:var(--border)"></span></div>
+    <div style="text-align:center;padding:14px;border-radius:14px;background:var(--primary);color:var(--primary-text);font-weight:600">下一步</div>
+  </div>
+</div></div></body></html>

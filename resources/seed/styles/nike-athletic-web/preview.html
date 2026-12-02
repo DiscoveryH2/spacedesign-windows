@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:12 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nike 运动大字报官网</title>
+<style>
+:root{--primary:#111111;--on-primary:#FFFFFF;--accent:#D30005;--bg:#FFFFFF;--surface:#F5F5F5;--muted:#EBEBEB;--text:#111111;--text2:#6B6B6D;--line:#E5E5E5;--r-sm:18px;--r-md:24px;--r-lg:30px;--r-btn:9999px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.promo{height:36px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.nav{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-weight:600}
+.nav .mid{display:flex;gap:24px}
+.marquee{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;font-weight:800;font-size:14px;letter-spacing:1px}
+.marquee div{display:inline-block;animation:mq 14s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.hero{position:relative;margin:24px 40px 0;height:430px;border-radius:0;overflow:hidden;background:#e9e9e9}
+.blob{position:absolute;right:-60px;top:-40px;width:560px;height:560px;border-radius:44% 56% 62% 38%/40% 44% 56% 60%;background:linear-gradient(140deg,#ff5a1f,#d30005 55%,#7a0003);animation:morph 8s ease-in-out infinite}
+@keyframes morph{50%{border-radius:58% 42% 38% 62%/60% 52% 48% 40%;transform:rotate(8deg)}}
+.shoe{position:absolute;right:120px;top:150px;width:330px;height:120px;border-radius:120px 40px 30px 90px/90px 40px 30px 60px;background:linear-gradient(170deg,#fff,#d9d9d9);box-shadow:0 40px 40px -20px rgba(0,0,0,.45);transform:rotate(-12deg);animation:hop 2.6s ease-in-out infinite}
+@keyframes hop{50%{transform:rotate(-12deg) translateY(-14px)}}
+.head{position:absolute;left:40px;bottom:40px}
+.head h1{font-size:96px;line-height:.86;font-weight:900;text-transform:uppercase;letter-spacing:-2px;font-stretch:condensed}
+.head p{margin:14px 0 18px;font-size:16px}
+.pill{display:inline-block;padding:10px 22px;border-radius:var(--r-btn);font-weight:600;margin-right:8px}
+.pill.b{background:#111;color:#fff}.pill.w{background:#fff;color:#111}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 40px 40px}
+.card .img{height:200px;background:var(--surface);border-radius:var(--r-sm);position:relative;overflow:hidden}
+.card .img i{position:absolute;left:18%;top:38%;width:64%;height:30%;border-radius:60px 20px 14px 40px;background:linear-gradient(170deg,#fff,#cfcfcf);transform:rotate(-10deg);transition:transform .4s}
+.card:hover .img i{transform:rotate(-4deg) scale(1.06)}
+.card b{display:block;margin-top:10px}.card span{color:var(--text2);font-size:14px}.card em{color:#d30005;font-style:normal;font-size:14px;font-weight:600}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<div class="promo">会员免运费 · 30 天无忧退换</div>
+<nav class="nav"><b style="letter-spacing:2px">STRIDE</b><div class="mid"><span>新品</span><span>男子</span><span>女子</span><span>儿童</span><span>折扣</span></div><span>购物袋</span></nav>
+<div class="marquee"><div>MOVE ON · 动起来 · 跑出你的节奏 · MOVE ON · 动起来 · 跑出你的节奏 · MOVE ON · 动起来 · 跑出你的节奏 · MOVE ON · 动起来 · 跑出你的节奏 · </div></div>
+<section class="hero">
+  <div class="blob"></div><div class="shoe"></div>
+  <div class="head"><h1 class="up">跑得<br>更远</h1><p class="up d1">全新缓震跑鞋，每一步都更轻。</p><div class="up d2"><a class="pill b">立即购买</a><a class="pill w">了解更多</a></div></div>
+</section>
+<section class="grid">
+  <div class="card up d2"><div class="img"><i></i></div><b>疾速跑鞋</b><span>男子公路跑步鞋</span><br><em>¥ 899</em></div>
+  <div class="card up d3"><div class="img"><i></i></div><b>缓震训练鞋</b><span>女子训练鞋</span><br><b>¥ 1,099</b></div>
+  <div class="card up d4"><div class="img"><i></i></div><b>街头篮球鞋</b><span>男子篮球鞋</span><br><b>¥ 1,299</b></div>
+  <div class="card up d5"><div class="img"><i></i></div><b>轻量运动鞋</b><span>大童运动鞋</span><br><em>¥ 499</em></div>
+</section>
+<!-- 风格来源：getdesign.md · VoltAgent/awesome-design-md，示例页面为重新绘制 -->
+</body></html>

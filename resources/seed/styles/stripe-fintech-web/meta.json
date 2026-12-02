@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Stripe 科技金融控制台",
+  "palette" : [
+    "#635BFF",
+    "#F6F9FC",
+    "#FFFFFF",
+    "#0A2540"
+  ],
+  "platform" : "web",
+  "slug" : "stripe-fintech-web",
+  "sourceName" : "参考 Stripe 金融科技设计语言",
+  "sourceURL" : "https://stripe.com",
+  "subtitle" : "靛紫蓝主色、冰白画布配柔影白卡与青绿辅色，适合支付计费、SaaS 营收与金融科技后台",
+  "tags" : [
+    "科技金融",
+    "靛紫蓝",
+    "柔影卡片"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

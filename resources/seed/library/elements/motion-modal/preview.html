@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes dim-in { from { opacity: 0; } to { opacity: 1; } }
+.play .mask { animation: dim-in 180ms ease-out both; }
+.play .dialog { animation: pop-in 200ms cubic-bezier(0.2, 0, 0, 1) both; }</style><div class="play" data-replay style="position:relative;width:440px;height:260px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--surface)">
+<div class="mask" style="position:absolute;inset:0;background:rgba(0,0,0,.32)"></div>
+<div class="dialog" style="position:absolute;left:50%;top:50%;margin:-80px 0 0 -150px;width:300px;background:var(--bg);border-radius:12px;padding:20px;box-shadow:0 20px 40px -12px rgba(0,0,0,.3)"><b>删除这个项目？</b><p style="color:var(--muted);font-size:13px;margin:8px 0 16px">删除后可以在回收站找回。</p><div style="display:flex;gap:8px;justify-content:flex-end"><span style="padding:7px 14px;border:1px solid var(--border);border-radius:8px">取消</span><span style="padding:7px 14px;background:#E5484D;color:#fff;border-radius:8px">删除</span></div></div></div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

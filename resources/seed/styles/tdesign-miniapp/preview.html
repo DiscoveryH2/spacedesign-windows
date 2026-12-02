@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>TDesign 微信小程序版 示例页面</title>
+<style>
+:root {
+  --primary: #0052D9;
+  --primary-text: #FFFFFF;
+  --secondary: #2BA471;
+  --bg: #F6F6F6;
+  --surface: #FFFFFF;
+  --surface-muted: #F3F3F3;
+  --sidebar: #FFFFFF;
+  --text: #181818;
+  --muted: #5E5E5E;
+  --border: #E7E7E7;
+  --success: #2BA471;
+  --warning: #E37318;
+  --danger: #D54941;
+  --r-sm: 6px;
+  --r-md: 9px;
+  --r-lg: 12px;
+  --r-btn: 999px;
+  --card-border: 1px solid transparent;
+  --card-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav {
+  background: var(--surface); height: 48px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+}
+.mp-title { font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.mp-capsule {
+  position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  display: flex; align-items: center; gap: 7px;
+}
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.mp-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto;
+  background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; z-index: 25;
+}
+.sheet-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 18px 16px 24px;
+}
+.wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.member-card {
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 72%, #001B4D));
+  color: var(--primary-text); border-radius: var(--r-lg); padding: 16px;
+  box-shadow: var(--card-shadow);
+}
+.m-top { display: flex; justify-content: space-between; align-items: center; }
+.m-lv { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.18); font-weight: 600; }
+.m-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.m-num { font-size: 20px; font-weight: 700; }
+.m-lbl { font-size: 11px; opacity: 0.82; margin-top: 2px; }
+.pills { display: flex; gap: 6px; overflow-x: auto; }
+.pill {
+  padding: 6px 13px; border-radius: var(--r-btn); border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+}
+.pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.ev-card {
+  background: var(--surface); border: var(--card-border); border-radius: var(--r-lg);
+  padding: 14px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 10px;
+}
+.ev-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ev-cat { font-size: 11.5px; font-weight: 600; color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); padding: 2px 8px; border-radius: 999px; }
+.ev-title { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.ev-meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; }
+.ev-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+.ev-btn {
+  padding: 6px 14px; border-radius: var(--r-btn); border: none; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  background: var(--primary); color: var(--primary-text);
+}
+.ev-btn.joined { background: var(--surface-muted); color: var(--muted); }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.member-card{position:relative;overflow:hidden;animation:mpFadeUp .4s ease both}
+.member-card::after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:mpSheen 4.2s ease-in-out infinite;pointer-events:none}
+.card{animation:mpFadeUp .45s ease both}
+.card:nth-of-type(2){animation-delay:.08s}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">城市会员俱乐部</span>
+  <div class="mp-capsule" aria-label="微信胶囊">
+    <span class="mp-dots"><i></i><i></i><i></i></span>
+    <span class="mp-sep"></span>
+    <span class="mp-ring"></span>
+  </div>
+</header>
+<div class="wrap">
+  <section class="member-card">
+    <div class="m-top">
+      <div><div style="font-size:15px;font-weight:700">黑卡会员 · 周予安</div><div style="font-size:11.5px;opacity:0.8;margin-top:2px">TDesign MiniProgram</div></div>
+      <span class="m-lv">Lv.4 探索者</span>
+    </div>
+    <div class="m-stats">
+      <div><div class="m-num" id="pts">2,480</div><div class="m-lbl">可用积分</div></div>
+      <div><div class="m-num" id="joinedCount">1</div><div class="m-lbl">已报活动</div></div>
+      <div><div class="m-num">3</div><div class="m-lbl">权益券</div></div>
+    </div>
+  </section>
+  <div class="pills">
+    <button class="pill active" data-cat="all" onclick="setCat('all')">全部活动</button>
+    <button class="pill" data-cat="photo" onclick="setCat('photo')">摄影沙龙</button>
+    <button class="pill" data-cat="outdoor" onclick="setCat('outdoor')">城市徒步</button>
+    <button class="pill" data-cat="book" onclick="setCat('book')">读书分享</button>
+  </div>
+  <section class="cards" id="listBody"></section>
+</div>
+<footer class="mp-bottom">
+  <button class="btn-primary" style="width:100%;justify-content:center;padding:10px 16px;font-size:14.5px" onclick="openSheet()">核销会员入场码</button>
+</footer>
+<div class="sheet-mask" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" style="text-align:center">
+    <h2 style="font-size:16px;font-weight:600">会员入场凭证</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:4px">现场出示给工作人员扫码签到，可获 80 积分</p>
+    <div style="margin:16px auto;width:140px;height:140px;border-radius:12px;border:1px solid var(--border);background:var(--surface-muted);display:grid;place-items:center;font-family:monospace;font-size:12px;color:var(--muted)">VIP-2026-8841</div>
+    <button class="btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="closeSheet()">知道了</button>
+  </div>
+</div>
+<script>
+const EVENTS = [
+  { id: 1, cat: "photo", catName: "摄影沙龙", title: "傍晚街头光影扫街与色彩后期工作坊", time: "周六 16:00", loc: "安福路艺术空间", left: 4, price: "会员免费", joined: true },
+  { id: 2, cat: "outdoor", catName: "城市徒步", title: "滨江 8 公里晨跑与咖啡补给局", time: "周日 07:30", loc: "西岸美术馆北门", left: 7, price: "200 积分", joined: false },
+  { id: 3, cat: "book", catName: "读书分享", title: "《设计心理学》产品人周末圆桌共读", time: "下周六 14:00", loc: "衡山书局 2F", left: 3, price: "会员免费", joined: false }
+];
+let curCat = "all";
+function setCat(c) {
+  curCat = c;
+  document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("active", b.dataset.cat === c));
+  render();
+}
+function toggleJoin(id) {
+  const ev = EVENTS.find(x => x.id === id); if (!ev) return;
+  ev.joined = !ev.joined;
+  ev.left += ev.joined ? -1 : 1;
+  document.getElementById("joinedCount").textContent = EVENTS.filter(x => x.joined).length;
+  render();
+}
+function render() {
+  const rows = EVENTS.filter(e => curCat === "all" || e.cat === curCat);
+  document.getElementById("listBody").innerHTML = rows.map(e => `
+    <article class="ev-card">
+      <div class="ev-top"><span class="ev-cat">${e.catName}</span><span style="font-size:12px;color:var(--secondary);font-weight:600">仅剩 ${e.left} 席</span></div>
+      <div class="ev-title">${e.title}</div>
+      <div class="ev-meta"><span>${e.time}</span><span>${e.loc}</span></div>
+      <div class="ev-foot"><span style="font-weight:600;font-size:13.5px">${e.price}</span>
+        <button class="ev-btn ${e.joined ? 'joined' : ''}" onclick="toggleJoin(${e.id})">${e.joined ? '已报名' : '立即报名'}</button>
+      </div>
+    </article>`).join("");
+}
+function openSheet() { document.getElementById("sheet").classList.add("open"); }
+function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+render();
+</script></body></html>

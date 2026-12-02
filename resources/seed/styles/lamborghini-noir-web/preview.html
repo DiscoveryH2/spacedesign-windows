@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:12 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamborghini 黑金超跑官网</title>
+<style>
+:root{--primary:#FFC000;--on-primary:#000000;--accent:#FFFFFF;--bg:#000000;--surface:#181818;--muted:#202020;--text:#FFFFFF;--text2:#9E9E9E;--line:#2E2E2E;--r-sm:0px;--r-md:0px;--r-lg:0px;--r-btn:0px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue', Arial, 'PingFang SC', sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+body{text-transform:uppercase}
+.nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:26px 48px;font-size:12px;letter-spacing:3px;z-index:3}
+.hero{position:relative;height:100vh;min-height:720px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#1a1a1a,#000 60%)}
+.speed i{position:absolute;right:-300px;height:1px;background:linear-gradient(90deg,transparent,#fff);opacity:.5;animation:streak 1.8s linear infinite}
+@keyframes streak{to{transform:translateX(-140vw)}}
+svg.hex{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -260px}
+svg.hex polygon{fill:none;stroke:#ffc000;stroke-width:1.2;stroke-dasharray:1600;stroke-dashoffset:1600;animation:draw 3s ease forwards}
+svg.hex polygon:nth-child(2){stroke:#ffffff33;animation-delay:.6s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.name{position:absolute;left:0;right:0;top:46%;text-align:center}
+.name small{font-size:12px;letter-spacing:6px;color:#ffc000}
+.name h1{font-size:120px;line-height:1;letter-spacing:14px;font-weight:700;margin-top:10px}
+.specs{position:absolute;bottom:12%;left:0;right:0;display:flex;justify-content:center;gap:80px;text-align:center}
+.specs b{display:block;font-size:40px;color:#ffc000;letter-spacing:2px}.specs span{font-size:11px;letter-spacing:3px;color:var(--text2)}
+.btn{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);padding:14px 40px;border:1px solid #ffc000;color:#ffc000;font-size:12px;letter-spacing:4px}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav"><span>车型</span><b style="letter-spacing:8px">VELOCE</b><span>菜单</span></nav>
+<section class="hero">
+  <div class="speed"><i style="top:18%;animation-delay:0.0s;width:120px"></i><i style="top:23%;animation-delay:0.23s;width:173px"></i><i style="top:28%;animation-delay:0.46s;width:226px"></i><i style="top:33%;animation-delay:0.6900000000000001s;width:279px"></i><i style="top:38%;animation-delay:0.92s;width:332px"></i><i style="top:43%;animation-delay:1.1500000000000001s;width:125px"></i><i style="top:48%;animation-delay:1.3800000000000001s;width:178px"></i><i style="top:53%;animation-delay:1.61s;width:231px"></i><i style="top:58%;animation-delay:1.84s;width:284px"></i><i style="top:63%;animation-delay:2.0700000000000003s;width:337px"></i><i style="top:68%;animation-delay:2.3000000000000003s;width:130px"></i><i style="top:73%;animation-delay:2.5300000000000002s;width:183px"></i><i style="top:78%;animation-delay:2.7600000000000002s;width:236px"></i><i style="top:83%;animation-delay:2.99s;width:289px"></i></div>
+  <svg class="hex" viewBox="0 0 520 520"><polygon points="260,20 468,140 468,380 260,500 52,380 52,140"/><polygon points="260,70 425,165 425,355 260,450 95,355 95,165"/></svg>
+  <div class="name"><small class="up">全新 V12 混动超跑</small><h1 class="up d1">TEMPESTA</h1></div>
+  <div class="specs up d3"><div><b>1015</b><span>CV 马力</span></div><div><b>2.5S</b><span>0-100 KM/H</span></div><div><b>350+</b><span>KM/H 极速</span></div></div>
+  <a class="btn up d4">探索车型</a>
+</section>
+<!-- 风格来源：getdesign.md · VoltAgent/awesome-design-md，示例页面为重新绘制 -->
+</body></html>

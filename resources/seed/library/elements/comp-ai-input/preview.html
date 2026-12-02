@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:min(620px,100%)">
+  <div style="border:1px solid var(--border);border-radius:16px;background:var(--bg);padding:14px 14px 10px;box-shadow:0 4px 20px -8px rgba(0,0,0,.12)">
+    <textarea placeholder="描述你想要的页面，比如：一个会员中心，展示等级、积分和权益" style="width:100%;border:0;outline:0;resize:none;height:56px;font:inherit;background:transparent;color:var(--text)"></textarea>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--muted)">+ 添加附件</span>
+      <span style="background:var(--surface-muted);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--muted)">需求文档.pdf</span>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">模型：标准</span>
+      <span style="width:32px;height:32px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary-text)" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <span style="border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--muted)">生成登录注册流程</span>
+    <span style="border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--muted)">做一个数据看板</span>
+    <span style="border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--muted)">把这张截图变成页面</span>
+  </div>
+</div></div></body></html>

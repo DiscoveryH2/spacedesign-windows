@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>@keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.mq-box { width:min(460px,100%); overflow:hidden; mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+.mq-track { display:flex; gap:10px; width:max-content; animation:mq 14s linear infinite; }
+.mq-box:hover .mq-track { animation-play-state:paused; }
+.mq-pill { padding:7px 14px; border-radius:999px; background:var(--bg); border:1px solid var(--border); font-size:12.5px; font-weight:600; white-space:nowrap; }</style><div class="mq-box"><div class="mq-track">
+  <span class="mq-pill">Claude Code</span><span class="mq-pill">Codex</span><span class="mq-pill">Gemini</span><span class="mq-pill">WorkBuddy</span><span class="mq-pill">豆包工作</span><span class="mq-pill">千问办公</span>
+  <span class="mq-pill">Claude Code</span><span class="mq-pill">Codex</span><span class="mq-pill">Gemini</span><span class="mq-pill">WorkBuddy</span><span class="mq-pill">豆包工作</span><span class="mq-pill">千问办公</span>
+</div></div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

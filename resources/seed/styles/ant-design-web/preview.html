@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Ant Design 企业中台 示例页面</title>
+<style>
+:root {
+  --primary: #1677FF;
+  --primary-text: #FFFFFF;
+  --secondary: #13C2C2;
+  --bg: #F5F5F5;
+  --surface: #FFFFFF;
+  --surface-muted: #FAFAFA;
+  --sidebar: #001529;
+  --text: #1F1F1F;
+  --muted: #595959;
+  --border: #D9D9D9;
+  --success: #52C41A;
+  --warning: #FAAD14;
+  --danger: #FF4D4F;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-btn: 6px;
+  --card-border: 1px solid var(--border);
+  --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.57;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+.shell { display: grid; grid-template-columns: 204px 1fr; min-height: 100vh; }
+.sidebar {
+  background: var(--sidebar); border-right: 1px solid var(--border); padding: 16px 12px;
+  display: flex; flex-direction: column; gap: 5px; color: #FFFFFF;
+}
+.brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; font-weight: 600; font-size: 14.5px; border-bottom: 1px solid rgba(255,255,255,0.10); margin-bottom: 6px; }
+.brand-mark { width: 22px; height: 22px; border-radius: var(--r-sm); background: var(--primary); color: var(--primary-text); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-md); color: rgba(255,255,255,0.72); font-size: 13px; cursor: pointer; }
+.nav-item.active { background: var(--primary); color: #FFFFFF; font-weight: 600; }
+.main { padding: 20px 24px;  }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.topbar h1 { font-size: 18px; font-weight: 600; }
+.topbar p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: var(--card-border); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: var(--card-shadow); }
+.kpi-label { font-size: 12px; color: var(--muted); }
+.kpi-val { font-size: 24px; font-weight: 600; margin-top: 4px; }
+.kpi-sub { font-size: 12px; color: var(--success); margin-top: 4px; }
+.panel { background: var(--surface); border: var(--card-border); border-radius: var(--r-lg); box-shadow: var(--card-shadow); overflow: hidden; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 5px 12px; border-radius: var(--r-md); border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; }
+.tab.active { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); font-weight: 600; }
+.search { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); width: 210px; outline: none; font-size: 13px; }
+.search:focus { border-color: var(--primary); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 10px 16px; background: var(--surface-muted); border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+tr:last-child td { border-bottom: none; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+</style></head><body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><span>研发协同台</span></div>
+    <div class="nav-item active">需求与工单</div>
+    <div class="nav-item">迭代燃尽图</div>
+    <div class="nav-item">规范设置</div>
+    <div style="margin-top:auto;padding:8px;font-size:11px;color:rgba(255,255,255,0.72);opacity:0.75">Ant Design 企业中台<br>Ant Design 5.x</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>11 月双周迭代工单</h1><p>标准侧栏中台 · 规整表格框线 · 圆角 6px</p></div>
+      <button class="btn-primary" onclick="openModal()">+ 新建工单</button>
+    </div>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">本周期总需求</div><div class="kpi-val" id="kpiTotal">28</div><div class="kpi-sub">较双周均值 +12%</div></div>
+      <div class="kpi"><div class="kpi-label">按期交付率</div><div class="kpi-val">94.2%</div><div class="kpi-sub">连续 3 期达标</div></div>
+      <div class="kpi"><div class="kpi-label">平均响应耗时</div><div class="kpi-val">3.6h</div><div class="kpi-sub" style="color:var(--muted)">中位数 2.1h</div></div>
+    </section>
+    <section class="panel">
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="all" onclick="setFilter('all')">全部</button>
+          <button class="tab" data-tab="prog" onclick="setFilter('prog')">推进中</button>
+          <button class="tab" data-tab="warn" onclick="setFilter('warn')">待评审</button>
+          <button class="tab" data-tab="done" onclick="setFilter('done')">已上线</button>
+        </div>
+        <input class="search" placeholder="搜索编号、需求或负责人…" oninput="onSearch(this.value)">
+      </div>
+      <table>
+        <thead><tr><th>编号</th><th>需求标题</th><th>优先级</th><th>负责人</th><th>状态</th><th>更新</th></tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<div class="modal-mask" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <h2 style="font-size:16px;font-family:var(--font-heading)">新建迭代工单</h2>
+    <div class="field"><label>需求标题</label><input id="newTitle" placeholder="例如：订单详情页补充物流异常提醒"></div>
+    <div class="field"><label>优先级</label><select id="newPri"><option>P0</option><option selected>P1</option><option>P2</option></select></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+      <button class="btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="submitItem()">创建</button>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = [
+  { id: "REQ-204", title: "结账页支持企业发票抬头自动回填", owner: "林知夏", pri: "P0", status: "prog", updated: "10 分钟前", pct: 76 },
+  { id: "REQ-203", title: "导出周报 CSV 增加渠道转化归因列", owner: "周予安", pri: "P1", status: "done", updated: "1 小时前", pct: 100 },
+  { id: "REQ-202", title: "移动端权限弹窗文案与拒签兜底优化", owner: "陈默", pri: "P1", status: "warn", updated: "今天 11:20", pct: 45 },
+  { id: "REQ-201", title: "多工作区成员角色批量变更接口联调", owner: "许嘉树", pri: "P2", status: "prog", updated: "昨天 18:40", pct: 62 }
+];
+let curFilter = "all", kw = "";
+function statusBadge(s) {
+  if (s === "done") return '<span class="badge b-done"><span class="badge-dot" style="background:var(--success)"></span>已上线</span>';
+  if (s === "warn") return '<span class="badge b-warn"><span class="badge-dot" style="background:var(--warning)"></span>待评审</span>';
+  return '<span class="badge b-prog"><span class="badge-dot" style="background:var(--primary)"></span>推进中</span>';
+}
+function filteredData() {
+  return DATA.filter(d => (curFilter === "all" || d.status === curFilter) && (!kw || d.title.toLowerCase().includes(kw) || d.id.toLowerCase().includes(kw) || d.owner.toLowerCase().includes(kw)));
+}
+function setFilter(f) {
+  curFilter = f;
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === f));
+  renderList();
+}
+function onSearch(v) { kw = v.trim().toLowerCase(); renderList(); }
+function openModal() { document.getElementById("modal").classList.add("open"); }
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+function submitItem() {
+  const inp = document.getElementById("newTitle"), sel = document.getElementById("newPri");
+  const t = inp.value.trim(); if (!t) return;
+  DATA.unshift({ id: "REQ-" + (205 + DATA.length - 4), title: t, owner: "当前产品", pri: sel.value, status: "prog", updated: "刚刚", pct: 20 });
+  inp.value = ""; closeModal();
+  const el = document.getElementById("kpiTotal"); if (el) el.textContent = DATA.length + 24;
+  renderList();
+}
+function renderList() {
+  document.getElementById("listBody").innerHTML = filteredData().map(d => `
+    <tr>
+      <td class="mono">${d.id}</td>
+      <td style="font-weight:500">${d.title}</td>
+      <td><span class="mono">${d.pri}</span></td>
+      <td>${d.owner}</td>
+      <td>${statusBadge(d.status)}</td>
+      <td style="color:var(--muted);font-size:12px">${d.updated}</td>
+    </tr>`).join("");
+}
+renderList();
+</script></body></html>

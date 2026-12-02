@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:12 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla 极简展厅官网</title>
+<style>
+:root{--primary:#3E6AE1;--on-primary:#FFFFFF;--accent:#171A20;--bg:#FFFFFF;--surface:#F4F4F4;--muted:#EEEEEE;--text:#171A20;--text2:#5C5E62;--line:#E2E2E2;--r-sm:4px;--r-md:4px;--r-lg:8px;--r-btn:4px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.nav{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:14px;font-weight:500;z-index:3;color:#fff}
+.nav .mid{display:flex;gap:28px}
+.hero{position:relative;height:100vh;min-height:720px;overflow:hidden;background:linear-gradient(#0f1622 0%,#2a3a52 30%,#7d8aa0 48%,#e9c7a3 58%,#f3dcc0 60%,#3a3633 61%,#1c1b1d 100%)}
+.sun{position:absolute;left:50%;top:56%;width:520px;height:260px;margin-left:-260px;border-radius:50%;background:radial-gradient(ellipse at 50% 100%,rgba(255,214,170,.95),rgba(255,180,120,.35) 40%,transparent 70%);animation:glow 7s ease-in-out infinite}
+@keyframes glow{50%{opacity:.7;transform:scale(1.08)}}
+.title{position:absolute;top:15%;left:0;right:0;text-align:center;color:#fff}
+.title h1{font-size:44px;font-weight:500;letter-spacing:.5px}.title p{font-size:15px;color:#ffffffcc;margin-top:6px}
+.road{position:absolute;left:0;right:0;top:61%;bottom:0;perspective:400px;overflow:hidden}
+.road i{position:absolute;left:50%;width:6px;height:60px;margin-left:-3px;background:#f3dcc0;opacity:.55;top:-60px;animation:lane 1.5s linear infinite}
+@keyframes lane{to{transform:translateY(420px) scaleX(3)}}
+.car{position:absolute;left:50%;top:44%;width:720px;margin-left:-360px;animation:drive 2.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drive{from{transform:translateX(220px);opacity:0}to{transform:none;opacity:1}}
+.car svg{width:100%;display:block;filter:drop-shadow(0 30px 24px rgba(0,0,0,.55))}
+.car .wh{transform-box:fill-box;transform-origin:center;animation:roll 2.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes roll{from{transform:rotate(300deg)}to{transform:none}}
+.cta{position:absolute;bottom:10%;left:0;right:0;display:flex;gap:22px;justify-content:center}
+.btn{width:264px;height:40px;border-radius:var(--r-btn);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.btn.p{background:var(--primary);color:#fff}.btn.s{background:rgba(244,244,244,.92);color:#393c41}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav"><b style="letter-spacing:6px">V O L T</b><div class="mid"><span>车型</span><span>能源</span><span>充电</span><span>探索</span></div><span>账户</span></nav>
+<section class="hero">
+  <div class="sun"></div>
+  <div class="road"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.25s"></i><i style="animation-delay:-0.50s"></i><i style="animation-delay:-0.75s"></i><i style="animation-delay:-1.00s"></i><i style="animation-delay:-1.25s"></i></div>
+  <div class="title"><h1 class="up">Model 系列</h1><p class="up d1">预约试驾，感受纯电驾驶</p></div>
+  <div class="car still"><svg viewBox="0 0 720 210">
+    <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".45" stop-color="#b9bec6"/><stop offset="1" stop-color="#4b5058"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b2029"/><stop offset=".6" stop-color="#3b4452"/><stop offset="1" stop-color="#151a22"/></linearGradient></defs>
+    <path d="M28 150 C40 128 92 116 170 110 L262 66 C300 50 410 46 470 58 L566 102 C624 110 676 120 694 140 L698 166 L22 166 Z" fill="url(#bd)"/>
+    <path d="M282 72 C320 58 404 56 456 66 L528 102 L250 106 Z" fill="url(#gl)"/>
+    <path d="M40 140 L686 140" stroke="#ffffff66" stroke-width="1.5"/>
+    <rect x="676" y="126" width="18" height="6" rx="3" fill="#ffe7c2"/>
+    <g class="wh"><circle cx="168" cy="164" r="40" fill="#111"/><circle cx="168" cy="164" r="24" fill="#8d939b"/><path d="M168 140 L168 188 M144 164 L192 164" stroke="#2a2d32" stroke-width="5"/></g>
+    <g class="wh"><circle cx="560" cy="164" r="40" fill="#111"/><circle cx="560" cy="164" r="24" fill="#8d939b"/><path d="M560 140 L560 188 M536 164 L584 164" stroke="#2a2d32" stroke-width="5"/></g>
+  </svg></div>
+  <div class="cta up d3"><a class="btn p">立即订购</a><a class="btn s">预约试驾</a></div>
+</section>
+<!-- 风格来源：getdesign.md · VoltAgent/awesome-design-md，示例页面为重新绘制 -->
+</body></html>

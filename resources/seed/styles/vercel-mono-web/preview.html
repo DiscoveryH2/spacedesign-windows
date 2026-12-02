@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Vercel 黑白几何开发台 示例页面</title>
+<style>
+:root {
+  --primary: #000000;
+  --primary-text: #FFFFFF;
+  --secondary: #0070F3;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-muted: #FAFAFA;
+  --sidebar: #FFFFFF;
+  --text: #111111;
+  --muted: #666666;
+  --border: #EAEAEA;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #E00000;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-btn: 6px;
+  --card-border: 1px solid var(--border);
+  --card-shadow: none;
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+.nav {
+  height: 54px; border-bottom: 1px solid var(--border); padding: 0 28px; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+.tri { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid var(--text); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 24px 48px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.search { flex: 1; max-width: 380px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); color: var(--text); outline: none; }
+.search:focus { border-color: var(--text); }
+.segs { display: flex; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+.segs button { border: none; background: var(--bg); padding: 7px 13px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.segs button.active { background: var(--text); color: var(--bg); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.proj {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 18px; display: flex; flex-direction: column; gap: 12px; transition: border-color .15s;
+}
+.proj:hover { border-color: var(--text); }
+.p-top { display: flex; align-items: center; justify-content: space-between; }
+.p-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.p-domain { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; margin-right: 6px; }
+.commit {
+  background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 9px 11px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--text);
+  display: flex; justify-content: space-between; gap: 10px;
+}
+.p-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.redeploy { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: var(--r-btn); padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.redeploy:hover { border-color: var(--text); }
+</style></head><body>
+<header class="nav">
+  <div class="brand"><span class="tri"></span><span>space-team</span><span style="color:var(--muted);font-weight:400">/</span><span>全部项目</span></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:12px;color:var(--muted)">参考 Vercel 与 shadcn/ui</span>
+    <button class="btn-primary" onclick="deployNew()">+ 新建部署</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar">
+    <input class="search" placeholder="搜索项目名、域名或提交信息…" oninput="onSearch(this.value)">
+    <div class="segs">
+      <button class="active" data-e="all" onclick="setEnv('all')">全部</button>
+      <button data-e="prod" onclick="setEnv('prod')">Production</button>
+      <button data-e="prev" onclick="setEnv('prev')">Preview</button>
+    </div>
+  </div>
+  <section class="grid" id="gridBody"></section>
+</main>
+<script>
+const PROJS = [
+  { id: 1, env: "prod", name: "space-design-web", domain: "design.konge.space", hash: "54db610", msg: "feat: 精简首屏文案与定价区", ago: "12m 前", ms: "38s" },
+  { id: 2, env: "prod", name: "docs-portal", domain: "docs.konge.space", hash: "a78d0a4", msg: "docs: 更新 DESIGN.md 规范示例", ago: "2h 前", ms: "24s" },
+  { id: 3, env: "prev", name: "ai-playground", domain: "play-git-v2.vercel.app", hash: "7e9086a", msg: "ui: 手机样机外框自适应缩放", ago: "3h 前", ms: "41s" },
+  { id: 4, env: "prod", name: "notify-relay", domain: "konge.space/notify", hash: "adb1576", msg: "chore: 独立 Worker 转发路由", ago: "1d 前", ms: "11s" }
+];
+let envF = "all", kw = "";
+function setEnv(e) { envF = e; document.querySelectorAll("[data-e]").forEach(b => b.classList.toggle("active", b.dataset.e === e)); render(); }
+function onSearch(v) { kw = v.trim().toLowerCase(); render(); }
+function redeploy(id) {
+  const p = PROJS.find(x => x.id === id); if (!p) return;
+  p.ago = "刚刚发布"; render();
+}
+function deployNew() {
+  PROJS.unshift({ id: Date.now(), env: "prev", name: "landing-v3", domain: "landing-v3.vercel.app", hash: "f91c208", msg: "init: 新版本预览环境", ago: "刚刚发布", ms: "19s" });
+  render();
+}
+function render() {
+  const rows = PROJS.filter(p => (envF === "all" || p.env === envF) && (!kw || p.name.includes(kw) || p.domain.includes(kw) || p.msg.toLowerCase().includes(kw)));
+  document.getElementById("gridBody").innerHTML = rows.map(p => `
+    <article class="proj">
+      <div class="p-top">
+        <div><div class="p-name">${p.name}</div><div class="p-domain">${p.domain}</div></div>
+        <span style="font-size:12px"><span class="dot-live"></span>Ready</span>
+      </div>
+      <div class="commit"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.msg}</span><span style="color:var(--muted)">${p.hash}</span></div>
+      <div class="p-foot"><span>${p.env === 'prod' ? 'Production' : 'Preview'} · ${p.ago} · 构建 ${p.ms}</span><button class="redeploy" onclick="redeploy(${p.id})">重新部署</button></div>
+    </article>`).join("");
+}
+render();
+</script></body></html>

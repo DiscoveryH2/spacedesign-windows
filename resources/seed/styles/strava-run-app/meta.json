@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Strava 户外运动轨迹 APP",
+  "palette" : [
+    "#FC4C02",
+    "#F7F7FA",
+    "#FFFFFF",
+    "#18181B"
+  ],
+  "platform" : "app",
+  "slug" : "strava-run-app",
+  "sourceName" : "参考 Mobbin 热门 · Strava iOS",
+  "sourceURL" : "https://www.strava.com",
+  "subtitle" : "火焰橙配高对比白底与运动轨迹卡片，三列配速里程数据清晰利落，适合跑步骑行与户外社交",
+  "tags" : [
+    "火焰橙",
+    "轨迹地图",
+    "户外运动"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

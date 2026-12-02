@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "SpaceX 任务黑幕官网",
+  "palette" : [
+    "#FFFFFF",
+    "#000000",
+    "#0A0A0A",
+    "#FFFFFF"
+  ],
+  "platform" : "web",
+  "slug" : "spacex-mission-web",
+  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
+  "sourceURL" : "https://www.spacex.com",
+  "subtitle" : "纯黑画布上的整屏任务影像，D-DIN 全大写窄体标题，数据和描边按钮极简排布",
+  "tags" : [
+    "暗黑",
+    "全大写",
+    "航天"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

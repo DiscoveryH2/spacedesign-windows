@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.stack { position: relative; width: 320px; height: 150px; }
+.note { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 18px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 14px 30px -18px rgba(0,0,0,.35); animation: note 4.5s cubic-bezier(.2,.8,.2,1) infinite; }
+.note i { width: 34px; height: 34px; border-radius: 10px; flex: none; }
+.note b { display: block; font-size: 13px; } .note span { font-size: 12px; color: var(--muted); }
+.note:nth-child(1) { animation-delay: -3s; } .note:nth-child(2) { animation-delay: -1.5s; } .note:nth-child(3) { animation-delay: 0s; }
+@keyframes note {
+  0% { transform: translateY(-40px) scale(1); opacity: 0; z-index: 3; }
+  8%, 30% { transform: translateY(0) scale(1); opacity: 1; z-index: 3; }
+  38%, 63% { transform: translateY(18px) scale(.94); opacity: .85; z-index: 2; }
+  71%, 92% { transform: translateY(34px) scale(.88); opacity: .55; z-index: 1; }
+  100% { transform: translateY(44px) scale(.84); opacity: 0; z-index: 0; }
+}</style><div class="stack">
+  <div class="note"><i style="background:var(--primary)"></i><div><b>需求文档已写完</b><span>推送到飞书前可以再改一遍</span></div></div>
+  <div class="note"><i style="background:var(--secondary)"></i><div><b>风格提取完成</b><span>新增 1 张风格卡</span></div></div>
+  <div class="note"><i style="background:#f59e0b"></i><div><b>原型已更新</b><span>首页按钮改成了主色</span></div></div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

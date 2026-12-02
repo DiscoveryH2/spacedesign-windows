@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:320px;display:grid;gap:6px;font-size:14px">
+  <div style="justify-self:start;max-width:78%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--surface-muted)">首页的按钮颜色定了吗？</div>
+  <div style="justify-self:end;max-width:78%;padding:10px 14px;border-radius:18px 18px 6px 18px;background:var(--primary);color:var(--primary-text)">定了，用主色</div>
+  <div style="justify-self:end;max-width:78%;padding:10px 14px;border-radius:18px 6px 18px 18px;background:var(--primary);color:var(--primary-text)">原型我已经更新了</div>
+  <div style="justify-self:start;display:flex;gap:4px;padding:14px 16px;border-radius:18px 18px 18px 6px;background:var(--surface-muted)">
+    <span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:ty 1.2s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:ty 1.2s .15s infinite"></span><span style="width:7px;height:7px;border-radius:50%;background:var(--muted);animation:ty 1.2s .3s infinite"></span>
+  </div>
+  <style>@keyframes ty{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}</style>
+</div></div></body></html>

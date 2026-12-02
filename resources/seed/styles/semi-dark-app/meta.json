@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Semi 暗夜流光 APP",
+  "palette" : [
+    "#3B82F6",
+    "#111217",
+    "#1B1D26",
+    "#F4F5F8"
+  ],
+  "platform" : "app",
+  "slug" : "semi-dark-app",
+  "sourceName" : "Semi Design System",
+  "sourceURL" : "https://semi.design",
+  "subtitle" : "深炭黑 OLED 表面配电光蓝与悬浮迷你播放器，适合播客音乐与 AI 影音创作 APP",
+  "tags" : [
+    "暗黑影音",
+    "播客电台",
+    "电光蓝"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

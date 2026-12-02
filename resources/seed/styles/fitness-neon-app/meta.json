@@ -1,0 +1,23 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "暗黑高燃运动健身 APP",
+  "palette" : [
+    "#A3E635",
+    "#0E1116",
+    "#171C24",
+    "#F4F7F5"
+  ],
+  "platform" : "app",
+  "slug" : "fitness-neon-app",
+  "sourceName" : "提炼自现代暗黑运动健身应用",
+  "subtitle" : "深炭黑底配荧光青柠绿大数字与活力橙心率点缀，适合跑步配速、体能训练与运动记录",
+  "tags" : [
+    "暗黑运动",
+    "荧光青柠",
+    "粗体大数字"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

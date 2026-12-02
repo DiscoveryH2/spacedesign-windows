@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Airbnb 沉浸房源探索 APP",
+  "palette" : [
+    "#FF385C",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#222222"
+  ],
+  "platform" : "app",
+  "slug" : "airbnb-stay-app",
+  "sourceName" : "参考 Mobbin 热门 · Airbnb iOS",
+  "sourceURL" : "https://www.airbnb.com",
+  "subtitle" : "标志珊瑚红配纯白画布与悬浮胶囊搜索栏，大圆角房源卡片与底部浮动地图，适合旅行民宿与生活探索",
+  "tags" : [
+    "珊瑚红",
+    "悬浮搜索",
+    "大图探索"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

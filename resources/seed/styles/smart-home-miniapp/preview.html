@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>极简智能家居小程序 示例页面</title>
+<style>
+:root {
+  --primary: #0284C7;
+  --primary-text: #FFFFFF;
+  --secondary: #D97706;
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --surface-muted: #E8EEF5;
+  --sidebar: #FFFFFF;
+  --text: #0F172A;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-btn: 999px;
+  --card-border: 1px solid transparent;
+  --card-shadow: 0 2px 10px rgba(15,23,42,0.04);
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav { background: var(--surface); height: 48px; padding: 0 96px; display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border); }
+.mp-title { font-weight: 600; font-size: 15.5px; }
+.mp-capsule { position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); display: flex; align-items: center; gap: 7px; }
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.wrap { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.env-card { background: var(--surface); border-radius: var(--r-lg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); }
+.scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scene { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 8px; text-align: center; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.scene.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.devs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dev {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 14px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: all .15s;
+}
+.dev.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
+.dev-top { display: flex; justify-content: space-between; align-items: center; }
+.sw { width: 34px; height: 20px; border-radius: 99px; background: var(--border); position: relative; transition: background .15s; }
+.sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.dev.on .sw { background: var(--primary); }
+.dev.on .sw::after { transform: translateX(14px); }
+.mp-bottom { position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.env-card{position:relative;overflow:hidden;animation:mpFadeUp .4s ease both}
+.env-card::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--primary) 12%,transparent),transparent);animation:mpSheen 4.8s ease-in-out infinite;pointer-events:none}
+.dev{animation:mpFadeUp .42s ease both;transition:transform .18s}
+.dev:nth-child(2){animation-delay:.06s}.dev:nth-child(3){animation-delay:.12s}.dev:nth-child(4){animation-delay:.18s}
+.dev.on{animation:mpFadeUp .42s ease both,mpPulse 3s ease-out infinite}
+.scene:hover{transform:translateY(-2px)}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">我的家</span>
+  <div class="mp-capsule"><span class="mp-dots"><i></i><i></i><i></i></span><span class="mp-sep"></span><span class="mp-ring"></span></div>
+</header>
+<div class="wrap">
+  <section class="env-card">
+    <div><div style="font-size:12px;color:var(--muted)">室内空气 · 优 · 提炼自现代智能家居控制规范</div><div style="font-size:22px;font-weight:700;margin-top:2px">23.5°C <span style="font-size:13px;font-weight:500;color:var(--muted)">湿度 48%</span></div></div>
+    <span class="badge b-prog" id="onCount">3 台运行中</span>
+  </section>
+  <section class="scenes">
+    <button class="scene active" onclick="applyScene('home',this)">回家模式</button>
+    <button class="scene" onclick="applyScene('movie',this)">观影氛围</button>
+    <button class="scene" onclick="applyScene('sleep',this)">一键晚安</button>
+  </section>
+  <section class="devs" id="devGrid"></section>
+</div>
+<footer class="mp-bottom">
+  <span style="font-size:12.5px;color:var(--muted)">全屋 4 台设备在线</span>
+  <button class="btn-primary" style="padding:7px 16px;font-size:13px" onclick="allOff()">全部关闭</button>
+</footer>
+<script>
+const DEVS = [
+  { id: 1, name: "客厅吸顶灯", room: "客厅 · 亮度 80%", on: true },
+  { id: 2, name: "变频立式空调", room: "客厅 · 制热 24°C", on: true },
+  { id: 3, name: "空气净化器", room: "书房 · 自动静音", on: true },
+  { id: 4, name: "电动窗帘", room: "主卧 · 已合拢", on: false }
+];
+function toggleDev(id) { const d = DEVS.find(x => x.id === id); if (d) { d.on = !d.on; render(); } }
+function applyScene(s, el) {
+  document.querySelectorAll(".scene").forEach(x => x.classList.remove("active")); el.classList.add("active");
+  DEVS[0].on = s === "home"; DEVS[1].on = s !== "sleep"; DEVS[2].on = true; DEVS[3].on = s === "home";
+  render();
+}
+function allOff() { DEVS.forEach(d => d.on = false); render(); }
+function render() {
+  document.getElementById("onCount").textContent = DEVS.filter(d => d.on).length + " 台运行中";
+  document.getElementById("devGrid").innerHTML = DEVS.map(d => `
+    <article class="dev ${d.on ? 'on' : ''}" onclick="toggleDev(${d.id})">
+      <div class="dev-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${d.on ? 'var(--primary)' : 'var(--muted)'}" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+        <div class="sw"></div>
+      </div>
+      <div><div style="font-size:14px;font-weight:600">${d.name}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${d.on ? d.room : '已关闭'}</div></div>
+    </article>`).join("");
+}
+render();
+</script></body></html>

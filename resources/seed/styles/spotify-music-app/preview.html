@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Spotify 暗夜流媒体音乐 APP</title><style>
+:root{--primary:#1DB954;--on-primary:#08120B;--bg:#121212;--surface:#1E1E1E;--surface-2:#282828;--text:#FFFFFF;--sub:#B3B3B3;--line:#2A2A2A;
+  --glass:rgba(20,20,24,.78);--hair:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;padding:6px 0 108px;max-width:430px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lt{font:700 32px/1.1 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.8px;padding:8px 20px 4px}
+.cap{font-size:13px;color:var(--sub);padding:0 20px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 12px}
+.sec h2{font:700 20px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.4px}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+.card{background:var(--surface);border-radius:20px}
+.group{margin:0 16px;border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hair)}
+.muted{color:var(--sub)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:84px;padding-top:7px;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--sub)}
+.tab.on{color:var(--primary)}
+.home-ind{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.9}
+/* 首页动效：内容逐块浮现、进度描出、柱子生长、封面缓慢推近、播放律动。系统开了「减弱动态效果」就全部关掉 */
+@keyframes vUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes vDraw{from{stroke-dasharray:0 400}}
+@keyframes vGrow{from{transform:scaleY(0)}}
+@keyframes vGrowX{from{transform:scaleX(0)}}
+@keyframes vKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes vProg{from{width:22%}to{width:78%}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes vSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes vDrift{from{transform:translateX(0)}to{transform:translateX(-36px)}}
+body>*:not(.tabbar):not(.home-ind):not(.mini){animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+body>*:nth-child(1){animation-delay:0.06s}body>*:nth-child(2){animation-delay:0.12s}body>*:nth-child(3){animation-delay:0.18s}body>*:nth-child(4){animation-delay:0.24s}body>*:nth-child(5){animation-delay:0.30s}body>*:nth-child(6){animation-delay:0.36s}body>*:nth-child(7){animation-delay:0.42s}body>*:nth-child(8){animation-delay:0.48s}body>*:nth-child(9){animation-delay:0.54s}body>*:nth-child(10){animation-delay:0.60s}body>*:nth-child(11){animation-delay:0.66s}body>*:nth-child(12){animation-delay:0.72s}
+.hs>*{animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hs>*:nth-child(2){animation-delay:.18s}.hs>*:nth-child(3){animation-delay:.26s}.hs>*:nth-child(4){animation-delay:.34s}.hs>*:nth-child(5){animation-delay:.42s}
+.draw{animation:vDraw 1.6s cubic-bezier(.3,.7,.2,1) .35s both}
+.grow{transform-origin:bottom;animation:vGrow 1s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:vPop .55s cubic-bezier(.2,.8,.2,1) both}
+.ken{position:absolute;inset:0;animation:vKen 16s ease-in-out infinite alternate}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:100%;border-radius:2px;background:var(--primary);transform-origin:bottom;animation:vEq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.prog{animation:vProg 18s linear infinite alternate}
+.pulse{animation:vPulse 2s ease-out infinite}
+.sheen{position:relative;overflow:hidden}.sheen::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:vSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.lift:hover{transform:translateY(-3px) scale(1.01)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 16px 0">
+  <div style="width:32px;height:32px;border-radius:50%;background:url(https://picsum.photos/seed/sd-avatar-m/80/80) center/cover no-repeat, var(--primary)"></div>
+  <div class="hs" data-chips style="padding:0"><span class="chip on">全部</span><span class="chip">音乐</span><span class="chip">播客</span><span class="chip">有声书</span></div>
+</div>
+<div style="font:700 24px -apple-system;letter-spacing:-.5px;padding:22px 16px 12px">晚上好</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px"><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-0/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">深夜专注</span></div><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-1/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">周末早晨</span></div><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-2/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">城市漫步</span></div><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-3/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">通勤播客</span></div><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-4/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">独立摇滚</span></div><div class="lift sheen" style="display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;overflow:hidden;height:56px"><div style="width:56px;height:56px;flex:none;background:url(https://picsum.photos/seed/sd-mix-5/120/120) center/cover no-repeat, #1F2937"></div><span style="font-size:13.5px;font-weight:600;line-height:1.2">雨天爵士</span></div></div>
+<div class="sec" style="padding-left:16px"><h2>为你推荐</h2><a href="#" style="color:var(--sub)">显示全部</a></div>
+<div class="hs" style="padding:0 16px;gap:14px"><div class="lift" style="flex:none;width:148px"><div style="height:148px;border-radius:8px;background:url(https://picsum.photos/seed/sd-album-r1/300/300) center/cover no-repeat, #111;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)"></div><div style="font-size:14px;font-weight:600;margin-top:9px">安静的房间</div><div class="muted" style="font-size:12.5px;margin-top:1px">钢琴与环境音</div></div><div class="lift" style="flex:none;width:148px"><div style="height:148px;border-radius:8px;background:url(https://picsum.photos/seed/sd-album-r2/300/300) center/cover no-repeat, #111;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)"></div><div style="font-size:14px;font-weight:600;margin-top:9px">日落大道</div><div class="muted" style="font-size:12.5px;margin-top:1px">复古合成器</div></div><div class="lift" style="flex:none;width:148px"><div style="height:148px;border-radius:8px;background:url(https://picsum.photos/seed/sd-album-r3/300/300) center/cover no-repeat, #111;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)"></div><div style="font-size:14px;font-weight:600;margin-top:9px">清晨咖啡</div><div class="muted" style="font-size:12.5px;margin-top:1px">原声吉他</div></div><div class="lift" style="flex:none;width:148px"><div style="height:148px;border-radius:8px;background:url(https://picsum.photos/seed/sd-album-r4/300/300) center/cover no-repeat, #111;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)"></div><div style="font-size:14px;font-weight:600;margin-top:9px">长途</div><div class="muted" style="font-size:12.5px;margin-top:1px">公路民谣</div></div></div>
+<div class="sec" style="padding-left:16px"><h2>最近播放</h2></div>
+<div class="hs" style="padding:0 16px;gap:14px"><div style="flex:none;width:112px;text-align:center"><div style="width:112px;height:112px;border-radius:50%;background:url(https://picsum.photos/seed/sd-artist-n1/240/240) center/cover no-repeat, #222"></div><div style="font-size:13px;font-weight:600;margin-top:8px">林间</div><div class="muted" style="font-size:12px">艺人</div></div><div style="flex:none;width:112px;text-align:center"><div style="width:112px;height:112px;border-radius:50%;background:url(https://picsum.photos/seed/sd-artist-n2/240/240) center/cover no-repeat, #222"></div><div style="font-size:13px;font-weight:600;margin-top:8px">北岸乐队</div><div class="muted" style="font-size:12px">艺人</div></div><div style="flex:none;width:112px;text-align:center"><div style="width:112px;height:112px;border-radius:50%;background:url(https://picsum.photos/seed/sd-artist-n3/240/240) center/cover no-repeat, #222"></div><div style="font-size:13px;font-weight:600;margin-top:8px">阿念</div><div class="muted" style="font-size:12px">艺人</div></div><div style="flex:none;width:112px;text-align:center"><div style="width:112px;height:112px;border-radius:50%;background:url(https://picsum.photos/seed/sd-artist-n4/240/240) center/cover no-repeat, #222"></div><div style="font-size:13px;font-weight:600;margin-top:8px">南风</div><div class="muted" style="font-size:12px">艺人</div></div></div>
+<div class="mini" style="position:fixed;left:8px;right:8px;bottom:92px;height:56px;border-radius:10px;background:#3a2a1e;animation:vUp .7s cubic-bezier(.2,.8,.2,1) .7s both;display:flex;align-items:center;gap:10px;padding:0 8px;max-width:414px;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden">
+  <div style="width:40px;height:40px;border-radius:6px;flex:none;background:url(https://picsum.photos/seed/sd-album-r1/100/100) center/cover no-repeat, #222"></div>
+  <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;color:#fff">安静的房间</div><div style="font-size:12px;color:rgba(255,255,255,.65)">钢琴与环境音 · 林间</div></div>
+  <span class="eq"><i></i><i></i><i></i><i></i></span>
+  <span style="color:var(--primary);display:grid"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9-9.2C2 7.6 4.2 4.5 7.4 4.5c2 0 3.5 1.1 4.6 2.7 1.1-1.6 2.6-2.7 4.6-2.7 3.2 0 5.4 3.1 4.4 6.3C19.5 15.4 12 20 12 20z"/></svg></span>
+  <span style="color:#fff;display:grid;padding:0 6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg></span>
+  <div style="position:absolute;left:8px;right:8px;bottom:0;height:2px;background:rgba(255,255,255,.2)"><div class="prog" style="height:100%;background:#fff"></div></div>
+</div>
+<nav class="tabbar"><button class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>首页</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>搜索</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M10 4v16M15 4.5l4.5 15"/></svg><span>音乐库</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>创建</span></button></nav>
+<div class="home-ind"></div>
+<script>
+document.querySelectorAll('[data-chips]').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));}));
+</script>
+</body></html>

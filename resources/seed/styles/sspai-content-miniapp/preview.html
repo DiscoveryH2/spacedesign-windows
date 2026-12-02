@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>杂志感内容社区小程序 示例页面</title>
+<style>
+:root {
+  --primary: #D7191A;
+  --primary-text: #FFFFFF;
+  --secondary: #4B5563;
+  --bg: #F8F8F7;
+  --surface: #FFFFFF;
+  --surface-muted: #F1F1EF;
+  --sidebar: #FFFFFF;
+  --text: #1A1A1A;
+  --muted: #666666;
+  --border: #E6E6E3;
+  --success: #15803D;
+  --warning: #D97706;
+  --danger: #D7191A;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-btn: 999px;
+  --card-border: 1px solid var(--border);
+  --card-shadow: none;
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav {
+  background: var(--surface); height: 48px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+}
+.mp-title { font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.mp-capsule {
+  position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  display: flex; align-items: center; gap: 7px;
+}
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.mp-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto;
+  background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; z-index: 25;
+}
+.sheet-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 18px 16px 24px;
+}
+.wrap { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.pills { display: flex; gap: 14px; border-bottom: 1px solid var(--border); padding-bottom: 9px; }
+.pill {
+  border: none; background: none; font-size: 13.5px; color: var(--muted); cursor: pointer;
+  padding-bottom: 9px; margin-bottom: -10px; border-bottom: 2px solid transparent;
+}
+.pill.active { color: var(--text); font-weight: 700; border-bottom-color: var(--primary); }
+.featured {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden;
+}
+.feat-cover {
+  height: 128px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(135deg, #1E1E22, #36363D); color: #FFFFFF;
+}
+.feat-tag { align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--primary); color: #FFFFFF; }
+.feat-body { padding: 13px 14px; }
+.feat-body h2 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.feat-body p { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+.post {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.post-title { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.post-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.post-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border); }
+.like-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.like-btn.on { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent); }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.featured{animation:mpFadeUp .42s ease both}
+.feat-cover{position:relative;overflow:hidden}
+.feat-cover::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:mpSheen 4.6s ease-in-out infinite;pointer-events:none}
+.post{animation:mpFadeUp .45s ease both;transition:transform .18s}
+.post:nth-of-type(2){animation-delay:.08s}.post:nth-of-type(3){animation-delay:.16s}
+.post:hover{transform:translateY(-2px)}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">数字生活精选</span>
+  <div class="mp-capsule" aria-label="微信胶囊">
+    <span class="mp-dots"><i></i><i></i><i></i></span>
+    <span class="mp-sep"></span>
+    <span class="mp-ring"></span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="pills">
+    <button class="pill active" data-c="all" onclick="setC('all')">推荐</button>
+    <button class="pill" data-c="tool" onclick="setC('tool')">效率工具</button>
+    <button class="pill" data-c="desk" onclick="setC('desk')">桌面美学</button>
+    <button class="pill" data-c="review" onclick="setC('review')">深度评测</button>
+  </div>
+  <article class="featured">
+    <div class="feat-cover">
+      <span class="feat-tag">主编精选</span>
+      <div>
+        <div style="font-size:11px;opacity:0.75">参考少数派中文阅读排版 · 8 分钟阅读</div>
+        <div style="font-size:17px;font-weight:700;margin-top:3px">2026 年度桌面效率与轻办公指南</div>
+      </div>
+    </div>
+    <div class="feat-body">
+      <p>从单屏信息降噪到本地工作流搭建，12 位独立创作者公开了他们每天打开频率最高的小工具清单。</p>
+    </div>
+  </article>
+  <section style="display:flex;flex-direction:column;gap:10px" id="listBody"></section>
+</div>
+<footer class="mp-bottom">
+  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+    <span>今日更新 14 篇精选内容</span>
+    <button class="btn-primary" style="padding:7px 16px;font-size:13px" onclick="toggleSavedOnly()" id="savedBtn">只看已收藏</button>
+  </div>
+</footer>
+<script>
+const POSTS = [
+  { id: 1, c: "tool", title: "如何用纯本地 Markdown 文件管好一年的阅读笔记", desc: "不依赖云端同步，把检索速度、双链和备份简化到 3 条规则。", author: "张予", mins: "6 分钟", likes: 128, saved: true },
+  { id: 2, c: "desk", title: "小户型 1.2 米书桌改造：藏线、灯光与人体工学实测", desc: "预算 2000 元以内，让工作台白天清爽、夜晚不刺眼。", author: "林溪", mins: "5 分钟", likes: 94, saved: false },
+  { id: 3, c: "review", title: "轻薄本外接 4K 显示器两周体验：字体锐度与续航取舍", desc: "实测 HiDPI 缩放比例、Type-C 一线通供电和色准表现。", author: "程砚", mins: "9 分钟", likes: 76, saved: false }
+];
+let curC = "all", savedOnly = false;
+function setC(c) { curC = c; document.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("active", b.dataset.c === c)); render(); }
+function toggleSavedOnly() {
+  savedOnly = !savedOnly;
+  document.getElementById("savedBtn").textContent = savedOnly ? "查看全部" : "只看已收藏";
+  render();
+}
+function toggleSave(id) {
+  const p = POSTS.find(x => x.id === id); if (!p) return;
+  p.saved = !p.saved; p.likes += p.saved ? 1 : -1; render();
+}
+function render() {
+  const rows = POSTS.filter(p => (curC === "all" || p.c === curC) && (!savedOnly || p.saved));
+  document.getElementById("listBody").innerHTML = rows.length ? rows.map(p => `
+    <article class="post">
+      <div class="post-title">${p.title}</div>
+      <div class="post-desc">${p.desc}</div>
+      <div class="post-foot">
+        <span>${p.author} · ${p.mins}</span>
+        <button class="like-btn ${p.saved ? 'on' : ''}" onclick="toggleSave(${p.id})">${p.saved ? '已收藏' : '收藏'} · ${p.likes}</button>
+      </div>
+    </article>`).join("") : '<div style="text-align:center;padding:28px;color:var(--muted);font-size:13px">这个分类下暂时没有收藏文章</div>';
+}
+render();
+</script></body></html>

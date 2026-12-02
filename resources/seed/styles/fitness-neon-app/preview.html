@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>暗黑高燃运动健身 APP</title><style>
+:root{--primary:#A3E635;--on-primary:#0A0E05;--bg:#0E1116;--surface:#171C24;--surface-2:#222936;--text:#F4F7F5;--sub:#94A3B8;--line:#263040;
+  --glass:rgba(20,20,24,.78);--hair:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;padding:6px 0 108px;max-width:430px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lt{font:700 32px/1.1 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.8px;padding:8px 20px 4px}
+.cap{font-size:13px;color:var(--sub);padding:0 20px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 12px}
+.sec h2{font:700 20px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.4px}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+.card{background:var(--surface);border-radius:20px}
+.group{margin:0 16px;border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hair)}
+.muted{color:var(--sub)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:84px;padding-top:7px;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--sub)}
+.tab.on{color:var(--primary)}
+.home-ind{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.9}
+/* 首页动效：内容逐块浮现、进度描出、柱子生长、封面缓慢推近、播放律动。系统开了「减弱动态效果」就全部关掉 */
+@keyframes vUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes vDraw{from{stroke-dasharray:0 400}}
+@keyframes vGrow{from{transform:scaleY(0)}}
+@keyframes vGrowX{from{transform:scaleX(0)}}
+@keyframes vKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes vProg{from{width:22%}to{width:78%}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes vSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes vDrift{from{transform:translateX(0)}to{transform:translateX(-36px)}}
+body>*:not(.tabbar):not(.home-ind):not(.mini){animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+body>*:nth-child(1){animation-delay:0.06s}body>*:nth-child(2){animation-delay:0.12s}body>*:nth-child(3){animation-delay:0.18s}body>*:nth-child(4){animation-delay:0.24s}body>*:nth-child(5){animation-delay:0.30s}body>*:nth-child(6){animation-delay:0.36s}body>*:nth-child(7){animation-delay:0.42s}body>*:nth-child(8){animation-delay:0.48s}body>*:nth-child(9){animation-delay:0.54s}body>*:nth-child(10){animation-delay:0.60s}body>*:nth-child(11){animation-delay:0.66s}body>*:nth-child(12){animation-delay:0.72s}
+.hs>*{animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hs>*:nth-child(2){animation-delay:.18s}.hs>*:nth-child(3){animation-delay:.26s}.hs>*:nth-child(4){animation-delay:.34s}.hs>*:nth-child(5){animation-delay:.42s}
+.draw{animation:vDraw 1.6s cubic-bezier(.3,.7,.2,1) .35s both}
+.grow{transform-origin:bottom;animation:vGrow 1s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:vPop .55s cubic-bezier(.2,.8,.2,1) both}
+.ken{position:absolute;inset:0;animation:vKen 16s ease-in-out infinite alternate}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:100%;border-radius:2px;background:var(--primary);transform-origin:bottom;animation:vEq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.prog{animation:vProg 18s linear infinite alternate}
+.pulse{animation:vPulse 2s ease-out infinite}
+.sheen{position:relative;overflow:hidden}.sheen::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:vSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.lift:hover{transform:translateY(-3px) scale(1.01)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="cap" style="padding-top:8px">11 月 26 日 星期三</div>
+<div class="lt">今天</div>
+<div class="card" style="margin:14px 16px 0;padding:18px;display:flex;align-items:center;gap:18px">
+  <svg width="132" height="132" viewBox="0 0 132 132" style="flex:none">
+  <circle cx="66" cy="66" r="58" fill="none" stroke="rgba(163,230,53,.18)" stroke-width="12"/>
+  <circle cx="66" cy="66" r="58" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" class="draw" stroke-dasharray="292 364" transform="rotate(-90 66 66)"/>
+  <circle cx="66" cy="66" r="43" fill="none" stroke="rgba(56,189,248,.18)" stroke-width="12"/>
+  <circle cx="66" cy="66" r="43" fill="none" stroke="#38BDF8" stroke-width="12" stroke-linecap="round" class="draw" style="animation-delay:.5s" stroke-dasharray="190 270" transform="rotate(-90 66 66)"/>
+  <circle cx="66" cy="66" r="28" fill="none" stroke="rgba(244,114,182,.18)" stroke-width="12"/>
+  <circle cx="66" cy="66" r="28" fill="none" stroke="#F472B6" stroke-width="12" stroke-linecap="round" class="draw" style="animation-delay:.65s" stroke-dasharray="140 176" transform="rotate(-90 66 66)"/>
+</svg>
+  <div style="display:grid;gap:10px">
+    <div><div class="muted" style="font-size:12px">活动</div><div style="font:700 22px -apple-system;letter-spacing:-.5px;color:var(--primary)">482<span style="font-size:13px;color:var(--sub);font-weight:500"> / 600 千卡</span></div></div>
+    <div><div class="muted" style="font-size:12px">锻炼</div><div style="font:700 22px -apple-system;letter-spacing:-.5px;color:#38BDF8">32<span style="font-size:13px;color:var(--sub);font-weight:500"> / 45 分钟</span></div></div>
+    <div><div class="muted" style="font-size:12px">站立</div><div style="font:700 22px -apple-system;letter-spacing:-.5px;color:#F472B6">9<span style="font-size:13px;color:var(--sub);font-weight:500"> / 12 小时</span></div></div>
+  </div>
+</div>
+<div class="sec"><h2>今日训练</h2><a href="#">全部</a></div>
+<div class="hs"><div class="lift" style="flex:none;width:216px">
+  <div style="height:144px;border-radius:18px;background:url(https://picsum.photos/seed/sd-fit-legs/440/300) center/cover no-repeat, #365314;position:relative">
+    <span style="position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(8px)">45 分钟</span>
+  </div>
+  <div style="font-weight:600;font-size:15px;margin-top:9px">下肢力量</div>
+  <div class="muted" style="font-size:13px">45 分钟 · 中等</div>
+</div><div class="lift" style="flex:none;width:216px">
+  <div style="height:144px;border-radius:18px;background:url(https://picsum.photos/seed/sd-fit-run/440/300) center/cover no-repeat, #0C4A6E;position:relative">
+    <span style="position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(8px)">28 分钟</span>
+  </div>
+  <div style="font-weight:600;font-size:15px;margin-top:9px">晨跑间歇</div>
+  <div class="muted" style="font-size:13px">28 分钟 · 高强度</div>
+</div><div class="lift" style="flex:none;width:216px">
+  <div style="height:144px;border-radius:18px;background:url(https://picsum.photos/seed/sd-fit-yoga/440/300) center/cover no-repeat, #4C1D95;position:relative">
+    <span style="position:absolute;left:10px;top:10px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(8px)">15 分钟</span>
+  </div>
+  <div style="font-weight:600;font-size:15px;margin-top:9px">拉伸放松</div>
+  <div class="muted" style="font-size:13px">15 分钟 · 低强度</div>
+</div></div>
+<div class="sec"><h2>本周</h2><span class="muted" style="font-size:13px">共 4 小时 12 分</span></div>
+<div class="card" style="margin:0 16px;padding:16px 16px 12px;display:flex;gap:9px"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.50s;width:100%;height:55%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">一</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.57s;width:100%;height:80%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">二</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.64s;width:100%;height:35%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">三</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.71s;width:100%;height:90%;border-radius:6px;background:var(--primary)"></div></div>
+  <span class="muted" style="font-size:11px">四</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.78s;width:100%;height:70%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">五</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.85s;width:100%;height:20%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">六</span>
+</div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+  <div style="width:100%;height:92px;display:flex;align-items:flex-end"><div class="grow" style="animation-delay:0.92s;width:100%;height:62%;border-radius:6px;background:rgba(255,255,255,.12)"></div></div>
+  <span class="muted" style="font-size:11px">日</span>
+</div></div>
+
+<nav class="tabbar"><button class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><span>今天</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></svg><span>训练</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>计划</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></button></nav>
+<div class="home-ind"></div>
+<script>
+document.querySelectorAll('[data-chips]').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));}));
+</script>
+</body></html>

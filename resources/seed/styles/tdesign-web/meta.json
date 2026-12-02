@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "TDesign 腾讯桌面端",
+  "palette" : [
+    "#0052D9",
+    "#EEEEEE",
+    "#FFFFFF",
+    "#181818"
+  ],
+  "platform" : "web",
+  "slug" : "tdesign-web",
+  "sourceName" : "TDesign Desktop",
+  "sourceURL" : "https://tdesign.tencent.com",
+  "subtitle" : "深邃腾讯蓝配 3px 利落直角、8px 严格栅格，稳重克制的政企协同体系",
+  "tags" : [
+    "3px利落角",
+    "腾讯蓝",
+    "严谨栅格"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

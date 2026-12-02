@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Supabase 暗黑绿开发者台",
+  "palette" : [
+    "#3ECF8E",
+    "#121212",
+    "#1C1C1C",
+    "#EDEDED"
+  ],
+  "platform" : "web",
+  "slug" : "supabase-dark-web",
+  "sourceName" : "参考 Supabase 开发者平台",
+  "sourceURL" : "https://supabase.com",
+  "subtitle" : "深曜石表面配单一翡翠绿焦点与等宽 SQL 控制台，适合后端云服务、数据库与 AI 平台",
+  "tags" : [
+    "暗黑绿",
+    "SQL 控制台",
+    "开发平台"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

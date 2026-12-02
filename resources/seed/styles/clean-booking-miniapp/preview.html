@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>极简黑白服务小程序 示例页面</title>
+<style>
+:root {
+  --primary: #111827;
+  --primary-text: #FFFFFF;
+  --secondary: #52525B;
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F4F5;
+  --sidebar: #FFFFFF;
+  --text: #09090B;
+  --muted: #52525B;
+  --border: #E4E4E7;
+  --success: #15803D;
+  --warning: #B45309;
+  --danger: #B91C1C;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-btn: 999px;
+  --card-border: 1px solid var(--border);
+  --card-shadow: none;
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav {
+  background: var(--surface); height: 48px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+}
+.mp-title { font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.mp-capsule {
+  position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  display: flex; align-items: center; gap: 7px;
+}
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.mp-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto;
+  background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; z-index: 25;
+}
+.sheet-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 18px 16px 24px;
+}
+.wrap { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.studio-head h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.studio-head p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.day {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 9px 4px; text-align: center; cursor: pointer;
+}
+.day span { display: block; font-size: 11px; color: var(--muted); }
+.day strong { display: block; font-size: 16px; margin-top: 2px; }
+.day.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.day.active span { color: rgba(255,255,255,0.75); }
+.slots { display: flex; flex-direction: column; gap: 10px; }
+.slot {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
+.slot.selected { border-color: var(--primary); border-width: 1.5px; }
+.slot-time { font-size: 16px; font-weight: 700; }
+.slot-title { font-size: 14px; font-weight: 600; margin-top: 3px; }
+.slot-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.slot-price { text-align: right; }
+.slot-price strong { display: block; font-size: 15px; }
+.slot-price span { font-size: 11px; color: var(--muted); }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.day{transition:transform .16s ease}
+.day.on,.day.active{animation:mpPulse 2.8s ease-out infinite}
+.slot{animation:mpFadeUp .42s ease both;transition:transform .18s}
+.slot:nth-child(2){animation-delay:.08s}.slot:nth-child(3){animation-delay:.16s}
+.slot:hover{transform:translateY(-2px)}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">MONO 空间预约</span>
+  <div class="mp-capsule" aria-label="微信胶囊">
+    <span class="mp-dots"><i></i><i></i><i></i></span>
+    <span class="mp-sep"></span>
+    <span class="mp-ring"></span>
+  </div>
+</header>
+<div class="wrap">
+  <section class="studio-head">
+    <h1>核心普拉提 · 静安店</h1>
+    <p>小班 6 人制 · 预约后开课前 6 小时免费改签 · 参考 Cal.com 与精品生活方式门店</p>
+  </section>
+  <section class="days" id="dayBar"></section>
+  <section class="slots" id="slotList"></section>
+</div>
+<footer class="mp-bottom">
+  <button class="btn-primary" style="width:100%;justify-content:center;padding:11px 16px;font-size:14.5px" onclick="openSheet()" id="bookBtn">预约 10:00 场次 · ¥168</button>
+</footer>
+<div class="sheet-mask" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h2 style="font-size:17px;font-weight:700">预约已确认</h2>
+    <p id="confirmText" style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6"></p>
+    <button class="btn-primary" style="width:100%;justify-content:center;padding:10px;margin-top:18px" onclick="closeSheet()">完成</button>
+  </div>
+</div>
+<script>
+const DAYS = [
+  { k: "d1", wk: "今天", num: "25" },
+  { k: "d2", wk: "周四", num: "26" },
+  { k: "d3", wk: "周五", num: "27" },
+  { k: "d4", wk: "周六", num: "28" },
+  { k: "d5", wk: "周日", num: "29" }
+];
+const SLOTS = [
+  { id: 1, time: "10:00", title: "核心床基础塑形", coach: "林安 · 60 分钟", left: "余 2 位", price: 168 },
+  { id: 2, time: "14:30", title: "肩颈舒缓与脊柱延展", coach: "苏禾 · 60 分钟", left: "余 4 位", price: 148 },
+  { id: 3, time: "19:00", title: "进阶器械流 · 晚间课", coach: "陈知 · 75 分钟", left: "余 1 位", price: 198 }
+];
+let selDay = "d1", selSlot = 1;
+function renderDays() {
+  document.getElementById("dayBar").innerHTML = DAYS.map(d => `
+    <div class="day ${d.k === selDay ? 'active' : ''}" onclick="selDay='${d.k}';renderDays()">
+      <span>${d.wk}</span><strong>${d.num}</strong>
+    </div>`).join("");
+}
+function renderSlots() {
+  document.getElementById("slotList").innerHTML = SLOTS.map(s => `
+    <article class="slot ${s.id === selSlot ? 'selected' : ''}" onclick="selSlot=${s.id};renderSlots()">
+      <div>
+        <div class="slot-time">${s.time}</div>
+        <div class="slot-title">${s.title}</div>
+        <div class="slot-meta">${s.coach}</div>
+      </div>
+      <div class="slot-price"><strong>¥${s.price}</strong><span>${s.left}</span></div>
+    </article>`).join("");
+  const cur = SLOTS.find(x => x.id === selSlot);
+  document.getElementById("bookBtn").textContent = "预约 " + cur.time + " 场次 · ¥" + cur.price;
+}
+function openSheet() {
+  const d = DAYS.find(x => x.k === selDay), cur = SLOTS.find(x => x.id === selSlot);
+  document.getElementById("confirmText").textContent = "已为你预留 11 月 " + d.num + " 日 " + cur.time + "「" + cur.title + "」（" + cur.coach + "），开课前 15 分钟可扫码入场。";
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+renderDays(); renderSlots();
+</script></body></html>

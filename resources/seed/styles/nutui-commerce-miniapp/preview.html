@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>NutUI 零售交易小程序 示例页面</title>
+<style>
+:root {
+  --primary: #CF1322;
+  --primary-text: #FFFFFF;
+  --secondary: #FA8C16;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-muted: #FFF1F0;
+  --sidebar: #FFFFFF;
+  --text: #1A1A1A;
+  --muted: #666666;
+  --border: #EBEDF0;
+  --success: #1890FF;
+  --warning: #FA8C16;
+  --danger: #CF1322;
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-btn: 999px;
+  --card-border: 1px solid transparent;
+  --card-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav {
+  background: var(--surface); height: 48px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+}
+.mp-title { font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.mp-capsule {
+  position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  display: flex; align-items: center; gap: 7px;
+}
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.mp-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto;
+  background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; z-index: 25;
+}
+.sheet-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 18px 16px 24px;
+}
+.wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.search-row { display: flex; gap: 8px; align-items: center; }
+.search-row input {
+  flex: 1; padding: 8px 13px; border-radius: var(--r-btn); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); outline: none; font-size: 13px;
+}
+.promo {
+  background: linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--secondary) 68%, var(--primary)));
+  color: var(--primary-text); border-radius: var(--r-lg); padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.promo-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.22); font-weight: 600; }
+.pills { display: flex; gap: 6px; overflow-x: auto; }
+.pill {
+  padding: 5px 12px; border-radius: var(--r-btn); border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+}
+.pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sku {
+  background: var(--surface); border: var(--card-border); border-radius: var(--r-lg);
+  overflow: hidden; box-shadow: var(--card-shadow); display: flex; flex-direction: column;
+}
+.sku-pic {
+  height: 104px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--surface-muted); position: relative;
+}
+.sku-badge {
+  align-self: flex-start; font-size: 10.5px; font-weight: 600; padding: 2px 7px;
+  border-radius: 6px; background: var(--surface); color: var(--primary);
+}
+.sku-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.sku-name { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.sku-sub { font-size: 11px; color: var(--muted); }
+.sku-foot { display: flex; align-items: baseline; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+.price { color: var(--primary); font-size: 17px; font-weight: 700; }
+.price small { font-size: 11px; font-weight: 600; }
+.orig { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+.add-btn {
+  width: 26px; height: 26px; border-radius: 999px; border: none;
+  background: var(--primary); color: var(--primary-text); font-size: 16px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.cart-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.cart-sum { display: flex; align-items: baseline; gap: 6px; }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.promo{position:relative;overflow:hidden;animation:mpFadeUp .4s ease both}
+.promo::after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);animation:mpSheen 4s ease-in-out infinite;pointer-events:none}
+.sku{animation:mpFadeUp .45s ease both;transition:transform .18s}
+.sku:nth-child(2){animation-delay:.07s}.sku:nth-child(3){animation-delay:.14s}.sku:nth-child(4){animation-delay:.21s}
+.sku:hover{transform:translateY(-2px)}
+.sku:first-child .add-btn{animation:mpPulse 2.6s ease-out infinite}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">鲜萃精选商城</span>
+  <div class="mp-capsule" aria-label="微信胶囊">
+    <span class="mp-dots"><i></i><i></i><i></i></span>
+    <span class="mp-sep"></span>
+    <span class="mp-ring"></span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="search-row">
+    <input placeholder="搜索手冲豆、时令鲜果、挂耳礼盒…" oninput="onSearch(this.value)">
+  </div>
+  <section class="promo">
+    <div>
+      <span class="promo-tag">限时闪购 · 满 99 减 20</span>
+      <div style="font-size:16px;font-weight:700;margin-top:6px">云南保山现烘单品季</div>
+      <div style="font-size:11.5px;opacity:0.86;margin-top:2px">当日烘焙顺丰直发 · NutUI Open Source</div>
+    </div>
+    <div style="font-size:22px;font-weight:800;line-height:1">¥59<div style="font-size:10.5px;font-weight:500;opacity:0.85;margin-top:3px">券后起</div></div>
+  </section>
+  <div class="pills">
+    <button class="pill active" data-cat="all" onclick="setCat('all')">全部热卖</button>
+    <button class="pill" data-cat="coffee" onclick="setCat('coffee')">精品豆</button>
+    <button class="pill" data-cat="fruit" onclick="setCat('fruit')">当季鲜果</button>
+    <button class="pill" data-cat="bakery" onclick="setCat('bakery')">手作烘焙</button>
+  </div>
+  <section class="grid" id="listBody"></section>
+</div>
+<footer class="mp-bottom">
+  <div class="cart-bar">
+    <div class="cart-sum">
+      <span style="font-size:12px;color:var(--muted)">合计</span>
+      <span class="price" id="cartTotal"><small>¥</small>68</span>
+      <span style="font-size:11.5px;color:var(--muted)" id="cartCount">共 1 件</span>
+    </div>
+    <button class="btn-primary" style="padding:9px 22px;font-size:14px" onclick="openSheet()">去结算</button>
+  </div>
+</footer>
+<div class="sheet-mask" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h2 style="font-size:16px;font-weight:700">确认订单</h2>
+    <p id="sheetSummary" style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6"></p>
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <button class="btn-ghost" style="flex:1;padding:10px" onclick="closeSheet()">再逛逛</button>
+      <button class="btn-primary" style="flex:1;justify-content:center;padding:10px" onclick="closeSheet()">微信支付</button>
+    </div>
+  </div>
+</div>
+<script>
+const SKUS = [
+  { id: 1, cat: "coffee", tag: "好评 99%", name: "埃塞耶加雪菲 水洗手冲豆 200g", sub: "柑橘白花香 · 浅烘", price: 68, orig: 88, tone: "#FFF1F0" },
+  { id: 2, cat: "fruit", tag: "产地直采", name: "丹东红颜草莓 2 斤礼盒装", sub: "单果 25g+ · 现摘冷链", price: 79, orig: 109, tone: "#FFF7E6" },
+  { id: 3, cat: "bakery", tag: "今日现烤", name: "法式黄油可颂 6 枚家庭装", sub: "法国发酵黄油 · 0 反式", price: 42, orig: 56, tone: "#F6FFED" },
+  { id: 4, cat: "coffee", tag: "复购冠军", name: "经典拼配挂耳咖啡 18 袋装", sub: "坚果焦糖风味 · 便携冲泡", price: 59, orig: 75, tone: "#F0F5FF" }
+];
+let curCat = "all", kw = "", cart = { 1: 1 };
+function setCat(c) { curCat = c; document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("active", b.dataset.cat === c)); render(); }
+function onSearch(v) { kw = v.trim().toLowerCase(); render(); }
+function addSku(id) { cart[id] = (cart[id] || 0) + 1; updateCart(); render(); }
+function updateCart() {
+  let total = 0, count = 0;
+  for (const [id, n] of Object.entries(cart)) {
+    const s = SKUS.find(x => x.id === Number(id));
+    if (s) { total += s.price * n; count += n; }
+  }
+  document.getElementById("cartTotal").innerHTML = "<small>¥</small>" + total;
+  document.getElementById("cartCount").textContent = "共 " + count + " 件";
+}
+function render() {
+  const rows = SKUS.filter(s => (curCat === "all" || s.cat === curCat) && (!kw || s.name.toLowerCase().includes(kw) || s.sub.toLowerCase().includes(kw)));
+  document.getElementById("listBody").innerHTML = rows.map(s => `
+    <article class="sku">
+      <div class="sku-pic" style="background:${s.tone}">
+        <span class="sku-badge">${s.tag}</span>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.4" opacity="0.55" style="align-self:flex-end"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <div class="sku-body">
+        <div class="sku-name">${s.name}</div>
+        <div class="sku-sub">${s.sub}</div>
+        <div class="sku-foot">
+          <div><span class="price"><small>¥</small>${s.price}</span><span class="orig">¥${s.orig}</span></div>
+          <button class="add-btn" onclick="addSku(${s.id})">${cart[s.id] ? cart[s.id] : '+'}</button>
+        </div>
+      </div>
+    </article>`).join("");
+}
+function openSheet() {
+  document.getElementById("sheetSummary").textContent = "已选 " + document.getElementById("cartCount").textContent + "，实付 " + document.getElementById("cartTotal").textContent + "（支持顺丰次日达）。";
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+updateCart(); render();
+</script></body></html>

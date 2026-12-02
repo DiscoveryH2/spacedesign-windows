@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12px;width:min(540px,100%)">
+  <div style="grid-row:span 2;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
+    <div><span style="font-size:11px;color:var(--primary);font-weight:600">核心能力</span><h3 style="font-size:17px;margin-top:6px">本地唯一真相</h3><p style="font-size:12.5px;color:var(--muted);margin-top:6px">风格卡、原型和文档全都是本地标准文件，任意 Agent 可直接读写。</p></div>
+    <div style="margin-top:16px;height:56px;border-radius:10px;background:var(--bg);border:1px solid var(--border);padding:10px;font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">~/Documents/SpaceDesign/<br>styles/ · prototypes/</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px"><div style="font-size:22px;font-weight:800;color:var(--primary)">24 套</div><div style="font-size:12px;color:var(--muted);margin-top:3px">网页、小程序、APP 精选风格</div></div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px"><div style="font-size:15px;font-weight:700">所见即改字</div><div style="font-size:12px;color:var(--muted);margin-top:4px">点预览里的文字直接改并写回源码</div></div>
+</div></div></body></html>

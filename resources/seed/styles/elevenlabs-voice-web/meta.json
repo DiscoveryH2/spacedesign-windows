@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "ElevenLabs 柔光声波官网",
+  "palette" : [
+    "#292524",
+    "#F5F5F5",
+    "#FFFFFF",
+    "#0C0A09"
+  ],
+  "platform" : "web",
+  "slug" : "elevenlabs-voice-web",
+  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
+  "sourceURL" : "https://elevenlabs.io",
+  "subtitle" : "像印刷杂志一样安静的浅灰画布，粉彩光球缓缓漂移，衬线标题配声波动效",
+  "tags" : [
+    "粉彩光球",
+    "杂志感",
+    "AI 语音"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

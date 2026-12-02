@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Duolingo 游戏化闯关学习 APP</title><style>
+:root{--primary:#58CC02;--on-primary:#FFFFFF;--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F7F7F7;--text:#3C3C3C;--sub:#777777;--line:#E5E5E5;
+  --glass:rgba(249,249,251,.82);--hair:rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;padding:6px 0 108px;max-width:430px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lt{font:700 32px/1.1 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.8px;padding:8px 20px 4px}
+.cap{font-size:13px;color:var(--sub);padding:0 20px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 12px}
+.sec h2{font:700 20px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.4px}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+.card{background:var(--surface);border-radius:20px}
+.group{margin:0 16px;border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hair)}
+.muted{color:var(--sub)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:84px;padding-top:7px;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--sub)}
+.tab.on{color:var(--primary)}
+.home-ind{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.9}
+/* 首页动效：内容逐块浮现、进度描出、柱子生长、封面缓慢推近、播放律动。系统开了「减弱动态效果」就全部关掉 */
+@keyframes vUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes vDraw{from{stroke-dasharray:0 400}}
+@keyframes vGrow{from{transform:scaleY(0)}}
+@keyframes vGrowX{from{transform:scaleX(0)}}
+@keyframes vKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes vProg{from{width:22%}to{width:78%}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes vSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes vDrift{from{transform:translateX(0)}to{transform:translateX(-36px)}}
+body>*:not(.tabbar):not(.home-ind):not(.mini){animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+body>*:nth-child(1){animation-delay:0.06s}body>*:nth-child(2){animation-delay:0.12s}body>*:nth-child(3){animation-delay:0.18s}body>*:nth-child(4){animation-delay:0.24s}body>*:nth-child(5){animation-delay:0.30s}body>*:nth-child(6){animation-delay:0.36s}body>*:nth-child(7){animation-delay:0.42s}body>*:nth-child(8){animation-delay:0.48s}body>*:nth-child(9){animation-delay:0.54s}body>*:nth-child(10){animation-delay:0.60s}body>*:nth-child(11){animation-delay:0.66s}body>*:nth-child(12){animation-delay:0.72s}
+.hs>*{animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hs>*:nth-child(2){animation-delay:.18s}.hs>*:nth-child(3){animation-delay:.26s}.hs>*:nth-child(4){animation-delay:.34s}.hs>*:nth-child(5){animation-delay:.42s}
+.draw{animation:vDraw 1.6s cubic-bezier(.3,.7,.2,1) .35s both}
+.grow{transform-origin:bottom;animation:vGrow 1s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:vPop .55s cubic-bezier(.2,.8,.2,1) both}
+.ken{position:absolute;inset:0;animation:vKen 16s ease-in-out infinite alternate}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:100%;border-radius:2px;background:var(--primary);transform-origin:bottom;animation:vEq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.prog{animation:vProg 18s linear infinite alternate}
+.pulse{animation:vPulse 2s ease-out infinite}
+.sheen{position:relative;overflow:hidden}.sheen::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:vSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.lift:hover{transform:translateY(-3px) scale(1.01)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 20px 0;font-weight:700;font-size:15px">
+  <span style="display:flex;align-items:center;gap:4px;color:#FF9600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5c4 0 6.5-2.7 6.5-6.3 0-3.7-3-6-4-9.7-2.6 1.6-3.6 3.8-3.4 6-1.2-.8-1.8-2-2-3.2-1.6 1.6-3.6 4-3.6 6.9 0 3.6 2.5 6.3 6.5 6.3z"/></svg>12</span>
+  <span style="display:flex;align-items:center;gap:4px;color:#1CB0F6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7z"/></svg>640</span>
+  <span style="display:flex;align-items:center;gap:4px;color:#FF4B4B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9-9.2C2 7.6 4.2 4.5 7.4 4.5c2 0 3.5 1.1 4.6 2.7 1.1-1.6 2.6-2.7 4.6-2.7 3.2 0 5.4 3.1 4.4 6.3C19.5 15.4 12 20 12 20z"/></svg>5</span>
+</div>
+<div class="sheen" style="margin:14px 16px 0;padding:16px 18px;border-radius:16px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 0 color-mix(in srgb,var(--primary) 70%,#000)">
+  <div><div style="font-size:13px;font-weight:700;opacity:.85">第 2 单元 · 第 3 课</div><div style="font-size:18px;font-weight:800;margin-top:2px">开会时如何表达不同意见</div></div>
+  <span style="width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:22px;padding:40px 0 10px"><div class="pop" style="animation-delay:0.30s;margin-left:0px;width:70px;height:62px;border-radius:50%;background:var(--primary);box-shadow:0 7px 0 color-mix(in srgb,var(--primary) 70%,#000);display:grid;place-items:center;color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><div class="pop" style="animation-delay:0.38s;margin-left:-46px;width:70px;height:62px;border-radius:50%;background:var(--primary);box-shadow:0 7px 0 color-mix(in srgb,var(--primary) 70%,#000);display:grid;place-items:center;color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><div style="margin-left:-62px;position:relative"><div style="position:absolute;bottom:80px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:14px;color:var(--primary);padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface)">开始</div><div class="pulse pop" style="animation-delay:.5s;width:76px;height:68px;border-radius:50%;background:var(--primary);box-shadow:0 7px 0 color-mix(in srgb,var(--primary) 70%,#000);display:grid;place-items:center;color:#fff"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z"/></svg></div></div><div style="margin-left:-30px;width:70px;height:62px;border-radius:50%;background:var(--surface-2);box-shadow:0 7px 0 var(--line);display:grid;place-items:center;color:var(--sub)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></div><div style="margin-left:24px;width:70px;height:62px;border-radius:50%;background:var(--surface-2);box-shadow:0 7px 0 var(--line);display:grid;place-items:center;color:var(--sub)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></div><div style="margin-left:52px;width:70px;height:62px;border-radius:18px;background:#F5C23E;box-shadow:0 7px 0 #C58F10;display:grid;place-items:center;color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/></svg></div></div>
+
+<nav class="tabbar"><button class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>学习</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></svg><span>练习</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z"/></svg><span>排行</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></button></nav>
+<div class="home-ind"></div>
+<script>
+document.querySelectorAll('[data-chips]').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));}));
+</script>
+</body></html>

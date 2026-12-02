@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.swl { width: 320px; border-radius: 16px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); }
+.sw { position: relative; height: 60px; background: #ef4444; overflow: hidden; animation: sw-h 4s ease infinite; }
+.sw .del { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 13px; font-weight: 600; }
+.sw .item, .row2 { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 16px; background: var(--bg); font-size: 14px; }
+.sw .item { position: absolute; inset: 0; animation: sw-x 4s cubic-bezier(.2,.8,.2,1) infinite; }
+.row2 { border-top: 1px solid var(--border); }
+.swl i { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+@keyframes sw-x { 0%, 15% { transform: translateX(0); } 35%, 55% { transform: translateX(-88px); } 70%, 100% { transform: translateX(-100%); } }
+@keyframes sw-h { 0%, 68% { height: 60px; } 82%, 94% { height: 0; } 100% { height: 60px; } }</style><div class="swl">
+  <div class="sw"><span class="del">删除</span><div class="item"><i style="background:var(--primary)"></i>首页改版原型</div></div>
+  <div class="row2"><i style="background:var(--secondary)"></i>会员中心需求文档</div>
+  <div class="row2"><i style="background:#f59e0b"></i>订单列表原型</div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

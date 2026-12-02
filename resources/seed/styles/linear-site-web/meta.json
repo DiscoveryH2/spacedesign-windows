@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Linear 极光暗夜官网",
+  "palette" : [
+    "#5E6AD2",
+    "#08090A",
+    "#121417",
+    "#F7F8F8"
+  ],
+  "platform" : "web",
+  "slug" : "linear-site-web",
+  "sourceName" : "参考 Mobbin 热门 · Linear Site",
+  "sourceURL" : "https://linear.app",
+  "subtitle" : "深曜石底配极细 1px 玻璃描边与靛紫微光，首屏下方带实时路线图与任务流动态卡片，适合开发工具与 SaaS 官网",
+  "tags" : [
+    "暗夜极光",
+    "产品官网",
+    "卡片动效"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

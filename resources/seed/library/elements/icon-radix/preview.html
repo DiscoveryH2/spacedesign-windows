@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>
+.grid { display:grid; grid-template-columns:repeat(6, 76px); gap:12px; }
+.ic { height:76px; border:1px solid var(--border); border-radius:12px; background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--text); font-size:24px; }
+.ic svg { width:24px; height:24px; stroke-width:1.75; }
+.ic span { font-size:11px; color:var(--muted); }
+</style>
+<div class="grid"><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 7.5L7.5 2L13 7.5V13H9.5V9.5H5.5V13H2V7.5Z"/></svg><span>首页</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="6.5" cy="6.5" r="4.2"/><path d="M9.8 9.8L13 13"/></svg><span>搜索</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 4.5H12M3 7.5H12M3 10.5H8.5"/></svg><span>通知</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2.5" width="11" height="10" rx="1.5"/><path d="M2 5.5H13"/></svg><span>设置</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7.5 2.5V12.5M2.5 7.5H12.5"/></svg><span>用户</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 7.5L6.2 10.7L12 4.5"/></svg><span>日历</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5.5 3.5L9.5 7.5L5.5 11.5"/></svg><span>图表</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4.5" y="4.5" width="8" height="8" rx="1"/><path d="M10.5 4.5V2.5H2.5V10.5H4.5"/></svg><span>文件夹</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="7.5" cy="7.5" r="5.2"/><path d="M7.5 4.5V7.5L9.5 9"/></svg><span>新建</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 11.5L6 8L8.5 10L12.5 4.5"/></svg><span>删除</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 3H11V12L7.5 9.5L4 12V3Z"/></svg><span>完成</span></div><div class="ic"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="7.5" cy="5" r="2.2"/><path d="M3 12.5C3.5 10 5.2 9 7.5 9C9.8 9 11.5 10 12 12.5"/></svg><span>前往</span></div></div></div></body></html>

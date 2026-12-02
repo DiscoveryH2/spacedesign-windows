@@ -1,0 +1,73 @@
+{
+  "name": "spacedesign-windows",
+  "version": "1.2.0",
+  "private": true,
+  "description": "SpaceDesign Windows client",
+  "author": "SpaceZephyr",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "catalogs": "node scripts/build-catalogs.mjs",
+    "pack:dir": "electron-vite build && electron-builder --dir",
+    "pack:win": "electron-vite build && electron-builder --win --x64",
+    "icons": "node scripts/build-icon.mjs",
+    "seed": "node scripts/prepare-seed.mjs"
+  },
+  "dependencies": {
+    "marked": "^14.1.3",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "png-to-ico": "^3.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  },
+  "build": {
+    "appId": "dev.space.SpaceDesign",
+    "productName": "SpaceDesign",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/seed",
+        "to": "seed"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico",
+      "artifactName": "SpaceDesign-${version}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SpaceDesign"
+    }
+  }
+}

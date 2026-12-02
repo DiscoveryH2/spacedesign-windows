@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.spot-card { position:relative; overflow:hidden; background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:22px; width:340px; cursor:pointer; }
+.spot-card::before { content:""; position:absolute; inset:0; background:radial-gradient(220px circle at var(--x,50%) var(--y,50%), color-mix(in srgb,var(--primary) 16%,transparent), transparent 70%); opacity:0; transition:opacity .2s; pointer-events:none; }
+.spot-card:hover::before { opacity:1; }</style><div class="spot-card" onmousemove="const r=this.getBoundingClientRect();this.style.setProperty('--x',(event.clientX-r.left)+'px');this.style.setProperty('--y',(event.clientY-r.top)+'px')">
+  <b style="font-size:15px">移动鼠标体验聚光跟随</b>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">仅靠 2 个 CSS 变量更新径向光晕坐标，零重排开销。</p>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

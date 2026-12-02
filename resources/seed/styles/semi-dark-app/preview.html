@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Semi 暗夜流光 APP</title><style>
+:root{--primary:#3B82F6;--on-primary:#FFFFFF;--bg:#111217;--surface:#1B1D26;--surface-2:#242734;--text:#F4F5F8;--sub:#9CA3AF;--line:#2B2F3E;
+  --glass:rgba(20,20,24,.78);--hair:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;padding:6px 0 108px;max-width:430px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lt{font:700 32px/1.1 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.8px;padding:8px 20px 4px}
+.cap{font-size:13px;color:var(--sub);padding:0 20px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 12px}
+.sec h2{font:700 20px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.4px}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+.card{background:var(--surface);border-radius:20px}
+.group{margin:0 16px;border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hair)}
+.muted{color:var(--sub)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:84px;padding-top:7px;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--sub)}
+.tab.on{color:var(--primary)}
+.home-ind{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.9}
+/* 首页动效：内容逐块浮现、进度描出、柱子生长、封面缓慢推近、播放律动。系统开了「减弱动态效果」就全部关掉 */
+@keyframes vUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes vDraw{from{stroke-dasharray:0 400}}
+@keyframes vGrow{from{transform:scaleY(0)}}
+@keyframes vGrowX{from{transform:scaleX(0)}}
+@keyframes vKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes vProg{from{width:22%}to{width:78%}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes vSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes vDrift{from{transform:translateX(0)}to{transform:translateX(-36px)}}
+body>*:not(.tabbar):not(.home-ind):not(.mini){animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+body>*:nth-child(1){animation-delay:0.06s}body>*:nth-child(2){animation-delay:0.12s}body>*:nth-child(3){animation-delay:0.18s}body>*:nth-child(4){animation-delay:0.24s}body>*:nth-child(5){animation-delay:0.30s}body>*:nth-child(6){animation-delay:0.36s}body>*:nth-child(7){animation-delay:0.42s}body>*:nth-child(8){animation-delay:0.48s}body>*:nth-child(9){animation-delay:0.54s}body>*:nth-child(10){animation-delay:0.60s}body>*:nth-child(11){animation-delay:0.66s}body>*:nth-child(12){animation-delay:0.72s}
+.hs>*{animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hs>*:nth-child(2){animation-delay:.18s}.hs>*:nth-child(3){animation-delay:.26s}.hs>*:nth-child(4){animation-delay:.34s}.hs>*:nth-child(5){animation-delay:.42s}
+.draw{animation:vDraw 1.6s cubic-bezier(.3,.7,.2,1) .35s both}
+.grow{transform-origin:bottom;animation:vGrow 1s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:vPop .55s cubic-bezier(.2,.8,.2,1) both}
+.ken{position:absolute;inset:0;animation:vKen 16s ease-in-out infinite alternate}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:100%;border-radius:2px;background:var(--primary);transform-origin:bottom;animation:vEq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.prog{animation:vProg 18s linear infinite alternate}
+.pulse{animation:vPulse 2s ease-out infinite}
+.sheen{position:relative;overflow:hidden}.sheen::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:vSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.lift:hover{transform:translateY(-3px) scale(1.01)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="lt">发现</div>
+<div style="margin:10px 16px 0;height:38px;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--sub);font-size:15px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>影片、剧集、演员</div>
+<div class="hs" data-chips style="margin-top:14px"><span class="chip on">推荐</span><span class="chip">剧集</span><span class="chip">电影</span><span class="chip">纪录片</span><span class="chip">动画</span></div>
+<div style="margin:16px 16px 0;height:220px;border-radius:22px;position:relative;overflow:hidden">
+  <div class="ken" style="background:url(https://picsum.photos/seed/sd-media-hero/860/440) center/cover no-repeat, linear-gradient(160deg,#1E3A8A,#0B1020)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.78))"></div>
+  <div style="position:absolute;left:18px;right:18px;bottom:16px;color:#fff">
+    <div style="font-size:12px;font-weight:600;opacity:.8;letter-spacing:.3px">本周新上 · 第二季</div>
+    <div style="font:700 26px/1.15 -apple-system;letter-spacing:-.6px;margin-top:4px">远山回声</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><span style="height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#000;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>播放</span><span style="height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);font-weight:600;font-size:14px;display:inline-flex;align-items:center">加入片单</span></div>
+  </div>
+</div>
+<div class="sec"><h2>继续观看</h2><a href="#">全部</a></div>
+<div class="group" style="margin:0"><div class="row" style="padding:10px 16px">
+  <div style="width:112px;height:64px;border-radius:10px;flex:none;background:url(https://picsum.photos/seed/sd-media-film1/240/140) center/cover no-repeat, #1F2937;position:relative;overflow:hidden">
+    <div class="grow" style="position:absolute;left:0;bottom:0;height:3px;width:62%;background:var(--primary);transform-origin:left;animation-name:vGrowX"></div>
+  </div>
+  <div style="flex:1;min-width:0"><div style="font-weight:600">雾中城市</div><div class="muted" style="font-size:13px;margin-top:2px">第 1 季 · 第 4 集</div></div>
+  <span style="width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span>
+</div><div class="row" style="padding:10px 16px">
+  <div style="width:112px;height:64px;border-radius:10px;flex:none;background:url(https://picsum.photos/seed/sd-media-film2/240/140) center/cover no-repeat, #1F2937;position:relative;overflow:hidden">
+    <div class="grow" style="position:absolute;left:0;bottom:0;height:3px;width:28%;background:var(--primary);transform-origin:left;animation-name:vGrowX"></div>
+  </div>
+  <div style="flex:1;min-width:0"><div style="font-weight:600">海岸线以北</div><div class="muted" style="font-size:13px;margin-top:2px">纪录片 · 52 分钟</div></div>
+  <span style="width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span>
+</div><div class="row" style="padding:10px 16px">
+  <div style="width:112px;height:64px;border-radius:10px;flex:none;background:url(https://picsum.photos/seed/sd-media-film3/240/140) center/cover no-repeat, #1F2937;position:relative;overflow:hidden">
+    <div class="grow" style="position:absolute;left:0;bottom:0;height:3px;width:81%;background:var(--primary);transform-origin:left;animation-name:vGrowX"></div>
+  </div>
+  <div style="flex:1;min-width:0"><div style="font-weight:600">夜航</div><div class="muted" style="font-size:13px;margin-top:2px">电影 · 1 小时 48 分</div></div>
+  <span style="width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span>
+</div></div>
+<div class="sec"><h2>为你推荐</h2></div>
+<div class="hs"><div style="flex:none;width:120px"><div style="height:172px;border-radius:12px;background:url(https://picsum.photos/seed/sd-poster-p1/240/344) center/cover no-repeat, #111827"></div>
+<div style="font-size:13.5px;font-weight:600;margin-top:8px">山间来信</div><div class="muted" style="font-size:12px">剧情</div></div><div style="flex:none;width:120px"><div style="height:172px;border-radius:12px;background:url(https://picsum.photos/seed/sd-poster-p2/240/344) center/cover no-repeat, #111827"></div>
+<div style="font-size:13.5px;font-weight:600;margin-top:8px">最后一班车</div><div class="muted" style="font-size:12px">悬疑</div></div><div style="flex:none;width:120px"><div style="height:172px;border-radius:12px;background:url(https://picsum.photos/seed/sd-poster-p3/240/344) center/cover no-repeat, #111827"></div>
+<div style="font-size:13.5px;font-weight:600;margin-top:8px">白昼之后</div><div class="muted" style="font-size:12px">科幻</div></div><div style="flex:none;width:120px"><div style="height:172px;border-radius:12px;background:url(https://picsum.photos/seed/sd-poster-p4/240/344) center/cover no-repeat, #111827"></div>
+<div style="font-size:13.5px;font-weight:600;margin-top:8px">潮汐</div><div class="muted" style="font-size:12px">纪录片</div></div></div>
+
+<nav class="tabbar"><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z"/></svg><span>首页</span></button><button class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>发现</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M7 5h10M9.5 2.5h5"/></svg><span>片单</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></button></nav>
+<div class="home-ind"></div>
+<script>
+document.querySelectorAll('[data-chips]').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));}));
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:300px;height:420px;border-radius:34px;background:#0b0b0c;padding:8px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)">
+  <div style="position:relative;height:100%;border-radius:27px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--primary) 30%,#fff),color-mix(in srgb,var(--secondary) 30%,#fff))">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,.35)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 18px 18px">
+      <div style="width:38px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 14px"></div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:10px">分享原型</div>
+      <div style="display:flex;gap:14px;margin-bottom:14px">
+        <div style="text-align:center;font-size:11px"><div style="width:48px;height:48px;border-radius:14px;background:#07c160;margin-bottom:6px"></div>微信</div>
+        <div style="text-align:center;font-size:11px"><div style="width:48px;height:48px;border-radius:14px;background:#3370ff;margin-bottom:6px"></div>飞书</div>
+        <div style="text-align:center;font-size:11px"><div style="width:48px;height:48px;border-radius:14px;background:var(--surface-muted);margin-bottom:6px"></div>复制链接</div>
+      </div>
+      <div style="font-size:14px;padding:12px 0;border-top:1px solid var(--border)">导出为图片</div>
+      <div style="font-size:14px;padding:12px 0;border-top:1px solid var(--border)">导出 HTML 文件</div>
+      <div style="text-align:center;font-weight:600;padding:12px;border-radius:12px;background:var(--surface-muted);margin-top:6px">取消</div>
+    </div>
+  </div>
+</div></div></body></html>

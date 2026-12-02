@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Lamborghini 黑金超跑官网",
+  "palette" : [
+    "#FFC000",
+    "#000000",
+    "#181818",
+    "#FFFFFF"
+  ],
+  "platform" : "web",
+  "slug" : "lamborghini-noir-web",
+  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
+  "sourceURL" : "https://www.lamborghini.com",
+  "subtitle" : "纯黑舞台上的金色点睛，全大写宽体标题，六边形几何线条和锋利直角",
+  "tags" : [
+    "黑金",
+    "奢华",
+    "直角"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

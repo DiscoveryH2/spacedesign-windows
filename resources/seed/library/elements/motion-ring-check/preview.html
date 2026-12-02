@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.ring { width: 96px; height: 96px; }
+.ring .track { stroke: var(--surface-muted); }
+.ring .bar { stroke: var(--primary); stroke-dasharray: 251; stroke-dashoffset: 251; transform: rotate(-90deg); transform-origin: 50% 50%; animation: ring-bar 3.2s cubic-bezier(.4,0,.2,1) infinite; }
+.ring .fill { fill: var(--primary); transform-origin: 50% 50%; transform: scale(0); animation: ring-fill 3.2s cubic-bezier(.2,.8,.2,1) infinite; }
+.ring .tick { stroke: var(--primary-text); stroke-dasharray: 40; stroke-dashoffset: 40; animation: ring-tick 3.2s ease infinite; }
+@keyframes ring-bar { 0% { stroke-dashoffset: 251; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes ring-fill { 0%, 46% { transform: scale(0); } 56%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes ring-tick { 0%, 54% { stroke-dashoffset: 40; } 66%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }</style><div style="text-align:center"><svg class="ring" viewBox="0 0 96 96">
+  <circle class="track" cx="48" cy="48" r="40" fill="none" stroke-width="7"/>
+  <circle class="bar" cx="48" cy="48" r="40" fill="none" stroke-width="7" stroke-linecap="round"/>
+  <circle class="fill" cx="48" cy="48" r="44"/>
+  <path class="tick" d="M33 49l10 10 20-22" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><div style="font-size:13px;color:var(--muted);margin-top:10px">导出完成</div></div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

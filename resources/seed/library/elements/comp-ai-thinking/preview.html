@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><details open style="width:min(480px,100%);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px">
+  <summary style="cursor:pointer;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;list-style:none">
+    <span style="width:7px;height:7px;border-radius:50%;background:var(--primary)"></span>
+    <span>已完成深度思考 · 用时 3.4 秒</span>
+    <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:500">收起</span>
+  </summary>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;line-height:1.65">
+    1. 读取当前风格卡 DESIGN.md 与原页面源码<br>
+    2. 校验色值对比度（全部达到 WCAG AA 标准）<br>
+    3. 按单文件 HTML 约束组装可点击交互原型
+  </div>
+</details></div></body></html>

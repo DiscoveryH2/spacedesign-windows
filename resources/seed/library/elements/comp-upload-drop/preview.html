@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:380px;display:grid;gap:12px">
+  <div style="border:1.5px dashed color-mix(in srgb,var(--primary) 45%,var(--border));border-radius:16px;padding:26px;text-align:center;background:color-mix(in srgb,var(--primary) 5%,var(--bg))">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <div style="font-weight:600;margin-top:8px">拖入截图或 HTML 文件</div>
+    <div style="font-size:12px;color:var(--muted)">也可以直接粘贴截图</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg)">
+    <div style="width:36px;height:36px;border-radius:8px;background:var(--surface-muted)"></div>
+    <div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px"><b style="font-weight:600">首页截图.png</b><span style="color:var(--muted)">68%</span></div><div style="height:4px;border-radius:2px;background:var(--surface-muted);margin-top:8px"><div style="width:68%;height:100%;border-radius:2px;background:var(--primary)"></div></div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--bg)">
+    <div style="width:36px;height:36px;border-radius:8px;background:#fee2e2"></div>
+    <div style="flex:1;font-size:13px"><b style="font-weight:600">landing.html</b><div style="color:#ef4444;font-size:12px">上传失败，网络中断</div></div>
+    <span style="font-size:12px;font-weight:600;color:var(--primary)">重试</span>
+  </div>
+</div></div></body></html>

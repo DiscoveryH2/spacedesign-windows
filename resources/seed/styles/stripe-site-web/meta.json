@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Stripe 流动极光官网",
+  "palette" : [
+    "#5449F5",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#0A2540"
+  ],
+  "platform" : "web",
+  "slug" : "stripe-site-web",
+  "sourceName" : "参考 Mobbin 热门 · Stripe Site",
+  "sourceURL" : "https://stripe.com",
+  "subtitle" : "纯白底配斜切流动极光网格渐变与精致金融卡片，适合科技产品、支付平台与创新品牌官网",
+  "tags" : [
+    "流动渐变",
+    "产品官网",
+    "卡片动效"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

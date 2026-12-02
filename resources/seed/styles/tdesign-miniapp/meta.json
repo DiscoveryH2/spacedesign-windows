@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "TDesign 微信小程序版",
+  "palette" : [
+    "#0052D9",
+    "#F6F6F6",
+    "#FFFFFF",
+    "#181818"
+  ],
+  "platform" : "miniapp",
+  "slug" : "tdesign-miniapp",
+  "sourceName" : "TDesign MiniProgram",
+  "sourceURL" : "https://tdesign.tencent.com/miniprogram/overview",
+  "subtitle" : "腾讯蓝配圆润轻影白卡与胶囊筛选，适合城市会员俱乐部与周末活动报名",
+  "tags" : [
+    "会员活动",
+    "腾讯蓝",
+    "柔和卡片"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

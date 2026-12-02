@@ -1,0 +1,23 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "极简智能家居小程序",
+  "palette" : [
+    "#0284C7",
+    "#F2F4F7",
+    "#FFFFFF",
+    "#0F172A"
+  ],
+  "platform" : "miniapp",
+  "slug" : "smart-home-miniapp",
+  "sourceName" : "提炼自现代智能家居控制规范",
+  "subtitle" : "柔和冷灰画布、2×2 大圆角设备开关磁贴与科技青蓝激活态，适合全屋智能与物联网控制",
+  "tags" : [
+    "智能家居",
+    "开关磁贴",
+    "科技青蓝"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

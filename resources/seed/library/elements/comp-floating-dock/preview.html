@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="display:inline-flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:var(--bg);border:1px solid var(--border);box-shadow:0 14px 36px -12px rgba(0,0,0,.22)">
+  <button style="height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--surface-muted);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">改文字</button>
+  <button style="height:34px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer">换风格</button>
+  <button style="height:34px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer">导出 HTML</button>
+  <span style="width:1px;height:16px;background:var(--border);margin:0 2px"></span>
+  <button style="height:34px;padding:0 16px;border-radius:999px;border:0;background:var(--primary);color:var(--primary-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">推到飞书</button>
+</div></div></body></html>

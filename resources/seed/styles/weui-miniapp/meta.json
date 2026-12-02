@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "WeUI 微信原生小程序",
+  "palette" : [
+    "#07C160",
+    "#EDEDED",
+    "#FFFFFF",
+    "#191919"
+  ],
+  "platform" : "miniapp",
+  "slug" : "weui-miniapp",
+  "sourceName" : "WeUI Official",
+  "sourceURL" : "https://weui.io",
+  "subtitle" : "微信绿主色、经典浅灰分组底与标准列表单元格，适合便民医疗与生活办事小程序",
+  "tags" : [
+    "微信原生",
+    "分组单元格",
+    "便民服务"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

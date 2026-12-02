@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Nike 运动大字报官网",
+  "palette" : [
+    "#111111",
+    "#FFFFFF",
+    "#F5F5F5",
+    "#111111"
+  ],
+  "platform" : "web",
+  "slug" : "nike-athletic-web",
+  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
+  "sourceURL" : "https://www.nike.com",
+  "subtitle" : "超大窄体粗字报头和滚动标语，黑白为底、红色只给促销，胶囊按钮和大圆角商品卡",
+  "tags" : [
+    "大字报",
+    "运动",
+    "电商"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

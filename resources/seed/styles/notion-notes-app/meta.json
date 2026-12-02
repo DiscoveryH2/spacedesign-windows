@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Notion 暖白笔记清单 APP",
+  "palette" : [
+    "#2F3437",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#2F3437"
+  ],
+  "platform" : "app",
+  "slug" : "notion-notes-app",
+  "sourceName" : "参考 Notion 移动端文档美学",
+  "sourceURL" : "https://www.notion.com",
+  "subtitle" : "纯白纸面配暖石浅灰提示块、零冗余边框与可勾选待办，还原 Notion 移动端的轻盈专注",
+  "tags" : [
+    "块级笔记",
+    "暖白纸感",
+    "清单待办"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

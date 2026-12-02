@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:min(460px,100%);background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 44px -16px rgba(0,0,0,.22);overflow:hidden">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input placeholder="搜索命令、风格卡或原型…" style="flex:1;border:0;outline:0;background:transparent;font:inherit;color:var(--text)">
+    <span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 6px">ESC</span>
+  </div>
+  <div style="padding:8px">
+    <div style="font-size:11px;color:var(--muted);padding:4px 8px">常用操作</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;background:var(--surface-muted);font-size:13px;font-weight:500"><span>新建交互原型</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">⌘ N</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:13px"><span>从网页提炼风格卡</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">⌘ E</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;font-size:13px"><span>切换浅色 / 深色外观</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)">⌘ T</span></div>
+  </div>
+</div></div></body></html>

@@ -1,0 +1,24 @@
+{
+  "isBuiltIn": true,
+  "license": "CC0 / 自有提炼",
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "name": "暗房胶片相机 APP",
+  "palette": [
+    "#FFFFFF",
+    "#040404",
+    "#141414",
+    "#D9613C"
+  ],
+  "platform": "app",
+  "slug": "dazz-film-camera-app",
+  "sourceName": "参考自 Dazz 相机 · UI Notes",
+  "sourceURL": "https://uinotes.com/app/275584716366135903",
+  "subtitle": "纯黑 OLED 暗房取景器、蓝橙色温条、3D 拟物复古机身抽屉与 35mm 齿孔胶片相册",
+  "tags": [
+    "纯黑暗房",
+    "拟物相机",
+    "胶片摄影"
+  ],
+  "updated": "2026-12-01T16:18:00Z"
+}

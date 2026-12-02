@@ -1,0 +1,8 @@
+{
+  "isBuiltIn" : true,
+  "name" : "埋点需求",
+  "slug" : "tracking-spec",
+  "source" : "内置",
+  "summary" : "按原型列出要埋的事件和属性，写清指标口径",
+  "updated" : "2026-11-25T02:12:38Z"
+}

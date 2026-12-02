@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "MIT",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Apple 影廊极简官网",
+  "palette" : [
+    "#0066CC",
+    "#FFFFFF",
+    "#F5F5F7",
+    "#1D1D1F"
+  ],
+  "platform" : "web",
+  "slug" : "apple-gallery-web",
+  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
+  "sourceURL" : "https://www.apple.com",
+  "subtitle" : "白与深空灰交替的产品展厅，超大负字距标题，唯一的行动蓝，界面退后让产品说话",
+  "tags" : [
+    "极简",
+    "产品展厅",
+    "大字标题"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

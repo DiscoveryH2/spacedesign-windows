@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:12 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElevenLabs 柔光声波官网</title>
+<style>
+:root{--primary:#292524;--on-primary:#FFFFFF;--accent:#C4B5FD;--bg:#F5F5F5;--surface:#FFFFFF;--muted:#FAFAFA;--text:#0C0A09;--text2:#5F5A55;--line:#E7E5E4;--r-sm:6px;--r-md:12px;--r-lg:16px;--r-btn:9999px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;border-bottom:1px solid var(--line);font-size:14px}
+.nav .cta{background:var(--primary);color:#fff;padding:8px 18px;border-radius:var(--r-btn)}
+.hero{position:relative;overflow:hidden;padding:80px 48px 60px;text-align:center}
+.orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.85;animation:float 14s ease-in-out infinite}
+.o1{width:420px;height:420px;left:6%;top:10px;background:#b8f0d8}.o2{width:380px;height:380px;right:8%;top:-40px;background:#ffd3b8;animation-delay:-5s}.o3{width:360px;height:360px;left:38%;top:160px;background:#d9ccff;animation-delay:-9s}.o4{width:300px;height:300px;right:30%;top:240px;background:#bfe3ff;animation-delay:-3s}
+@keyframes float{50%{transform:translate(30px,-26px) scale(1.1)}}
+.copy{position:relative}
+.copy h1{font-family:Georgia,'Songti SC',serif;font-weight:400;font-size:68px;line-height:1.05;letter-spacing:-.01em}
+.copy p{color:var(--text2);margin:16px auto 26px;max-width:520px;font-size:18px}
+.pill{display:inline-block;padding:11px 24px;border-radius:var(--r-btn);background:var(--primary);color:#fff;margin:0 4px}
+.pill.g{background:#fff;color:var(--text);border:1px solid var(--line)}
+.player{position:relative;margin:44px auto 0;width:680px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;display:flex;align-items:center;gap:16px;text-align:left}
+.play{width:42px;height:42px;border-radius:50%;background:var(--primary);flex:none;position:relative}
+.play::after{content:"";position:absolute;left:16px;top:13px;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.wave{flex:1;height:44px;display:flex;align-items:center;gap:3px}
+.wave i{flex:1;border-radius:3px;background:var(--text);opacity:.8;animation:eq 1.2s ease-in-out infinite}
+@keyframes eq{50%{transform:scaleY(.35)}}
+.voices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 48px 60px}
+.v{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:flex;gap:12px;align-items:center}
+.v i{width:38px;height:38px;border-radius:50%}.v b{display:block;font-weight:500}.v span{font-size:13px;color:var(--text2)}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav"><b style="font-family:Georgia,serif;font-size:18px">Echo</b><span>产品 · 价格 · 开发者</span><span class="cta">免费注册</span></nav>
+<section class="hero">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+  <div class="copy"><h1 class="up">让文字<br>开口说话</h1><p class="up d1">32 种语言、上千种声音，听起来就像真人。</p><div class="up d2"><a class="pill">开始创作</a><a class="pill g">听听示例</a></div></div>
+  <div class="player up d3"><div class="play"></div><div class="wave"><i style="animation-delay:0.00s;height:20%"></i><i style="animation-delay:0.09s;height:57%"></i><i style="animation-delay:0.18s;height:24%"></i><i style="animation-delay:0.27s;height:61%"></i><i style="animation-delay:0.36s;height:28%"></i><i style="animation-delay:0.45s;height:65%"></i><i style="animation-delay:0.54s;height:32%"></i><i style="animation-delay:0.63s;height:69%"></i><i style="animation-delay:0.72s;height:36%"></i><i style="animation-delay:0.81s;height:73%"></i><i style="animation-delay:0.90s;height:40%"></i><i style="animation-delay:0.99s;height:77%"></i><i style="animation-delay:0.00s;height:44%"></i><i style="animation-delay:0.09s;height:81%"></i><i style="animation-delay:0.18s;height:48%"></i><i style="animation-delay:0.27s;height:85%"></i><i style="animation-delay:0.36s;height:52%"></i><i style="animation-delay:0.45s;height:89%"></i><i style="animation-delay:0.54s;height:56%"></i><i style="animation-delay:0.63s;height:23%"></i><i style="animation-delay:0.72s;height:60%"></i><i style="animation-delay:0.81s;height:27%"></i><i style="animation-delay:0.90s;height:64%"></i><i style="animation-delay:0.99s;height:31%"></i><i style="animation-delay:0.00s;height:68%"></i><i style="animation-delay:0.09s;height:35%"></i><i style="animation-delay:0.18s;height:72%"></i><i style="animation-delay:0.27s;height:39%"></i><i style="animation-delay:0.36s;height:76%"></i><i style="animation-delay:0.45s;height:43%"></i><i style="animation-delay:0.54s;height:80%"></i><i style="animation-delay:0.63s;height:47%"></i><i style="animation-delay:0.72s;height:84%"></i><i style="animation-delay:0.81s;height:51%"></i><i style="animation-delay:0.90s;height:88%"></i><i style="animation-delay:0.99s;height:55%"></i><i style="animation-delay:0.00s;height:22%"></i><i style="animation-delay:0.09s;height:59%"></i><i style="animation-delay:0.18s;height:26%"></i><i style="animation-delay:0.27s;height:63%"></i><i style="animation-delay:0.36s;height:30%"></i><i style="animation-delay:0.45s;height:67%"></i><i style="animation-delay:0.54s;height:34%"></i><i style="animation-delay:0.63s;height:71%"></i><i style="animation-delay:0.72s;height:38%"></i><i style="animation-delay:0.81s;height:75%"></i><i style="animation-delay:0.90s;height:42%"></i><i style="animation-delay:0.99s;height:79%"></i></div><span style="font-size:13px;color:var(--text2)">0:12</span></div>
+</section>
+<section class="voices">
+  <div class="v up d4"><i style="background:linear-gradient(135deg,#b8f0d8,#bfe3ff)"></i><div><b>晨光</b><span>温柔 · 旁白</span></div></div>
+  <div class="v up d4"><i style="background:linear-gradient(135deg,#ffd3b8,#d9ccff)"></i><div><b>远山</b><span>沉稳 · 纪录片</span></div></div>
+  <div class="v up d5"><i style="background:linear-gradient(135deg,#d9ccff,#b8f0d8)"></i><div><b>小满</b><span>活泼 · 广告</span></div></div>
+</section>
+<!-- 风格来源：getdesign.md · VoltAgent/awesome-design-md，示例页面为重新绘制 -->
+</body></html>

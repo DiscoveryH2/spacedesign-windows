@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "极简黑白服务小程序",
+  "palette" : [
+    "#111827",
+    "#FAFAFA",
+    "#FFFFFF",
+    "#09090B"
+  ],
+  "platform" : "miniapp",
+  "slug" : "clean-booking-miniapp",
+  "sourceName" : "参考 Cal.com 与精品生活方式门店",
+  "sourceURL" : "https://cal.com",
+  "subtitle" : "纯黑实心按钮、日期滑选与 1px 描边时段卡，参考 Cal.com 与精品门店预约",
+  "tags" : [
+    "黑白极简",
+    "门店预约",
+    "1px描边"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

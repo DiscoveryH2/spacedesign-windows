@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>Headspace 暖橙冥想疗愈 APP</title><style>
+:root{--primary:#F47D31;--on-primary:#FFFFFF;--bg:#FFF9F2;--surface:#FFFFFF;--surface-2:#F7EFE6;--text:#2D2A26;--sub:#7A7269;--line:#EFE5D9;
+  --glass:rgba(249,249,251,.82);--hair:rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;padding:6px 0 108px;max-width:430px;margin:0 auto}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.lt{font:700 32px/1.1 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.8px;padding:8px 20px 4px}
+.cap{font-size:13px;color:var(--sub);padding:0 20px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 12px}
+.sec h2{font:700 20px/1.2 -apple-system,"SF Pro Display","PingFang SC",sans-serif;letter-spacing:-.4px}
+.sec a{font-size:14px;color:var(--primary);text-decoration:none}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+.card{background:var(--surface);border-radius:20px}
+.group{margin:0 16px;border-radius:16px;background:var(--surface);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--hair)}
+.muted{color:var(--sub)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:84px;padding-top:7px;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);max-width:430px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--sub)}
+.tab.on{color:var(--primary)}
+.home-ind{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--text);opacity:.9}
+/* 首页动效：内容逐块浮现、进度描出、柱子生长、封面缓慢推近、播放律动。系统开了「减弱动态效果」就全部关掉 */
+@keyframes vUp{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes vDraw{from{stroke-dasharray:0 400}}
+@keyframes vGrow{from{transform:scaleY(0)}}
+@keyframes vGrowX{from{transform:scaleX(0)}}
+@keyframes vKen{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes vProg{from{width:22%}to{width:78%}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes vSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(260%) skewX(-18deg)}}
+@keyframes vDrift{from{transform:translateX(0)}to{transform:translateX(-36px)}}
+body>*:not(.tabbar):not(.home-ind):not(.mini){animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+body>*:nth-child(1){animation-delay:0.06s}body>*:nth-child(2){animation-delay:0.12s}body>*:nth-child(3){animation-delay:0.18s}body>*:nth-child(4){animation-delay:0.24s}body>*:nth-child(5){animation-delay:0.30s}body>*:nth-child(6){animation-delay:0.36s}body>*:nth-child(7){animation-delay:0.42s}body>*:nth-child(8){animation-delay:0.48s}body>*:nth-child(9){animation-delay:0.54s}body>*:nth-child(10){animation-delay:0.60s}body>*:nth-child(11){animation-delay:0.66s}body>*:nth-child(12){animation-delay:0.72s}
+.hs>*{animation:vUp .7s cubic-bezier(.2,.8,.2,1) both}
+.hs>*:nth-child(2){animation-delay:.18s}.hs>*:nth-child(3){animation-delay:.26s}.hs>*:nth-child(4){animation-delay:.34s}.hs>*:nth-child(5){animation-delay:.42s}
+.draw{animation:vDraw 1.6s cubic-bezier(.3,.7,.2,1) .35s both}
+.grow{transform-origin:bottom;animation:vGrow 1s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:vPop .55s cubic-bezier(.2,.8,.2,1) both}
+.ken{position:absolute;inset:0;animation:vKen 16s ease-in-out infinite alternate}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}.eq i{width:3px;height:100%;border-radius:2px;background:var(--primary);transform-origin:bottom;animation:vEq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.prog{animation:vProg 18s linear infinite alternate}
+.pulse{animation:vPulse 2s ease-out infinite}
+.sheen{position:relative;overflow:hidden}.sheen::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:vSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.lift{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.lift:hover{transform:translateY(-3px) scale(1.01)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="cap" style="padding-top:8px">晚上好，林夏</div>
+<div class="lt">放松一下</div>
+<div style="margin:16px 16px 0;height:300px;border-radius:28px;background:var(--primary);position:relative;overflow:hidden;color:#fff">
+  <div style="position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.18);left:50%;top:44%;transform:translate(-50%,-50%);animation:vBreath 6s ease-in-out infinite"></div>
+  <div style="position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.28);left:50%;top:44%;transform:translate(-50%,-50%);animation:vBreath 6s ease-in-out .4s infinite"></div>
+  <div style="position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:15px">吸气</div>
+  <div style="position:absolute;left:20px;right:20px;bottom:18px;display:flex;align-items:center;justify-content:space-between">
+    <div><div style="font-size:13px;opacity:.85">今晚的练习</div><div style="font-weight:800;font-size:19px">呼吸放松 · 10 分钟</div></div>
+    <span style="width:48px;height:48px;border-radius:50%;background:#fff;color:var(--primary);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></span>
+  </div>
+</div>
+<style>@keyframes vBreath{0%,100%{transform:translate(-50%,-50%) scale(.82)}50%{transform:translate(-50%,-50%) scale(1.1)}}</style>
+<div class="sec"><h2>现在感觉怎么样？</h2></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);padding:0 20px"><div class="pop" style="animation-delay:0.40s;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px"><div style="width:54px;height:54px;border-radius:50%;background:#7DD3FC;position:relative"><i style="position:absolute;left:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;right:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;left:20px;top:32px;width:14px;height:6px;border-bottom:2.5px solid #3b2a1a;border-radius:0 0 10px 10px"></i></div>平静</div><div class="pop" style="animation-delay:0.46s;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px"><div style="width:54px;height:54px;border-radius:50%;background:#C4B5FD;position:relative"><i style="position:absolute;left:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;right:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;left:20px;top:32px;width:14px;height:6px;border-bottom:2.5px solid #3b2a1a;border-radius:0 0 10px 10px"></i></div>疲惫</div><div class="pop" style="animation-delay:0.52s;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px"><div style="width:54px;height:54px;border-radius:50%;background:#FCA5A5;position:relative"><i style="position:absolute;left:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;right:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;left:20px;top:32px;width:14px;height:6px;border-bottom:2.5px solid #3b2a1a;border-radius:0 0 10px 10px"></i></div>焦虑</div><div class="pop" style="animation-delay:0.58s;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px"><div style="width:54px;height:54px;border-radius:50%;background:#FCD34D;position:relative"><i style="position:absolute;left:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;right:17px;top:22px;width:5px;height:5px;border-radius:50%;background:#3b2a1a"></i><i style="position:absolute;left:20px;top:32px;width:14px;height:6px;border-bottom:2.5px solid #3b2a1a;border-radius:0 0 10px 10px"></i></div>开心</div></div>
+<div class="sec"><h2>为你推荐</h2><a href="#">全部</a></div>
+<div class="hs"><div class="lift" style="flex:none;width:200px"><div style="height:130px;border-radius:20px;background:url(https://picsum.photos/seed/sd-calm-c1/400/260) center/cover no-repeat, #6366F1"></div><div style="font-weight:700;margin-top:9px">睡前放空</div><div class="muted" style="font-size:13px">8 分钟 · 睡眠</div></div><div class="lift" style="flex:none;width:200px"><div style="height:130px;border-radius:20px;background:url(https://picsum.photos/seed/sd-calm-c2/400/260) center/cover no-repeat, #10B981"></div><div style="font-weight:700;margin-top:9px">午后专注</div><div class="muted" style="font-size:13px">10 分钟 · 专注</div></div></div>
+
+<nav class="tabbar"><button class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.2 12 3.5l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6.5h-5V21h-5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>今天</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7z"/></svg><span>冥想</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>睡眠</span></button><button class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>我的</span></button></nav>
+<div class="home-ind"></div>
+<script>
+document.querySelectorAll('[data-chips]').forEach(g=>g.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));}));
+</script>
+</body></html>

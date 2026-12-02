@@ -1,0 +1,8 @@
+{
+  "isBuiltIn" : true,
+  "name" : "迭代变更说明",
+  "slug" : "iteration-change",
+  "source" : "内置",
+  "summary" : "说明这一版改了什么，改前改后对照，适合已有功能的迭代",
+  "updated" : "2026-11-25T02:12:38Z"
+}

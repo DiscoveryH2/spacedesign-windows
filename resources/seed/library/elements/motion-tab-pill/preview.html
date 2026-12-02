@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.seg { position:relative; display:inline-grid; grid-template-columns:repeat(3,86px); padding:3px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+.seg .thumb { position:absolute; top:3px; left:3px; width:86px; height:calc(100% - 6px); border-radius:7px; background:var(--bg); box-shadow:0 1px 4px rgba(0,0,0,.08); transition:transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.seg button { position:relative; z-index:1; border:0; background:none; padding:7px 0; font:inherit; font-size:13px; color:var(--muted); cursor:pointer; }
+.seg button.on { color:var(--text); font-weight:600; }</style><div class="seg" id="seg"><div class="thumb" id="th"></div>
+<button class="on" onclick="mv(0,this)">示例页面</button><button onclick="mv(1,this)">风格卡片</button><button onclick="mv(2,this)">规范源码</button></div>
+<script>function mv(i,b){document.getElementById('th').style.transform='translateX('+(i*86)+'px)';document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}</script><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

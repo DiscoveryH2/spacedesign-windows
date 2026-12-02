@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Raycast 绯红效率官网",
+  "palette" : [
+    "#E11D48",
+    "#0B0B0E",
+    "#141419",
+    "#F8FAFC"
+  ],
+  "platform" : "web",
+  "slug" : "raycast-site-web",
+  "sourceName" : "参考 Mobbin 热门 · Raycast Site",
+  "sourceURL" : "https://www.raycast.com",
+  "subtitle" : "深炭黑底配绯红聚光灯晕与悬浮命令面板，适合桌面效率工具、AI 助手与极客产品官网",
+  "tags" : [
+    "暗黑绯红",
+    "效率官网",
+    "卡片动效"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

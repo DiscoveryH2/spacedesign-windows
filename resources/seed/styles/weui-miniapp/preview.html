@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<!-- spacedesign-builtin-rev:12 -->
+<title>WeUI 微信原生小程序 示例页面</title>
+<style>
+:root {
+  --primary: #07C160;
+  --primary-text: #FFFFFF;
+  --secondary: #10AEFF;
+  --bg: #EDEDED;
+  --surface: #FFFFFF;
+  --surface-muted: #F7F7F7;
+  --sidebar: #FFFFFF;
+  --text: #191919;
+  --muted: #575757;
+  --border: #E5E5E5;
+  --success: #07C160;
+  --warning: #FA9D3B;
+  --danger: #FA5151;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-btn: 8px;
+  --card-border: 1px solid var(--border);
+  --card-shadow: none;
+  --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  background-color: var(--bg);
+  
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font-family: inherit; font-size: inherit; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 2px 8px; border-radius: var(--r-sm); font-size: 11.5px; font-weight: 500;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+.b-prog { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.b-done { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+.b-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+.btn-primary {
+  background: var(--primary); color: var(--primary-text); border: none;
+  border-radius: var(--r-btn); padding: 7px 15px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .15s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-0.5px); }
+.btn-ghost {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--r-btn); padding: 6px 13px; cursor: pointer;
+}
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28); width: 100%; max-width: 400px; padding: 20px;
+}
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--surface-muted); color: var(--text); outline: none;
+}
+.field input:focus { border-color: var(--primary); }
+body { padding-bottom: 84px; max-width: 430px; margin: 0 auto; min-height: 100vh; }
+.mp-nav {
+  background: var(--surface); height: 48px; padding: 0 96px;
+  display: flex; align-items: center; justify-content: center;
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+}
+.mp-title { font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.mp-capsule {
+  position: absolute; right: 12px; height: 28px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  display: flex; align-items: center; gap: 7px;
+}
+.mp-dots { display: flex; align-items: center; gap: 2.5px; }
+.mp-dots i { display: block; width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--text); }
+.mp-dots i:nth-child(2) { width: 4.5px; height: 4.5px; }
+.mp-sep { width: 1px; height: 13px; background: var(--border); }
+.mp-ring { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid var(--text); display: grid; place-items: center; }
+.mp-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }
+.mp-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 430px; margin: 0 auto;
+  background: var(--surface); border-top: 1px solid var(--border); padding: 10px 14px 16px; z-index: 25;
+}
+.sheet-mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-mask.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--surface);
+  border-radius: 16px 16px 0 0; padding: 18px 16px 24px;
+}
+.wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.card-head {
+  background: var(--surface); border-radius: var(--r-lg); padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.patient-name { font-size: 17px; font-weight: 600; }
+.patient-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.med-tag {
+  padding: 3px 9px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500;
+  background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary);
+}
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; background: var(--surface);
+  border-radius: var(--r-md); padding: 3px;
+}
+.seg button {
+  border: none; background: transparent; padding: 7px 0; border-radius: calc(var(--r-md) - 2px);
+  font-size: 13.5px; color: var(--muted); cursor: pointer;
+}
+.seg button.active { background: var(--surface-muted); color: var(--text); font-weight: 600; }
+.group-title { font-size: 12.5px; color: var(--muted); padding: 2px 4px; }
+.weui-cells { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; }
+.cell {
+  display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.cell:last-child { border-bottom: none; }
+.cell:active { background: var(--surface-muted); }
+.cell-ic {
+  width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary);
+}
+.cell-ic.blue { background: color-mix(in srgb, var(--secondary) 14%, transparent); color: var(--secondary); }
+.cell-body { flex: 1; min-width: 0; }
+.cell-title { font-size: 15px; font-weight: 500; }
+.cell-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.cell-right { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); flex-shrink: 0; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.q-btn {
+  background: var(--surface); border-radius: var(--r-lg); padding: 12px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; cursor: pointer; color: var(--text);
+}
+.q-btn span { font-size: 12.5px; font-weight: 500; }
+
+/* 小程序卡片微动效 */
+@keyframes mpFadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes mpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes mpPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 38%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mpSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes mpHeart{0%,100%{transform:scale(1)}40%{transform:scale(1.16)}60%{transform:scale(.95)}}
+.card-head{animation:mpFadeUp .4s ease both}
+.med-tag{animation:mpPulse 2.8s ease-out infinite}
+.cell{animation:mpFadeUp .4s ease both}
+.cell:nth-child(2){animation-delay:.06s}.cell:nth-child(3){animation-delay:.12s}
+.q-btn{transition:transform .16s ease}
+.q-btn:hover{transform:translateY(-2px)}
+</style></head><body>
+<header class="mp-nav">
+  <span class="mp-title">健康服务</span>
+  <div class="mp-capsule" aria-label="微信胶囊">
+    <span class="mp-dots"><i></i><i></i><i></i></span>
+    <span class="mp-sep"></span>
+    <span class="mp-ring"></span>
+  </div>
+</header>
+<div class="wrap">
+  <section class="card-head">
+    <div>
+      <div class="patient-name">林知夏 · 就诊卡</div>
+      <div class="patient-sub">医保电子凭证已绑定 · WeUI Official</div>
+    </div>
+    <span class="med-tag">已实名</span>
+  </section>
+  <section class="quick-grid">
+    <button class="q-btn" onclick="openSheet()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+      <span>预约挂号</span>
+    </button>
+    <button class="q-btn" onclick="switchTab('report')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      <span>检查报告</span>
+    </button>
+    <button class="q-btn" onclick="openSheet()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span>门诊缴费</span>
+    </button>
+  </section>
+  <div class="seg">
+    <button class="active" data-seg="visit" onclick="switchTab('visit')">我的预约</button>
+    <button data-seg="report" onclick="switchTab('report')">检查报告</button>
+  </div>
+  <div class="group-title" id="groupLabel">近期就诊安排</div>
+  <section class="weui-cells" id="listBody"></section>
+</div>
+<footer class="mp-bottom">
+  <button class="btn-primary" style="width:100%;justify-content:center;padding:11px 16px;font-size:15.5px" onclick="openSheet()">快速预约挂号</button>
+</footer>
+<div class="sheet-mask" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h2 style="font-size:16px;font-weight:600">快速预约挂号</h2>
+    <div class="field"><label>选择科室</label><select id="dept"><option>全科门诊</option><option>口腔科</option><option>皮肤科</option><option>眼科</option></select></div>
+    <div class="field"><label>就诊时间</label><select id="slot"><option>明天 上午 09:30</option><option>明天 下午 14:30</option><option>后天 上午 10:00</option></select></div>
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <button class="btn-ghost" style="flex:1;padding:10px" onclick="closeSheet()">取消</button>
+      <button class="btn-primary" style="flex:1;justify-content:center;padding:10px" onclick="confirmBook()">确认预约</button>
+    </div>
+  </div>
+</div>
+<script>
+const VISITS = [
+  { title: "口腔科 · 洁牙与常规复查", desc: "市一医院东院 3 楼 · 周五 09:30", state: "待就诊", tone: "b-prog" },
+  { title: "皮肤科 · 专家普通号", desc: "市一医院总院 2 楼 · 上周三 14:00", state: "已完成", tone: "b-done" },
+  { title: "年度体检套餐预约", desc: "体检中心 A 区 · 12 月 04 日 08:00", state: "已确认", tone: "b-done" }
+];
+const REPORTS = [
+  { title: "血常规与肝肾功能检验", desc: "2026-11-18 · 全部指标在参考范围内", state: "已出具", tone: "b-done" },
+  { title: "甲状腺超声检查报告", desc: "2026-10-29 · 建议 12 个月后复查", state: "已查看", tone: "b-prog" }
+];
+let tab = "visit";
+function switchTab(next) {
+  tab = next;
+  document.querySelectorAll("[data-seg]").forEach(b => b.classList.toggle("active", b.dataset.seg === next));
+  document.getElementById("groupLabel").textContent = next === "visit" ? "近期就诊安排" : "近期电子报告";
+  render();
+}
+function render() {
+  const rows = tab === "visit" ? VISITS : REPORTS;
+  document.getElementById("listBody").innerHTML = rows.map(r => `
+    <div class="cell">
+      <div class="cell-ic ${tab === 'report' ? 'blue' : ''}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <div class="cell-body"><div class="cell-title">${r.title}</div><div class="cell-desc">${r.desc}</div></div>
+      <div class="cell-right"><span class="badge ${r.tone}">${r.state}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>`).join("");
+}
+function openSheet() { document.getElementById("sheet").classList.add("open"); }
+function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+function confirmBook() {
+  const d = document.getElementById("dept").value, s = document.getElementById("slot").value;
+  VISITS.unshift({ title: d + " · 普通号", desc: "市一医院东院 · " + s, state: "待就诊", tone: "b-prog" });
+  closeSheet(); switchTab("visit");
+}
+render();
+</script></body></html>

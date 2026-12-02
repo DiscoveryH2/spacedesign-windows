@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:340px;border-radius:20px;background:var(--bg);border:1px solid var(--border);padding:20px;box-shadow:0 20px 40px -24px rgba(0,0,0,.25)">
+  <div style="display:flex;gap:12px;align-items:center">
+    <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary))"></div>
+    <div style="flex:1"><b style="font-size:14px">Pro 买断版</b><div style="font-size:12px;color:var(--muted)">永久使用 · 后续版本免费更新</div></div>
+    <b>¥99</b>
+  </div>
+  <div style="border-top:1px dashed var(--border);margin:16px 0;padding-top:14px;display:grid;gap:8px;font-size:13px">
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">早鸟优惠</span><span style="color:#16a34a">-¥50</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><b>合计</b><b>¥49</b></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface-muted);font-size:13px;margin-bottom:14px"><span style="width:22px;height:22px;border-radius:6px;background:#07c160"></span>微信支付<span style="margin-left:auto;color:var(--muted)">更换</span></div>
+  <div style="text-align:center;padding:14px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600">确认支付 ¥49</div>
+</div></div></body></html>

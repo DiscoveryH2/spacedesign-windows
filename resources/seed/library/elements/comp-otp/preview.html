@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><div style="width:340px;text-align:center">
+  <div style="font-size:20px;font-weight:800;letter-spacing:-.02em">输入验证码</div>
+  <div style="font-size:13px;color:var(--muted);margin:6px 0 20px">已发送到 138 **** 6621</div>
+  <div style="display:flex;gap:8px;justify-content:center">
+    <div style="width:46px;height:56px;border-radius:12px;border:1.5px solid var(--border);display:grid;place-items:center;font:600 22px ui-monospace,monospace">4</div>
+    <div style="width:46px;height:56px;border-radius:12px;border:1.5px solid var(--border);display:grid;place-items:center;font:600 22px ui-monospace,monospace">8</div>
+    <div style="width:46px;height:56px;border-radius:12px;border:1.5px solid var(--border);display:grid;place-items:center;font:600 22px ui-monospace,monospace">1</div>
+    <div style="width:46px;height:56px;border-radius:12px;border:2px solid var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 15%,transparent);display:grid;place-items:center"><span style="width:2px;height:24px;background:var(--primary);animation:otp-c 1s steps(2) infinite"></span></div>
+    <div style="width:46px;height:56px;border-radius:12px;border:1.5px solid var(--border)"></div>
+    <div style="width:46px;height:56px;border-radius:12px;border:1.5px solid var(--border)"></div>
+  </div>
+  <div style="font-size:13px;color:var(--muted);margin-top:18px">42 秒后可重新发送</div>
+  <style>@keyframes otp-c{50%{opacity:0}}</style>
+</div></div></body></html>

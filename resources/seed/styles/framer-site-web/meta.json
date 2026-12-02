@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "Framer 炫彩动效官网",
+  "palette" : [
+    "#0066EE",
+    "#050508",
+    "#101016",
+    "#FFFFFF"
+  ],
+  "platform" : "web",
+  "slug" : "framer-site-web",
+  "sourceName" : "参考 Mobbin 热门 · Framer Site",
+  "sourceURL" : "https://www.framer.com",
+  "subtitle" : "深邃墨黑配电光蓝紫渐变与弹簧物理动效卡片，适合设计工具、建站平台与创意工作室官网",
+  "tags" : [
+    "电光蓝紫",
+    "创意官网",
+    "卡片动效"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

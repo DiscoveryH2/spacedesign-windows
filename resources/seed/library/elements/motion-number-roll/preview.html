@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.roll { display: flex; font: 700 56px/1 -apple-system, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.roll .col { height: 1em; overflow: hidden; }
+.roll .col span { display: block; animation: roll 3.4s cubic-bezier(.2,.8,.2,1) infinite; }
+.roll .col:nth-child(2) span { animation-delay: .06s; } .roll .col:nth-child(4) span { animation-delay: .12s; } .roll .col:nth-child(5) span { animation-delay: .18s; } .roll .col:nth-child(6) span { animation-delay: .24s; }
+.roll .sep { padding: 0 2px; }
+@keyframes roll { 0%, 8% { transform: translateY(0); } 45%, 90% { transform: translateY(var(--to)); } 100% { transform: translateY(0); } }
+.roll-cap { font-size: 13px; color: var(--muted); margin-bottom: 6px; }</style><div><div class="roll-cap">本月收入（元）</div><div class="roll">
+<span class="sep">¥</span>
+<div class="col"><span style="--to:-4em">0<br>1<br>2<br>3<br>4</span></div>
+<span class="sep">,</span>
+<div class="col"><span style="--to:-8em">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8</span></div>
+<div class="col"><span style="--to:-2em">0<br>1<br>2</span></div>
+<div class="col"><span style="--to:-6em">0<br>1<br>2<br>3<br>4<br>5<br>6</span></div>
+</div></div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

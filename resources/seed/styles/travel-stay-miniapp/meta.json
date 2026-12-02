@@ -1,0 +1,23 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "精品民宿预订小程序",
+  "palette" : [
+    "#D92B48",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#222222"
+  ],
+  "platform" : "miniapp",
+  "slug" : "travel-stay-miniapp",
+  "sourceName" : "参考精品度假民宿预订体验",
+  "subtitle" : "纯白大留白、画报级大圆角房源卡与珊瑚玫红收藏心标，参考 Airbnb 度假美学",
+  "tags" : [
+    "民宿旅行",
+    "画报大图",
+    "珊瑚玫红"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}

@@ -1,0 +1,24 @@
+{
+  "isBuiltIn" : true,
+  "license" : "CC0 / 自有提炼",
+  "lintErrors" : 0,
+  "lintWarnings" : 0,
+  "name" : "杂志感内容社区小程序",
+  "palette" : [
+    "#D7191A",
+    "#F8F8F7",
+    "#FFFFFF",
+    "#1A1A1A"
+  ],
+  "platform" : "miniapp",
+  "slug" : "sspai-content-miniapp",
+  "sourceName" : "参考少数派中文阅读排版",
+  "sourceURL" : "https://sspai.com",
+  "subtitle" : "暖白画布配克制猩红点缀、精选封面头图与图文摘要流，参考少数派阅读体验",
+  "tags" : [
+    "内容社区",
+    "杂志排版",
+    "克制红"
+  ],
+  "updated" : "2026-12-01T10:03:40Z"
+}
