@@ -46,6 +46,28 @@ npm run build      # 编译主进程、预加载与界面
 env -u ELECTRON_RUN_AS_NODE npx electron .
 ```
 
+## MCP
+
+带 `--mcp` 启动就是只读的 MCP stdio 服务，不创建窗口、不占端口。工具包括
+`list_styles`、`get_style`、`list_prototypes`、`get_prototype`、`list_docs`、`get_doc`、
+`list_templates`、`list_design_skills`、`list_design_tools`。
+
+Claude Code（Windows）示例，路径换成安装后的 exe：
+
+```bash
+claude mcp add spacedesign -- "C:\\Program Files\\SpaceDesign\\SpaceDesign.exe" --mcp
+```
+
+Codex 在 `%USERPROFILE%\\.codex\\config.toml`：
+
+```toml
+[mcp_servers.spacedesign]
+command = "C:\\Program Files\\SpaceDesign\\SpaceDesign.exe"
+args = ["--mcp"]
+```
+
+开发时用 `env -u ELECTRON_RUN_AS_NODE npx electron . --mcp` 管道测试即可。
+
 ## 打包
 
 Windows 上：

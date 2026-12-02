@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Store } from './store'
 import { StyleShots } from './shots'
+import { startMcpServer } from './mcp'
 import type { BootInfo } from '../shared/types'
 
 protocol.registerSchemesAsPrivileged([
@@ -147,6 +148,11 @@ function registerIPC(): void {
 app.whenReady().then(() => {
   store = new Store()
   shots = new StyleShots(store.root)
+
+  if (process.argv.includes('--mcp') || process.env.SD_MCP === '1') {
+    startMcpServer(store)
+    return
+  }
 
   if (process.env.SD_SELFTEST === '1') {
     const style = store.styles()[0]
