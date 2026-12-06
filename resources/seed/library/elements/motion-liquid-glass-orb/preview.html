@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.orb-stage { position: relative; display: grid; place-items: center; gap: 14px; }
+.orb-halo { position: absolute; width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--primary) 34%, transparent), transparent 70%); filter: blur(12px); animation: orb-glow 3.2s ease-in-out infinite; }
+.orb-btn { position: relative; width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 3px; cursor: pointer; background: transparent; animation: orb-press 3.2s cubic-bezier(.34,1.56,.64,1) infinite; box-shadow: 0 18px 34px -14px color-mix(in srgb, var(--primary) 55%, rgba(0,0,0,.35)), inset 0 1px 2px rgba(255,255,255,.85); }
+.orb-btn::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--primary), var(--secondary), #f472b6, #38bdf8, var(--primary)); animation: orb-spin 4.6s linear infinite; }
+.orb-core { position: relative; width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.92) 0%, color-mix(in srgb, var(--primary) 26%, rgba(255,255,255,.72)) 48%, color-mix(in srgb, var(--secondary) 44%, rgba(15,23,42,.55)) 100%); backdrop-filter: blur(10px); }
+.orb-core::after { content: ""; position: absolute; left: 14%; top: 10%; width: 52%; height: 28%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,0)); transform: rotate(-16deg); }
+.orb-core svg { position: relative; z-index: 1; color: #fff; filter: drop-shadow(0 2px 6px rgba(0,0,0,.22)); }
+.orb-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-glow { 0%, 100% { transform: scale(.92); opacity: .65; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes orb-press { 0%, 58%, 100% { transform: scale(1); } 68% { transform: scale(.91); } 78% { transform: scale(1.04); } }</style><div class="orb-stage">
+  <div class="orb-halo"></div>
+  <button class="orb-btn" aria-label="新建"><span class="orb-core"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <span class="orb-label">按住说话或点一下新建</span>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

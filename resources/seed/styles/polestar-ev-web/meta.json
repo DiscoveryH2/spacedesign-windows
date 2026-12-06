@@ -1,0 +1,24 @@
+{
+  "slug": "polestar-ev-web",
+  "name": "Polestar 极星汽车官网",
+  "subtitle": "北欧冷峻建筑浅灰配左置十字坐标、公路实景摄影与标志性安全带金橙点睛，支持车型/性能/选配多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Polestar 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#101010",
+    "#F2F2F0",
+    "#FFFFFF",
+    "#101010"
+  ],
+  "tags": [
+    "北欧汽车",
+    "金橙点睛",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:53:00Z",
+  "sourceURL": "https://www.polestar.com"
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.sl-wrap { width: 270px; padding-top: 56px; position: relative; }
+.sl-track { position: relative; height: 8px; border-radius: 99px; background: var(--surface-muted); border: 1px solid var(--border); }
+.sl-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--secondary)); animation: sl-w 3.4s cubic-bezier(.45,.05,.25,1) infinite; }
+.sl-knob { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; border: 2.5px solid var(--primary); box-shadow: 0 6px 16px -4px rgba(0,0,0,.28); animation: sl-x 3.4s cubic-bezier(.45,.05,.25,1) infinite; }
+.sl-pop { position: absolute; bottom: 26px; left: 50%; margin-left: -34px; width: 68px; padding: 6px 0; text-align: center; border-radius: 10px; background: var(--text); color: var(--bg); font: 700 12.5px ui-monospace, monospace; box-shadow: 0 12px 24px -10px rgba(0,0,0,.36); animation: sl-tilt 3.4s cubic-bezier(.34,1.56,.64,1) infinite; }
+.sl-pop::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: var(--text); transform: rotate(45deg); }
+.sl-ticks { display: flex; justify-content: space-between; margin-top: 10px; font: 500 11px ui-monospace, monospace; color: var(--muted); }
+@keyframes sl-w { 0%, 15%, 100% { width: 24%; } 52%, 72% { width: 78%; } }
+@keyframes sl-x { 0%, 15%, 100% { left: 24%; } 52%, 72% { left: 78%; } }
+@keyframes sl-tilt { 0%, 15%, 100% { transform: translateY(4px) scale(.92) rotate(0deg); } 34% { transform: translateY(-6px) scale(1.06) rotate(-7deg); } 52%, 72% { transform: translateY(-4px) scale(1) rotate(0deg); } 86% { transform: translateY(-4px) scale(1.04) rotate(6deg); } }</style><div class="sl-wrap">
+  <div class="sl-track">
+    <div class="sl-fill"></div>
+    <div class="sl-knob"><div class="sl-pop">¥299</div></div>
+  </div>
+  <div class="sl-ticks"><span>¥49</span><span>¥199</span><span>¥499</span></div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

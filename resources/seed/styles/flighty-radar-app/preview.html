@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Flighty 航空雷达 APP</title><style>
+:root{--primary:#22C55E;--on-primary:#052010;--bg:#080A0F;--surface:#131722;--surface-2:#1C2230;--text:#F8FAFC;--sub:#94A3B8;--line:#262E40;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#05070B}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.radar{position:relative;height:218px;background:radial-gradient(ellipse 90% 80% at 50% 45%,#101A2C 0%,#080B12 72%,#06080E 100%);overflow:hidden}
+.radar-grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(148,163,184,.07) 1px,transparent 1px);background-size:32px 32px}
+.top-pill{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;background:rgba(15,20,32,.84);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:600;white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 10px #22C55E;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.plane{offset-path:path("M 66 196 Q 214 68 364 166");offset-rotate:auto;animation:fly 8s ease-in-out infinite}
+@keyframes fly{0%{offset-distance:38%}50%{offset-distance:74%}100%{offset-distance:38%}}
+.sheet{position:relative;margin-top:-26px;border-radius:26px 26px 0 0;background:var(--bg);border-top:1px solid rgba(255,255,255,.1);padding:10px 16px 20px;box-shadow:0 -18px 40px rgba(0,0,0,.55)}
+.grab{width:38px;height:4px;border-radius:2px;background:#334155;margin:0 auto 14px}
+.airline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.al-left{display:flex;align-items:center;gap:10px}
+.al-badge{width:34px;height:34px;border-radius:10px;background:#1D4ED8;color:#fff;font:800 12px ui-monospace,monospace;display:grid;place-items:center}
+.al-name{font-size:15px;font-weight:700}
+.al-sub{font-size:11.5px;color:var(--sub)}
+.status{padding:6px 11px;border-radius:999px;background:rgba(34,197,94,.16);color:#4ADE80;border:1px solid rgba(34,197,94,.3);font-size:12px;font-weight:700;white-space:nowrap}
+.route-card{margin-top:14px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.codes{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.code b{display:block;font-size:34px;line-height:1;letter-spacing:-.03em;font-weight:800}
+.code span{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
+.code.r{text-align:right}
+.mid-dur{text-align:center;font-size:11px;color:#38BDF8;font-weight:700}
+.prog-wrap{margin-top:14px;height:5px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.prog-bar{height:100%;width:64%;border-radius:99px;background:linear-gradient(90deg,#22C55E,#38BDF8);animation:pbar 8s ease-in-out infinite}
+@keyframes pbar{0%,100%{width:44%}50%{width:74%}}
+.prog-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.cell{padding:13px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.cell small{display:block;font-size:11px;color:var(--sub)}
+.cell b{display:block;font-size:20px;margin-top:4px;font-weight:800}
+.cell em{display:block;font-style:normal;font-size:11.5px;color:#4ADE80;margin-top:3px;font-weight:600}
+.inbound{margin-top:10px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(19,23,34,.95));border:1px solid rgba(56,189,248,.24);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inbound b{font-size:13px;display:block}
+.inbound span{font-size:11.5px;color:var(--sub)}
+.inbound .ok{font-size:11.5px;font-weight:700;color:#38BDF8;white-space:nowrap}
+.tabbar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:78px;padding:10px 18px 20px;background:rgba(10,13,20,.9);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:10.5px;color:var(--sub);z-index:25}
+.tabbar a{cursor:pointer}.tabbar a.on{color:#22C55E;font-weight:700}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(255,255,255,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+</style></head><body><div id="appRoot" class="app-root">
+<div id="p1" class="apg active">
+  <section class="radar">
+    <div class="radar-grid"></div>
+    <div class="top-pill mono"><span class="live-dot"></span>NH 7 · 飞行中 · 剩余 3h 42m</div>
+    <svg viewBox="0 0 430 268" fill="none">
+      <path d="M-10 155 Q70 120 120 185 T245 140 T390 190 L440 268 L-10 268 Z" fill="rgba(30,41,59,.35)"/>
+      <path d="M66 196 Q214 68 364 166" stroke="rgba(148,163,184,.28)" stroke-width="2" stroke-dasharray="5 5"/>
+      <path d="M66 196 Q172 106 274 128" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="66" cy="196" r="5" fill="#22C55E"/>
+      <circle cx="364" cy="166" r="5" fill="#38BDF8"/>
+      <text x="52" y="218" fill="#E2E8F0" font-size="11" font-family="ui-monospace,monospace" font-weight="700">SFO</text>
+      <text x="350" y="188" fill="#E2E8F0" font-size="11" font-family="ui-monospace,monospace" font-weight="700">HND</text>
+      <g class="plane"><circle r="13" fill="rgba(34,197,94,.22)"/><path d="M-7 -1 L2 -1 L7 0 L2 1 L-7 1 M-1 -7 L2 -1 L-1 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+  </section>
+  <section class="sheet">
+    <div class="grab"></div>
+    <div class="airline">
+      <div class="al-left"><div class="al-badge">NH</div><div><div class="al-name">ANA 全日空 · NH 7</div><div class="al-sub mono">Boeing 787-9 · 巡航高度 38,000 ft</div></div></div>
+      <span class="status">提前 14 分</span>
+    </div>
+    <div class="route-card" data-push data-nav="航班实时动态" data-kicker="ANA NH 7 · BOEING 787-9" data-title="SFO → HND 飞行详情" data-sub="实时卫星定位 · 预计提前 14 分钟落地" data-stats="38,000ft:巡航高度|912km/h:地速|T3 · 108:登机口" data-desc="当前正在北太平洋航路平稳巡航，无显著颠簸预警。羽田 T3 航站楼入境大厅当前排队约 12 分钟。" data-cta="分享实时航班给接机人">
+      <div class="codes">
+        <div class="code"><b class="mono">SFO</b><span>旧金山 · T-INTL</span></div>
+        <div class="mid-dur mono">10h 30m<br>━━ ✈ ━━</div>
+        <div class="code r"><b class="mono">HND</b><span>东京羽田 · T3</span></div>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar"></div></div>
+      <div class="prog-meta mono"><span>已飞 5,412 km</span><span>剩余 2,868 km</span></div>
+    </div>
+    <div class="grid2">
+      <div class="cell" data-ios-toast="羽田落地时间已实时同步至系统日历"><small>预计落地（当地时间）</small><b class="mono">16:45</b><em>比计划提前 14 分钟</em></div>
+      <div class="cell" data-ios-toast="已开启登机口变更推送提醒"><small>到达航站楼 / 登机口</small><b class="mono">T3 · 108</b><em style="color:#38BDF8">步行至边检约 6 分钟</em></div>
+      <div class="cell"><small>起飞时间（已离港）</small><b class="mono">12:15</b><em style="color:var(--sub)">旧金山 · 登机口 G12</em></div>
+      <div class="cell"><small>行李转盘预测</small><b class="mono">Baggage 4</b><em style="color:var(--sub)">落地后约 18 分钟</em></div>
+    </div>
+    <div class="inbound" data-push data-nav="前序飞机追踪" data-kicker="WHERE'S MY PLANE · JA892A" data-title="前序航班已准点抵达" data-sub="机龄 5.2 年 · 过去 30 天准点率 94%" data-stats="JA892A:注册号|94%:准点率|0m:延误" data-desc="执飞本航班的波音 787-9 客机已完成前序 NH 8 航班并按时完成过站检修，无连锁延误风险。" data-cta="开启机务异常即时预警">
+      <div><b>前序航班追踪 · Where's My Plane</b><span>JA892A 已按时抵达旧金山，无连锁延误</span></div>
+      <span class="ok mono">安全 ✓</span>
+    </div>
+  </section>
+</div>
+<div id="p2" class="apg" style="padding:20px 16px">
+  <small class="mono" style="color:#38BDF8">FLIGHTY PASSPORT · 2026</small>
+  <h1 style="font-size:26px;margin-top:4px">年度飞行护照</h1>
+  <div class="grid2" style="margin-top:16px">
+    <div class="cell"><small>年度总航程</small><b class="mono">68,420 km</b><em>绕地球 1.7 圈</em></div>
+    <div class="cell"><small>飞行次数</small><b class="mono">24 次</b><em style="color:#38BDF8">14 座机场 · 6 国</em></div>
+  </div>
+  <div class="route-card" data-push data-nav="历史航段" data-kicker="NOV 18 · CX 880" data-title="HKG → LAX 历史航迹" data-sub="国泰航空 · A350-1000 · 准点抵达" data-stats="11,650km:里程|13h 10m:耗时|A35K:机型" data-desc="本年度最长单次直飞航段，全程提早 22 分钟落地洛杉矶。" data-cta="导出飞行护照海报"><b>HKG → LAX · 国泰 CX 880</b><div style="font-size:12px;color:var(--sub);margin-top:4px">11 月 18 日 · 11,650 km · 准点抵达</div></div>
+</div>
+<div id="p3" class="apg" style="padding:20px 16px">
+  <h1 style="font-size:24px;margin-bottom:12px">添加与搜索航班</h1>
+  <div class="cell" style="margin-bottom:12px" data-sheet-open data-sheet-title="添加航班方式" data-sheet-items="输入航班号实时追踪|同步日历自动导入|扫描登机牌二维码">⌕ &nbsp;输入航班号（如 NH 7 / CX 504）…</div>
+  <div class="route-card" data-ios-toast="已添加 JL 26（HND → HKG）至我的行程"><b>推荐追踪：JL 26 · 羽田 → 香港</b><div style="font-size:12px;color:var(--sub);margin-top:4px">明日 10:05 起飞 · 点击一键添加</div></div>
+</div>
+</div>
+<nav class="tabbar"><a class="on" data-tab="p1">✈<br>我的航班</a><a data-tab="p2">◎<br>飞行护照</a><a data-tab="p3">⌕<br>搜索航班</a></nav>
+<div class="home-ind"></div>
+<div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script>
+</body></html>

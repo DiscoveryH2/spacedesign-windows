@@ -1,0 +1,24 @@
+{
+  "slug": "ssense-shop-app",
+  "name": "SSENSE 买手电商购物 APP",
+  "subtitle": "极简纯白时尚买手店：慢缩放画报头图、分类实时筛选、一键加购与底部悬浮算价购物袋弹跳，支持 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 SSENSE iOS 买手电商",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0A0A0A",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#0A0A0A"
+  ],
+  "tags": [
+    "买手购物",
+    "极简电商",
+    "实时加购"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.ssense.com"
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "instagram-photo-app",
+  "name": "Instagram 摄影社区 APP",
+  "subtitle": "极致纯白画布配渐变光环快拍条、全宽 4:5 实景摄影主视觉与双态互动栏，支持信息流/探索网格/主页 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Instagram iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0064E0",
+    "#FFFFFF",
+    "#FAFAFA",
+    "#0A0A0A"
+  ],
+  "tags": [
+    "全宽摄影",
+    "快拍光环",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.instagram.com"
+}

@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Resend 黑曜石 API 官网",
-  "palette" : [
+  "slug": "resend-site-web",
+  "name": "Resend 黑曜石 API 官网",
+  "subtitle": "纯黑底配金属银质感与翡翠绿状态光点，下方带实时代码与投递监控动效卡片",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Resend Site",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#10B981",
     "#000000",
     "#0E0E11",
     "#FAFAFA"
   ],
-  "platform" : "web",
-  "slug" : "resend-site-web",
-  "sourceName" : "参考 Mobbin 热门 · Resend Site",
-  "sourceURL" : "https://resend.com",
-  "subtitle" : "纯黑底配金属银质感与翡翠绿状态光点，下方带实时代码与投递监控动效卡片",
-  "tags" : [
+  "tags": [
     "纯黑金属",
     "API 官网",
     "卡片动效"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:29:00Z",
+  "sourceURL": "https://resend.com"
 }

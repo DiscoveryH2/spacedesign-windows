@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.th-pill { position: relative; width: 120px; height: 56px; border-radius: 99px; padding: 6px; overflow: hidden; box-shadow: inset 0 4px 12px rgba(0,0,0,.22), 0 12px 24px -14px rgba(0,0,0,.28); animation: th-sky 4.2s ease-in-out infinite; }
+.th-knob { position: relative; z-index: 2; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; animation: th-move 4.2s cubic-bezier(.34,1.35,.64,1) infinite; }
+.th-knob::after { content: ""; position: absolute; width: 34px; height: 34px; border-radius: 50%; top: -4px; right: -12px; background: #1e293b; animation: th-moon 4.2s ease-in-out infinite; }
+.th-cloud { position: absolute; right: 16px; bottom: 10px; width: 32px; height: 12px; border-radius: 99px; background: rgba(255,255,255,.88); animation: th-cld 4.2s ease-in-out infinite; }
+.th-cloud::before { content: ""; position: absolute; left: 6px; top: -7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.88); }
+.th-stars { position: absolute; left: 16px; top: 14px; display: flex; gap: 8px; animation: th-st 4.2s ease-in-out infinite; }
+.th-stars i { width: 4px; height: 4px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 6px #fef08a; }
+.th-stars i:nth-child(2) { margin-top: 14px; width: 3px; height: 3px; }
+@keyframes th-sky { 0%, 24%, 92%, 100% { background: linear-gradient(135deg, #38bdf8, #60a5fa); } 48%, 74% { background: linear-gradient(135deg, #0f172a, #1e293b); } }
+@keyframes th-move { 0%, 24%, 92%, 100% { transform: translateX(0); background: #fde047; box-shadow: 0 0 16px rgba(253,224,71,.85); } 48%, 74% { transform: translateX(64px); background: #e2e8f0; box-shadow: 0 0 14px rgba(226,232,240,.5); } }
+@keyframes th-moon { 0%, 26%, 92%, 100% { transform: translate(22px, -16px); opacity: 0; } 48%, 74% { transform: translate(0, 0); opacity: 1; } }
+@keyframes th-cld { 0%, 24%, 92%, 100% { transform: translateY(0); opacity: 1; } 44%, 76% { transform: translateY(22px); opacity: 0; } }
+@keyframes th-st { 0%, 30%, 92%, 100% { transform: translateY(-16px); opacity: 0; } 50%, 74% { transform: translateY(0); opacity: 1; } }</style><div class="th-pill">
+  <div class="th-stars"><i></i><i></i><i></i></div>
+  <div class="th-cloud"></div>
+  <div class="th-knob"></div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

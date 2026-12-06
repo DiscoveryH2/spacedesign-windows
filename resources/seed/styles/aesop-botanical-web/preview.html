@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aesop 植物护肤官网</title>
+<style>
+:root{--primary:#333333;--on-primary:#FFFEF2;--accent:#6B5B45;--bg:#FFFEF2;--surface:#F6F5E8;--muted:#ECEAD9;--text:#333333;--text2:#5E5C54;--line:#D6D3C4;--r-sm:0px;--r-md:0px;--r-lg:0px;--r-btn:0px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue', Helvetica, 'PingFang SC', sans-serif;font-size:14.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}.promo{height:34px;background:#252525;color:#FFFEF2;font-size:11.5px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.nav{position:sticky;top:0;z-index:20;height:64px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(255,254,242,.92);backdrop-filter:blur(12px);font-size:13px}
+.nav-l{display:flex;align-items:center;gap:24px}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:.02em;margin-right:10px}
+.nav-l a{color:var(--text2);padding-bottom:3px;border-bottom:1.5px solid transparent}
+.nav-l a.on{color:var(--text);border-color:var(--text);font-weight:600}
+.hero{display:grid;grid-template-columns:44% 56%;min-height:420px;border-bottom:1px solid var(--line)}
+.hero-t{padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+.hero-t small{font-size:12px;color:var(--text2);letter-spacing:.08em}
+.hero-t h1{font-family:Georgia,'Songti SC',serif;font-size:34px;font-weight:400;line-height:1.25;margin-top:14px}
+.hero-t p{font-size:14px;color:var(--text2);margin-top:16px;line-height:1.75;max-width:360px}
+.ae-btn{margin-top:26px;width:220px;height:48px;border:1px solid #333;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.ae-btn:hover{background:#333;color:#FFFEF2}
+.hero-img{background:url(https://picsum.photos/seed/aesop-botanical-1/1000/760) center/cover no-repeat,linear-gradient(145deg,#D5CDBB,#8B7D66)}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);padding:30px 36px;gap:24px;background:var(--surface)}
+.prod{text-align:center;padding-bottom:8px}
+.pimg{height:190px;background-size:cover;background-position:center;border:1px solid var(--line);margin-bottom:14px}
+.prod b{display:block;font-size:13.5px;font-weight:600}
+.prod span{display:block;font-size:12px;color:var(--text2);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:32px 36px}
+.store-card{border:1px solid var(--line);background:var(--surface)}
+.store-card .simg{height:230px;background-size:cover;background-position:center}
+.store-card .sb{padding:20px}
+.store-card h3{font-family:Georgia,'Songti SC',serif;font-size:20px;font-weight:400}
+.store-card p{font-size:13px;color:var(--text2);margin-top:8px;line-height:1.65}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<div class="promo">点击任意单品可侧滑打开详情抽屉 · 顶栏支持 3 页平滑切换</div>
+<nav class="nav">
+  <div class="nav-l">
+    <span class="brand">Aēsop.</span>
+    <a class="on" data-go="p1">护肤护理</a>
+    <a data-go="p2">香氛系列</a>
+    <a data-go="p3">门店空间</a>
+  </div>
+  <div style="font-size:12.5px;color:var(--text2)" data-toast="购物袋当前商品已同步">搜索 &nbsp;·&nbsp; 登录 &nbsp;·&nbsp; 购物袋 (<span class="sd-badge-pop" data-bag-count>1</span>)</div>
+</nav>
+<div id="p1" class="pg active">
+  <section class="hero">
+    <div class="hero-t">
+      <small>植物实验室 · 冬季配方</small>
+      <h1>香芹籽抗氧化<br>高效保湿精华</h1>
+      <p>揉合葡萄籽、泛醇与香芹籽萃取，在干燥季节为肌肤筑起轻盈透气的保湿屏障。</p>
+      <a class="ae-btn" data-open-detail data-kicker="SKINCARE · 100 ML" data-title="香芹籽抗氧化高效保湿精华" data-price="¥ 610" data-desc="专为城市干燥与空调环境调配，滴管取 3 至 5 滴掌心温热按压全脸，吸收后呈自然哑光质感。" data-img="https://picsum.photos/seed/aesop-botanical-1/1000/760" data-opts="100 mL 滴管瓶|200 mL 补充装|礼盒套装" data-cta="加入购物袋"><span>查看配方与购买</span><span>→</span></a>
+    </div>
+    <div class="hero-img"></div>
+  </section>
+  <section class="shelf">
+    <div class="prod" data-open-detail data-kicker="HAND CARE · 500 ML" data-title="赋活芳香手部清洁露" data-price="¥ 300" data-desc="蕴含柑橘皮、迷迭香叶与大西洋雪松精油，温和洗净双手同时留下沉稳草本余香。" data-img="https://picsum.photos/seed/aesop-s1/560/400" data-opts="500 mL 压泵装|500 mL 环保替换装" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-s1/560/400)"></div><b>赋活芳香手部清洁露</b><span>柑橘 · 木质 · 草本 · ¥300</span></div>
+    <div class="prod" data-open-detail data-kicker="TONER · 200 ML" data-title="香芹籽抗氧化活肤调理液" data-price="¥ 460" data-desc="无酒精舒缓配方，洁面后轻拍即可平衡水油并提升后续精华渗透效率。" data-img="https://picsum.photos/seed/aesop-s2/560/400" data-opts="100 mL|200 mL" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-s2/560/400)"></div><b>香芹籽抗氧化活肤调理液</b><span>温和舒缓 · 200 mL · ¥460</span></div>
+    <div class="prod" data-open-detail data-kicker="BALANCE · 100 ML" data-title="苦橙收敛调理液" data-price="¥ 290" data-desc="针对混合及油性肌肤，结合金缕梅与苦橙精油，呈现清爽通透触感。" data-img="https://picsum.photos/seed/aesop-s3/560/400" data-opts="100 mL|200 mL" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-s3/560/400)"></div><b>苦橙收敛调理液</b><span>清爽平衡 · 100 mL · ¥290</span></div>
+  </section>
+</div>
+<div id="p2" class="pg">
+  <section class="hero">
+    <div class="hero-t">
+      <small>虚实之境 · 香水系列</small>
+      <h1>喀斯特与悟香水<br>以木质与海风叙事</h1>
+      <p>从岩岸松木、小茴香到岩兰草，每一支香调都在皮肤上随体温缓慢展开。</p>
+      <a class="ae-btn" data-open-detail data-kicker="EAU DE PARFUM · 50 ML" data-title="喀斯特香水 Karst" data-price="¥ 1,450" data-desc="前调杜松与佛手柑，中调迷迭香与鼠尾草，尾调岩兰草与檀香，还原海风拍打悬崖的清冽气息。" data-img="https://picsum.photos/seed/aesop-fragrance/1000/760" data-opts="50 mL 正装|2 mL 试香管" data-cta="加入购物袋"><span>试香与订购</span><span>→</span></a>
+    </div>
+    <div class="hero-img" style="background-image:url(https://picsum.photos/seed/aesop-fragrance/1000/760)"></div>
+  </section>
+  <section class="shelf">
+    <div class="prod" data-open-detail data-kicker="EDP · 50 ML" data-title="炽香水 Hwyl" data-price="¥ 1,080" data-desc="柏树、乳香与烟熏岩兰草，宛如踏入雨后古老日本扁柏森林。" data-img="https://picsum.photos/seed/aesop-f1/560/400" data-opts="50 mL" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-f1/560/400)"></div><b>炽香水 Hwyl</b><span>烟熏 · 柏树 · 苔藓 · ¥1,080</span></div>
+    <div class="prod" data-open-detail data-kicker="EDP · 50 ML" data-title="悟香水 Tacit" data-price="¥ 1,050" data-desc="日本柚子与大量罗勒叶交织，明亮清爽适合日常通勤。" data-img="https://picsum.photos/seed/aesop-f2/560/400" data-opts="50 mL" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-f2/560/400)"></div><b>悟香水 Tacit</b><span>柑橘 · 罗勒 · 岩兰草 · ¥1,050</span></div>
+    <div class="prod" data-open-detail data-kicker="EDP · 50 ML" data-title="艾底希思 Eidesis" data-price="¥ 1,450" data-desc="黑胡椒、乳香与雪松木构成的深邃辛香木质调。" data-img="https://picsum.photos/seed/aesop-f3/560/400" data-opts="50 mL" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/aesop-f3/560/400)"></div><b>艾底希思 Eidesis</b><span>辛香 · 檀木 · 雪松 · ¥1,450</span></div>
+  </section>
+</div>
+<div id="p3" class="pg">
+  <section class="grid2">
+    <div class="store-card" data-open-detail data-kicker="SHANGHAI · FLAGSHIP" data-title="上海东平路概念店" data-price="10:00 – 22:00" data-desc="位于徐汇区东平路历史洋房内，保留原有清水红砖墙与手工定制石材水槽，支持预约 30 分钟一对一肌肤咨询。" data-img="https://picsum.photos/seed/aesop-store-sh/700/460" data-opts="今日 15:00|明日 11:00|周末 14:00" data-cta="预约到店体验"><div class="simg" style="background-image:url(https://picsum.photos/seed/aesop-store-sh/700/460)"></div><div class="sb"><h3>上海东平路概念店</h3><p>保留老洋房清水红砖与温润橡木水槽，在梧桐树影中提供一对一配方咨询。</p></div></div>
+    <div class="store-card" data-open-detail data-kicker="KYOTO · MACHIYA" data-title="京都河原町町家空间" data-price="11:00 – 20:00" data-desc="与建筑师绪方慎一郎合作设计，以黑色烧杉木与天然花岗岩还原传统町家光影秩序。" data-img="https://picsum.photos/seed/aesop-store-ky/700/460" data-opts="门店导航|预约试香" data-cta="收藏门店"><div class="simg" style="background-image:url(https://picsum.photos/seed/aesop-store-ky/700/460)"></div><div class="sb"><h3>京都河原町町家空间</h3><p>以当地黑色烧杉木与天然花岗岩打造静谧回廊，呈现克制的东方建筑秩序。</p></div></div>
+  </section>
+</div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 Aesop 官网视觉规范，示例页面为重新绘制 -->
+</body></html>

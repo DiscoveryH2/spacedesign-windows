@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "NutUI 零售交易小程序",
-  "palette" : [
+  "slug": "nutui-commerce-miniapp",
+  "name": "NutUI 零售交易小程序",
+  "subtitle": "高转化活力红、双列商品瀑布流与悬浮购物车，适合生鲜电商与精品咖啡零售",
+  "platform": "miniapp",
+  "isBuiltIn": true,
+  "sourceName": "NutUI Open Source",
+  "license": "MIT",
+  "palette": [
     "#CF1322",
     "#F7F8FA",
     "#FFFFFF",
     "#1A1A1A"
   ],
-  "platform" : "miniapp",
-  "slug" : "nutui-commerce-miniapp",
-  "sourceName" : "NutUI Open Source",
-  "sourceURL" : "https://nutui.jd.com",
-  "subtitle" : "高转化活力红、双列商品瀑布流与悬浮购物车，适合生鲜电商与精品咖啡零售",
-  "tags" : [
+  "tags": [
     "电商零售",
     "双列瀑布流",
     "全胶囊按钮"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:24:00Z",
+  "sourceURL": "https://nutui.jd.com"
 }

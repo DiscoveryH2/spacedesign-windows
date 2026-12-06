@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A24 独立电影画廊官网</title>
+<style>
+:root{--primary:#FFFFFF;--on-primary:#0A0A0A;--accent:#D4AF37;--bg:#0A0A0A;--surface:#121212;--muted:#1C1C1E;--text:#FFFFFF;--text2:#A1A1A6;--line:#2A2A2D;--r-sm:0px;--r-md:0px;--r-lg:0px;--r-btn:0px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.nav{position:sticky;top:0;z-index:10;height:52px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,10,.9);backdrop-filter:blur(10px);border-bottom:1px solid #222;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.logo{font-size:20px;font-weight:900;letter-spacing:-.04em;display:flex;align-items:center;gap:2px}
+.logo i{display:inline-block;width:5px;height:5px;background:#fff;margin:0 3px}
+.nav-mid{display:flex;gap:26px;color:#a1a1a6}
+.nav-mid .on{color:#fff;border-bottom:1px solid #fff;padding-bottom:2px}
+.nav-r{display:flex;gap:20px;align-items:center}
+.aaa{border:1px solid #fff;padding:4px 10px;font-weight:700;letter-spacing:.16em}
+.cinema{position:relative;height:400px;overflow:hidden;border-bottom:1px solid #222;background:url(https://picsum.photos/seed/a24-cinema-hero/1400/720) center 38%/cover no-repeat,radial-gradient(ellipse 68% 72% at 62% 44%,rgba(34,88,108,.62) 0%,rgba(16,28,38,.78) 46%,#08090c 100%)}
+.cinema::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,12,.38) 0%,rgba(8,9,12,.18) 42%,rgba(8,9,12,.92) 100%),radial-gradient(circle at 72% 36%,rgba(245,190,115,.16),transparent 42%);animation:ken 16s ease-in-out infinite alternate}
+@keyframes ken{from{transform:scale(1)}to{transform:scale(1.06)}}
+.frame-line{position:absolute;inset:16px 28px;border:1px solid rgba(255,255,255,.16);pointer-events:none}
+.meta-tl{position:absolute;left:44px;top:30px;font-size:10.5px;letter-spacing:.16em;color:#e4e4e7;text-transform:uppercase;display:flex;gap:18px}
+.meta-tr{position:absolute;right:44px;top:30px;font-size:10.5px;letter-spacing:.16em;color:#d4af37;text-transform:uppercase}
+.hero-copy{position:absolute;left:44px;bottom:34px;right:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.hero-copy h1{font-size:58px;line-height:.94;letter-spacing:-.03em;font-weight:800;text-transform:uppercase;text-shadow:0 8px 30px rgba(0,0,0,.55)}
+.hero-copy .cn{font-size:14px;letter-spacing:.26em;color:#e4e4e7;margin-top:10px}
+.hero-copy .dir{font-size:11px;letter-spacing:.14em;color:#a1a1a6;margin-top:6px;text-transform:uppercase}
+.acts{display:flex;gap:10px}
+.btn-a{height:40px;padding:0 20px;display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:1px solid #fff;transition:.2s}
+.btn-a.fill{background:#fff;color:#0a0a0a}
+.btn-a.ghost{background:rgba(10,10,10,.45);backdrop-filter:blur(6px);color:#fff}
+.btn-a.ghost:hover{background:#fff;color:#0a0a0a}
+.sec-bar{display:flex;justify-content:space-between;align-items:center;padding:15px 28px 13px;border-bottom:1px solid #222;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a1a1a6}
+.posters{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #222}
+.pcard{border-right:1px solid #222;padding:14px 16px 18px;transition:background .2s}
+.pcard:last-child{border-right:0}
+.pcard:hover{background:#121215}
+.art{position:relative;height:252px;overflow:hidden;border:1px solid #26262a;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.art::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,.28) 0%,rgba(10,10,10,.1) 45%,rgba(10,10,10,.88) 100%)}
+.art>*{position:relative;z-index:1}
+.art .yr{font-size:10px;letter-spacing:.16em;opacity:.85}
+.art .ttl{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.02;text-transform:uppercase;color:#fff}
+.p1{background:url(https://picsum.photos/seed/a24-p1/500/700) center/cover no-repeat,linear-gradient(160deg,#1a365d 0%,#0f172a 55%,#7c2d12 100%)}
+.p2{background:url(https://picsum.photos/seed/a24-p2/500/700) center/cover no-repeat,radial-gradient(circle at 50% 34%,#e11d48 0%,#4c0519 42%,#0a0a0a 100%)}
+.p3{background:url(https://picsum.photos/seed/a24-p3/500/700) center/cover no-repeat,linear-gradient(180deg,#d6d3c9 0%,#78716c 48%,#1c1917 100%)}
+.p4{background:url(https://picsum.photos/seed/a24-p4/500/700) center/cover no-repeat,radial-gradient(circle at 30% 70%,#0d9488 0%,#134e4a 38%,#09090b 100%)}
+.pmeta{margin-top:11px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pmeta b{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.pmeta span{font-size:10px;color:#a1a1a6;letter-spacing:.12em;text-transform:uppercase}
+.nav-mid span{cursor:pointer}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav">
+  <div class="logo" data-go="p1">A<i></i>24</div>
+  <div class="nav-mid"><span class="on" data-go="p1">Films</span><span data-go="p2">Shop</span><span data-go="p3">Notes</span></div>
+  <div class="nav-r"><span class="aaa" data-toast="AAA24 影迷会员：全年首映票与限量周边">AAA24</span><span data-toast="共收录 164 部独立影片">Search</span></div>
+</nav>
+<div id="p1" class="pg active">
+  <section class="cinema">
+    <div class="frame-line"></div>
+    <div class="meta-tl mono"><span>NO. 164</span><span>2.39:1 ANAMORPHIC</span><span>106 MIN</span></div>
+    <div class="meta-tr mono">● IN THEATERS NOW</div>
+    <div class="hero-copy">
+      <div>
+        <h1 class="up">PAST LIVES</h1>
+        <div class="cn up d1">过 往 人 生</div>
+        <div class="dir mono up d2">WRITTEN &amp; DIRECTED BY CELINE SONG · 2026 SPECIAL SCREENING</div>
+      </div>
+      <div class="acts up d2">
+        <a class="btn-a fill mono" data-open-detail data-kicker="A24 · NO. 164" data-title="PAST LIVES 过往人生" data-price="106 MIN · 2.39:1" data-desc="横跨首尔与纽约二十四年的克制重逢，奥斯卡最佳影片与最佳原创剧本提名。提供 35mm 胶片特别放映场次。" data-img="https://picsum.photos/seed/a24-cinema-hero/900/560" data-opts="35mm 胶片场|IMAX 激光场|流媒体 4K" data-cta="预订展映场次">▶ WATCH TRAILER</a>
+        <a class="btn-a ghost mono" data-go="p2">SHOP EDITIONS</a>
+      </div>
+    </div>
+  </section>
+  <div class="sec-bar mono"><span>NOW PLAYING &amp; UPCOMING · 点击海报看影片详情</span><span data-go="p3" style="cursor:pointer">ALL 164 FILMS →</span></div>
+  <section class="posters">
+    <article class="pcard up d1" data-open-detail data-kicker="A24 / 01 · OSCAR WINNER" data-title="MOONLIGHT 月光男孩" data-price="111 MIN · BARRY JENKINS" data-desc="三段成长篇章与夜色蓝调摄影，奥斯卡最佳影片。收录导演评论音轨与 35mm 剧照册。" data-img="https://picsum.photos/seed/a24-p1/600/800" data-opts="4K 蓝光收藏版|流媒体点播" data-cta="加入片单">
+      <div class="art p1"><span class="yr mono">A24 / 01</span><div class="ttl">MOON<br>LIGHT</div></div>
+      <div class="pmeta"><b>月光男孩</b><span class="mono">STREAMING</span></div>
+    </article>
+    <article class="pcard up d2" data-open-detail data-kicker="A24 / 02 · CANNES" data-title="AFTERSUN 晒后假日" data-price="102 MIN · CHARLOTTE WELLS" data-desc="MiniDV 胶片颗粒定格土耳其海滨假日，年度口碑最高独立长片。" data-img="https://picsum.photos/seed/a24-p2/600/800" data-opts="典藏画册版|流媒体点播" data-cta="加入片单">
+      <div class="art p2"><span class="yr mono">A24 / 02</span><div class="ttl">AFTERSUN</div></div>
+      <div class="pmeta"><b>晒后假日</b><span class="mono">IN THEATERS</span></div>
+    </article>
+    <article class="pcard up d3" data-open-detail data-kicker="A24 / 03 · IMAX" data-title="CIVIL WAR 内战" data-price="109 MIN · ALEX GARLAND" data-desc="战地摄影师公路视角与震撼声场设计，专为 IMAX 大银幕混音。" data-img="https://picsum.photos/seed/a24-p3/600/800" data-opts="IMAX 展映|4K 收藏版" data-cta="预订影票">
+      <div class="art p3"><span class="yr mono">A24 / 03</span><div class="ttl">CIVIL<br>WAR</div></div>
+      <div class="pmeta"><b>内战</b><span class="mono">IMAX · 2026</span></div>
+    </article>
+    <article class="pcard up d4" data-open-detail data-kicker="A24 / 04 · GRAND PRIX" data-title="THE ZONE OF INTEREST 利益区域" data-price="105 MIN · JONATHAN GLAZER" data-desc="冷峻克制的固定机位与极具压迫感的环境声音设计，戛纳评委会大奖。" data-img="https://picsum.photos/seed/a24-p4/600/800" data-opts="影院展映|黑胶原声带" data-cta="加入片单">
+      <div class="art p4"><span class="yr mono">A24 / 04</span><div class="ttl">THE ZONE<br>OF INTEREST</div></div>
+      <div class="pmeta"><b>利益区域</b><span class="mono">COMING SOON</span></div>
+    </article>
+  </section>
+</div>
+<div id="p2" class="pg">
+  <div class="sec-bar mono"><span>A24 SHOP · 限量蓝光、画册与剧本集</span><span>BAG (<span data-bag-count class="sd-badge-pop">1</span>)</span></div>
+  <section class="posters">
+    <article class="pcard" data-open-detail data-kicker="COLLECTOR'S EDITION" data-title="《过往人生》精装剧本画册" data-price="$60" data-desc="硬壳亚麻布封面，内含完整英文剧本、席琳·宋手写注释与 64 页高精剧照。" data-img="https://picsum.photos/seed/a24-shop1/600/800" data-opts="标准精装|签名编号版" data-cta="加入购物袋"><div class="art p1"><span class="yr mono">BOOK · 01</span><div class="ttl">SCREENPLAY<br>BOOK</div></div><div class="pmeta"><b>精装剧本画册</b><span class="mono">$60</span></div></article>
+    <article class="pcard" data-open-detail data-kicker="4K ULTRA HD" data-title="《灯塔》4K 典藏蓝光" data-price="$45" data-desc="1.19:1 原始黑白胶片画幅修复，附带 48 页摄影师访谈手册。" data-img="https://picsum.photos/seed/a24-shop2/600/800" data-opts="4K UHD|标准蓝光" data-cta="加入购物袋"><div class="art p3"><span class="yr mono">UHD · 02</span><div class="ttl">THE<br>LIGHTHOUSE</div></div><div class="pmeta"><b>4K 典藏蓝光</b><span class="mono">$45</span></div></article>
+    <article class="pcard" data-open-detail data-kicker="VINYL · 180G" data-title="《晒后假日》原声黑胶唱片" data-price="$38" data-desc="半透明海蓝彩胶压制，附送拍立得风格电影明信片一套。" data-img="https://picsum.photos/seed/a24-shop3/600/800" data-opts="海蓝彩胶|经典黑胶" data-cta="加入购物袋"><div class="art p2"><span class="yr mono">LP · 03</span><div class="ttl">AFTERSUN<br>OST</div></div><div class="pmeta"><b>原声黑胶</b><span class="mono">$38</span></div></article>
+    <article class="pcard" data-open-detail data-kicker="ZINE · ISSUE 21" data-title="A24 独立影人季刊 #21" data-price="$14" data-desc="大开本铜版纸印刷，聚焦新一代导演的摄影机与镜头选择。" data-img="https://picsum.photos/seed/a24-shop4/600/800" data-opts="单本购买|全年订阅" data-cta="加入购物袋"><div class="art p4"><span class="yr mono">ZINE · 04</span><div class="ttl">A24<br>ZINE #21</div></div><div class="pmeta"><b>影人季刊</b><span class="mono">$14</span></div></article>
+  </section>
+</div>
+<div id="p3" class="pg">
+  <div class="sec-bar mono"><span>A24 NOTES · 导演对谈与放映手记</span><span>ARCHIVE</span></div>
+  <div style="max-width:860px;padding:34px 28px;display:grid;gap:18px">
+    <div style="border:1px solid #222;padding:22px" data-open-detail data-kicker="DIRECTOR NOTES" data-title="为什么 2.39:1 宽银幕依然适合拍最私密的故事" data-price="READ · 7 MIN" data-desc="访谈席琳·宋与摄影指导 Shabier Kirchner：如何利用纽约街景的纵深留白表达人物内心距离。" data-img="https://picsum.photos/seed/a24-cinema-hero/800/500" data-opts="收藏文章|分享链接" data-cta="加入阅读清单"><div class="mono" style="font-size:11px;color:#d4af37">ESSAY 01 · CINEMATOGRAPHY</div><b style="display:block;font-size:22px;margin-top:8px">为什么 2.39:1 宽银幕依然适合拍最私密的故事</b><p style="color:#a1a1a6;margin-top:6px;font-size:13.5px">访谈席琳·宋与摄影指导：用镜头纵深写出成年人未说出口的话。</p></div>
+    <div style="border:1px solid #222;padding:22px" data-open-detail data-kicker="SOUND DESIGN" data-title="声音作为第二银幕：独立电影的环境声学实验" data-price="READ · 5 MIN" data-desc="拆解近年三部独立影片如何用极简环境低频替代传统煽情配乐。" data-img="https://picsum.photos/seed/a24-p4/800/500" data-opts="收藏文章|分享链接" data-cta="加入阅读清单"><div class="mono" style="font-size:11px;color:#a1a1a6">ESSAY 02 · SOUND</div><b style="display:block;font-size:22px;margin-top:8px">声音作为第二银幕：独立电影的环境声学实验</b><p style="color:#a1a1a6;margin-top:6px;font-size:13.5px">当镜头克制不动，环境声成为推动叙事的真正引擎。</p></div>
+  </div>
+</div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer dark" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 A24 Films 官网视觉规范，示例页面为重新绘制 -->
+</body></html>

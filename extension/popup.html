@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icons/icon-32.png" width="18" height="18" alt=""><b>SpaceDesign</b><span id="ver"></span></header>
+  <section class="page">
+    <div class="shot"><img id="shot" alt=""><div id="shotEmpty">正在读取页面…</div></div>
+    <div class="meta"><b id="title">—</b><span id="host"></span></div>
+  </section>
+  <div class="seg" id="seg">
+    <button data-p="web" class="on">网页</button><button data-p="app">APP</button><button data-p="miniapp">小程序</button>
+  </div>
+  <div class="actions">
+    <button id="fork" class="act" disabled><b>复刻页面</b><span>原样存进我的设计，可以接着改</span></button>
+    <button id="extract" class="act" disabled><b>提取风格</b><span>生成风格 Skill，存进我的风格</span></button>
+  </div>
+  <ol id="steps" hidden></ol>
+  <p id="msg" class="msg"></p>
+  <footer id="help" hidden>没连上本机的 SpaceDesign。请先<a href="https://design.konge.space" target="_blank">下载安装</a>并打开一次，App 会自动完成登记，然后重新打开这个窗口。</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

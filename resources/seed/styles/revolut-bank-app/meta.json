@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Revolut 现代数字银行 APP",
-  "palette" : [
+  "slug": "revolut-bank-app",
+  "name": "Revolut 现代数字银行 APP",
+  "subtitle": "冷灰画布配大号余额数字、圆形快捷动作栏与实时账单卡片，适合金融钱包、多币种账户与理财",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Revolut iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#0075EB",
     "#F5F6F8",
     "#FFFFFF",
     "#191C1F"
   ],
-  "platform" : "app",
-  "slug" : "revolut-bank-app",
-  "sourceName" : "参考 Mobbin 热门 · Revolut iOS",
-  "sourceURL" : "https://www.revolut.com",
-  "subtitle" : "冷灰画布配大号余额数字、圆形快捷动作栏与实时账单卡片，适合金融钱包、多币种账户与理财",
-  "tags" : [
+  "tags": [
     "现代金融",
     "数字银行",
     "快捷圆钮"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:00:00Z",
+  "sourceURL": "https://www.revolut.com"
 }

@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Waterllama 饮水习惯 APP</title><style>
+:root{--primary:#0369A1;--on-primary:#FFFFFF;--accent:#38BDF8;--bg:#F4F9FC;--surface:#FFFFFF;--surface-2:#E6F2F8;--text:#0F172A;--sub:#475569;--line:#D5E6F0;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{padding:16px 18px 8px;display:flex;justify-content:space-between;align-items:center}
+.vessel-wrap{margin:6px 18px 0;padding:20px 16px;border-radius:28px;background:#fff;border:1px solid var(--line);box-shadow:0 16px 34px -20px rgba(3,105,161,.2);text-align:center}
+.vessel{width:210px;height:210px;margin:0 auto;border-radius:54px;border:4px solid #E2F1FA;background:#F0F9FF;position:relative;overflow:hidden;box-shadow:inset 0 8px 20px rgba(3,105,161,.08)}
+.liquid{position:absolute;left:0;right:0;bottom:0;height:64%;color:#38BDF8;background:linear-gradient(180deg,#38BDF8 0%,#0284C7 100%);transition:height .75s cubic-bezier(.34,1.35,.64,1),background .55s ease,color .55s ease}
+.wave{position:absolute;left:0;top:-18px;width:200%;height:24px;opacity:.92;animation:wSlosh 3.4s linear infinite}
+.wave.w2{top:-14px;opacity:.45;animation:wSlosh 5.2s linear infinite reverse}
+@keyframes wSlosh{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bub{position:absolute;bottom:8px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);animation:bRise 3.2s ease-in infinite}
+.bub.b2{left:30%;width:6px;height:6px;animation-delay:.9s}
+.bub.b3{left:68%;width:10px;height:10px;animation-delay:1.7s}
+.bub.b4{left:52%;width:5px;height:5px;animation-delay:2.3s}
+@keyframes bRise{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:.8}100%{transform:translateY(-135px) scale(1.2);opacity:0}}
+.v-overlay{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0F172A;text-shadow:0 1px 12px rgba(255,255,255,.75)}
+.v-pct{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.drinks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.dk{padding:11px 4px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);cursor:pointer;transition:transform .22s var(--ios-bounce),background .2s ease}
+.dk:active{transform:scale(.9)}
+.dk b{display:block;font-size:12px;margin-top:4px}
+.dk small{display:block;font-size:10.5px;color:var(--sub)}
+.log-card{margin:12px 18px 0;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.cal-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+.cd{aspect-ratio:1/1;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#E6F2F8;color:#0369A1}
+.cd.full{background:#0369A1;color:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:72px;padding:10px 16px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#0369A1;font-weight:700}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><div><small style="color:#0369A1;font-weight:700">今日补水目标 · 2,000 ml</small><h1 style="font-size:24px;font-weight:800;letter-spacing:-.03em">Waterllama</h1></div><span class="mono" style="padding:5px 11px;border-radius:99px;background:#E6F2F8;color:#0369A1;font-size:12px;font-weight:700">🔥 21 天</span></header>
+<div id="p1" class="apg active">
+  <section class="vessel-wrap">
+    <div class="vessel">
+      <div id="wlLiquid" class="liquid">
+        <svg class="wave" viewBox="0 0 420 24" preserveAspectRatio="none"><path d="M0 12 Q52 0 105 12 T210 12 T315 12 T420 12 L420 24 L0 24 Z" fill="currentColor"/></svg>
+        <svg class="wave w2" viewBox="0 0 420 24" preserveAspectRatio="none"><path d="M0 12 Q52 24 105 12 T210 12 T315 12 T420 12 L420 24 L0 24 Z" fill="rgba(255,255,255,.55)"/></svg>
+        <span class="bub" style="left:18%"></span><span class="bub b2"></span><span class="bub b3"></span><span class="bub b4"></span>
+      </div>
+      <div class="v-overlay">
+        <div id="wlPct" class="v-pct mono">64%</div>
+        <div id="wlMl" class="mono" style="font-size:12.5px;font-weight:700;margin-top:4px">1,280 / 2,000 ml</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin-top:12px">点击下方饮品，观察液面 60fps 实时上升</div>
+    <div class="drinks">
+      <button class="dk" data-drink-ml="250" data-drink-name="纯净水" data-drink-col="#38BDF8" data-drink-bg="linear-gradient(180deg,#38BDF8 0%,#0284C7 100%)"><span style="font-size:18px">💧</span><b>纯净水</b><small class="mono">+250ml</small></button>
+      <button class="dk" data-drink-ml="300" data-drink-name="冷泡乌龙" data-drink-col="#34D399" data-drink-bg="linear-gradient(180deg,#34D399 0%,#0D9488 100%)"><span style="font-size:18px">🍵</span><b>乌龙茶</b><small class="mono">+300ml</small></button>
+      <button class="dk" data-drink-ml="160" data-drink-name="冰美式" data-drink-col="#F59E0B" data-drink-bg="linear-gradient(180deg,#F59E0B 0%,#B45309 100%)"><span style="font-size:18px">☕</span><b>冰美式</b><small class="mono">+160ml</small></button>
+      <button class="dk" data-drink-ml="220" data-drink-name="电解质水" data-drink-col="#818CF8" data-drink-bg="linear-gradient(180deg,#818CF8 0%,#4F46E5 100%)"><span style="font-size:18px">⚡</span><b>电解质</b><small class="mono">+220ml</small></button>
+    </div>
+  </section>
+  <div class="log-card" data-push data-nav="补水记录" data-kicker="TODAY · 14:20" data-title="下午补水小高峰" data-sub="已喝 5 杯 · 距离达标还差 720 ml" data-stats="1,280ml:已摄入|100%:水分系数|5次:记录" data-desc="建议每小时小口补充 200 ml，避免睡前两小时集中饮水影响睡眠。" data-cta="开启每小时温柔提醒"><div><b>最近记录 · 纯净水 250 ml</b><div style="font-size:12px;color:var(--sub)">14:20 · 补水效率 100%</div></div><span style="color:#0369A1;font-weight:700">详情 ›</span></div>
+</div>
+<div id="p2" class="apg" style="padding:12px 18px">
+  <b style="font-size:18px">40+ 饮品补水系数库</b>
+  <div class="log-card" style="margin:12px 0 0" data-push data-nav="饮品科学" data-kicker="HYDRATION · 110%" data-title="天然椰子水与电解质" data-sub="含钾钠离子 · 运动后高效锁水" data-stats="110%:补水系数|低糖:配方|运动后:最佳" data-desc="运动出汗后适量补充电解质能显著提升体液吸收效率。" data-cta="设为常用快捷饮品"><div><b>天然椰子水 / 电解质</b><div style="font-size:12px;color:var(--sub)">补水效率 110%</div></div><b class="mono" style="color:#0369A1">1.1×</b></div>
+  <div class="log-card" style="margin:10px 0 0" data-push data-nav="饮品科学" data-kicker="HYDRATION · 95%" data-title="冷泡绿茶与乌龙茶" data-sub="温和抗氧化 · 日常提神优选" data-stats="95%:补水系数|零卡:热量|午后:最佳" data-desc="低咖啡因茶饮具备接近纯净水的补水效率。" data-cta="设为常用快捷饮品"><div><b>冷泡乌龙 / 绿茶</b><div style="font-size:12px;color:var(--sub)">补水效率 95%</div></div><b class="mono" style="color:#0369A1">0.95×</b></div>
+  <div class="log-card" style="margin:10px 0 0" data-push data-nav="饮品科学" data-kicker="HYDRATION · 80%" data-title="意式美式与拿铁" data-sub="含咖啡因 · 自动折算净补水量" data-stats="80%:补水系数|提神:功能|上午:最佳" data-desc="Waterllama 会自动按 80% 系数换算咖啡的有效补水毫升数。" data-cta="设为常用快捷饮品"><div><b>美式咖啡 / 燕麦拿铁</b><div style="font-size:12px;color:var(--sub)">补水效率 80%</div></div><b class="mono" style="color:#0369A1">0.8×</b></div>
+</div>
+<div id="p3" class="apg" style="padding:12px 18px">
+  <div style="padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)">
+    <small style="color:#0369A1;font-weight:700">STREAK · 21 天连续达标</small>
+    <b style="display:block;font-size:20px;margin-top:4px">本周每日补水打卡</b>
+    <div class="cal-dots mono"><div class="cd full">一</div><div class="cd full">二</div><div class="cd full">三</div><div class="cd full">四</div><div class="cd full">五</div><div class="cd full">六</div><div class="cd">日</div></div>
+  </div>
+</div></div><nav class="bar"><a class="on" data-tab="p1">💧<br>今日补水</a><a data-tab="p2">◈<br>饮品系数</a><a data-tab="p3">✦<br>连续打卡</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  var ml=1280, goal=2000;
+  document.querySelectorAll('[data-drink-ml]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var add=parseInt(btn.getAttribute('data-drink-ml'),10)||200;
+      ml=Math.min(2400,ml+add);
+      var pct=Math.round(ml*100/goal);
+      var h=Math.min(96,Math.max(18,pct));
+      var liq=document.getElementById('wlLiquid');
+      liq.style.height=h+'%';
+      liq.style.color=btn.getAttribute('data-drink-col')||'#38BDF8';
+      liq.style.background=btn.getAttribute('data-drink-bg');
+      document.getElementById('wlPct').textContent=pct+'%';
+      document.getElementById('wlMl').textContent=ml.toLocaleString()+' / 2,000 ml';
+      window.iosToast(pct>=100?'已记录 '+btn.getAttribute('data-drink-name')+' · 今日饮水达标！':'已补充 +'+add+'ml '+btn.getAttribute('data-drink-name'));
+    });
+  });
+})();
+</script></body></html>

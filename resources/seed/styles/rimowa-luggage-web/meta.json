@@ -1,0 +1,24 @@
+{
+  "slug": "rimowa-luggage-web",
+  "name": "RIMOWA 奢华旅行官网",
+  "subtitle": "冷峻银白画布配标志性铝镁沟槽竖纹、建筑感旅行大片与全大写纤细排版，支持箱包/故事/质保多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 RIMOWA 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#141414",
+    "#F8F8F7",
+    "#FFFFFF",
+    "#141414"
+  ],
+  "tags": [
+    "沟槽铝感",
+    "建筑奢华",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:55:00Z",
+  "sourceURL": "https://www.rimowa.com"
+}

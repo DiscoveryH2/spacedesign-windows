@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "极简留白画册 APP",
-  "palette" : [
+  "slug": "apple-editorial-app",
+  "name": "极简留白画册 APP",
+  "subtitle": "超大粗体导航标题、全出血视觉专题卡与毛玻璃底栏，参考 Apple 原生应用美学",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Apple 中国与 iOS 原生规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#0071E3",
     "#F5F5F7",
     "#FFFFFF",
     "#1D1D1F"
   ],
-  "platform" : "app",
-  "slug" : "apple-editorial-app",
-  "sourceName" : "参考 Apple 中国与 iOS 原生规范",
-  "sourceURL" : "https://www.apple.com.cn",
-  "subtitle" : "超大粗体导航标题、全出血视觉专题卡与毛玻璃底栏，参考 Apple 原生应用美学",
-  "tags" : [
+  "tags": [
     "Apple 留白",
     "每日发现",
     "健康习惯"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:16:00Z",
+  "sourceURL": "https://www.apple.com.cn"
 }

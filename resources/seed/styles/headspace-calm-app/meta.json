@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Headspace 暖橙冥想疗愈 APP",
-  "palette" : [
+  "slug": "headspace-calm-app",
+  "name": "Headspace 暖橙冥想疗愈 APP",
+  "subtitle": "奶油暖白底配暖阳橙与大圆角柔和几何插画，专注呼吸节奏与舒缓感，适合冥想、睡眠与身心健康",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Headspace iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#F47D31",
     "#FFF9F2",
     "#FFFFFF",
     "#2D2A26"
   ],
-  "platform" : "app",
-  "slug" : "headspace-calm-app",
-  "sourceName" : "参考 Mobbin 热门 · Headspace iOS",
-  "sourceURL" : "https://www.headspace.com",
-  "subtitle" : "奶油暖白底配暖阳橙与大圆角柔和几何插画，专注呼吸节奏与舒缓感，适合冥想、睡眠与身心健康",
-  "tags" : [
+  "tags": [
     "暖阳橙",
     "奶油米白",
     "疗愈冥想"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T10:58:00Z",
+  "sourceURL": "https://www.headspace.com"
 }

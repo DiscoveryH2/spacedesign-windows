@@ -1,0 +1,24 @@
+{
+  "slug": "craft-docs-app",
+  "name": "Craft 精致卡片文档 APP",
+  "subtitle": "温润纸白画布配实景风景封面卡、嵌套页面块与极简悬浮编辑工具条，支持文档库/今日日程/阅读 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Craft Docs iOS（Apple Design Award）",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#2563EB",
+    "#FBFBFB",
+    "#FFFFFF",
+    "#18181B"
+  ],
+  "tags": [
+    "卡片文档",
+    "精美封面",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.craft.do"
+}

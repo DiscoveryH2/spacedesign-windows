@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awwwards 网页大赏官网</title>
+<style>
+:root{--primary:#222222;--on-primary:#FFFFFF;--accent:#FA5D29;--bg:#F4F4F4;--surface:#FFFFFF;--muted:#EAEAEA;--text:#222222;--text2:#595959;--line:#DCDCDC;--r-sm:8px;--r-md:14px;--r-lg:20px;--r-btn:10px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}.nav{position:sticky;top:0;z-index:20;height:58px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:rgba(244,244,244,.92);backdrop-filter:blur(12px);font-size:13px}
+.wlogo{font-weight:900;font-size:22px;letter-spacing:-.04em}
+.search{flex:1;max-width:420px;margin:0 24px;height:38px;border-radius:10px;background:#E8E8E8;padding:0 14px;display:flex;align-items:center;color:var(--text2);font-size:12.5px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 28px 80px}
+.sotd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.sotd-top h1{font-size:44px;letter-spacing:-.04em;line-height:1;font-weight:800}
+.scores{display:flex;gap:8px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;text-align:center}
+.sc small{display:block;font-size:9.5px;color:var(--text2);text-transform:uppercase}
+.sc b{font:700 14px ui-monospace,monospace}
+.cover{position:relative;height:360px;border-radius:16px;overflow:hidden;background:url(https://picsum.photos/seed/awwwards-sotd/1300/720) center/cover no-repeat,#18181b}
+.cover-cap{position:absolute;left:18px;bottom:18px;background:rgba(20,20,20,.82);backdrop-filter:blur(10px);color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wcard .wi{height:165px;background-size:cover;background-position:center}
+.wcard .wb{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,30,34,.94);backdrop-filter:blur(14px);color:#fff;padding:6px;border-radius:14px;display:flex;gap:4px;box-shadow:0 16px 32px rgba(0,0,0,.3);z-index:20}
+.dock a{padding:8px 14px;border-radius:9px;font-size:12px;font-weight:600;color:#a1a1aa}
+.dock a.on{background:#3F3F46;color:#fff}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav">
+  <div class="wlogo" data-go="p1">W.</div>
+  <div class="search" data-toast="快捷搜索：输入动效、WebGL 或字体">搜索创意网站、动效或工作室…</div>
+  <div style="display:flex;gap:10px;align-items:center;font-size:12.5px;font-weight:600"><span data-toast="Pro 会员可无限下载评审拆解">Be Pro</span><span style="padding:7px 14px;border-radius:8px;background:#222;color:#fff" data-toast="已打开作品提交通道">Submit Website</span></div>
+</nav>
+<div id="p1" class="pg active">
+  <div class="wrap">
+    <div class="sotd-top">
+      <div><small style="font:600 11px ui-monospace,monospace;color:var(--text2)">SITE OF THE DAY · DEC 03, 2026</small><h1>STUDIO NORDIC</h1></div>
+      <div class="scores">
+        <div class="sc"><small>Design</small><b>8.12</b></div>
+        <div class="sc"><small>Usability</small><b>7.84</b></div>
+        <div class="sc"><small>Creativity</small><b>8.30</b></div>
+        <div class="sc" style="background:#222;color:#fff;border-color:#222"><small style="color:#a1a1aa">Total</small><b>8.06</b></div>
+      </div>
+    </div>
+    <div class="cover" data-open-detail data-kicker="SITE OF THE DAY · 8.06" data-title="Studio Nordic Interactive" data-price="BY STUDIO KOTO · STOCKHOLM" data-desc="采用 60fps 物理滚动编排与极简网格排版，获 12 位国际评委 8.1+ 高分评价。" data-img="https://picsum.photos/seed/awwwards-sotd/1300/720" data-opts="收藏到灵感集|查看评委逐项打分" data-cta="收藏获奖作品"><div class="cover-cap"><b>Studio Nordic Interactive</b> · 点击查看评审拆解 ↗</div></div>
+  </div>
+</div>
+<div id="p2" class="pg">
+  <div class="wrap">
+    <h2 style="font-size:28px;margin-bottom:14px">最新提名作品 Nominees</h2>
+    <div class="grid3">
+      <div class="wcard" data-open-detail data-kicker="NOMINEE · 7.92" data-title="Kinetik Sound" data-price="WEBGL + AUDIO" data-desc="实时音频波形驱动的交互式品牌体验站。" data-img="https://picsum.photos/seed/aww-n1/560/340" data-opts="投赞成票|收藏参考" data-cta="为该作品投票"><div class="wi" style="background-image:url(https://picsum.photos/seed/aww-n1/560/340)"></div><div class="wb"><b>Kinetik Sound</b><span style="font:700 11px ui-monospace,monospace">7.92</span></div></div>
+      <div class="wcard" data-open-detail data-kicker="NOMINEE · 7.78" data-title="Forma Ceramics" data-price="EDITORIAL SHOP" data-desc="大留白陶瓷器物画册与微动效交互商店。" data-img="https://picsum.photos/seed/aww-n2/560/340" data-opts="投赞成票|收藏参考" data-cta="为该作品投票"><div class="wi" style="background-image:url(https://picsum.photos/seed/aww-n2/560/340)"></div><div class="wb"><b>Forma Ceramics</b><span style="font:700 11px ui-monospace,monospace">7.78</span></div></div>
+      <div class="wcard" data-open-detail data-kicker="NOMINEE · 8.15" data-title="Monolith AI" data-price="PRODUCT LAUNCH" data-desc="暗色建筑美学与高帧率动效结合的新一代 AI 工具官网。" data-img="https://picsum.photos/seed/aww-n3/560/340" data-opts="投赞成票|收藏参考" data-cta="为该作品投票"><div class="wi" style="background-image:url(https://picsum.photos/seed/aww-n3/560/340)"></div><div class="wb"><b>Monolith AI</b><span style="font:700 11px ui-monospace,monospace">8.15</span></div></div>
+    </div>
+  </div>
+</div>
+<div id="p3" class="pg">
+  <div class="wrap"><h2 style="font-size:28px;margin-bottom:14px">精选设计机构 Directory</h2><div class="grid3"><div class="wcard" data-toast="已关注 Studio Koto"><div class="wb"><b>Studio Koto</b><span>24 SOTD</span></div></div><div class="wcard" data-toast="已关注 Active Theory"><div class="wb"><b>Active Theory</b><span>31 SOTD</span></div></div><div class="wcard" data-toast="已关注 Obys Agency"><div class="wb"><b>Obys Agency</b><span>19 SOTD</span></div></div></div></div>
+</div>
+<div class="dock"><a class="on" data-go="p1">今日最佳</a><a data-go="p2">提名榜单</a><a data-go="p3">设计机构</a></div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 Awwwards 官网视觉规范，示例页面为重新绘制 -->
+</body></html>

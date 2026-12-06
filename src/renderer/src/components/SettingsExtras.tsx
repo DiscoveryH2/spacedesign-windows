@@ -69,9 +69,11 @@ export function PushSettingsSection() {
   const [s, setS] = useState<DocPushSettings | null>(null)
   const [url, setUrl] = useState('')
   const [prompts, setPrompts] = useState<Record<string, string>>({})
+  const [feishuFound, setFeishuFound] = useState<boolean | null>(null)
 
   useEffect(() => {
     api.pushSettings().then(setS).catch(() => {})
+    api.feishuCli().then(setFeishuFound).catch(() => setFeishuFound(false))
     for (const t of ['feishu', 'dingdoc', 'tencentdoc', 'custom'] as DocPushTarget[]) {
       api.pushSetupPrompt(t).then((p) => setPrompts((prev) => ({ ...prev, [t]: p }))).catch(() => {})
     }
@@ -94,8 +96,12 @@ export function PushSettingsSection() {
       <div className="update-card">
         <div className="license-row">
           <label className="check-row"><input type="checkbox" checked={s.feishu} onChange={(e) => void save({ ...s, feishu: e.target.checked })} /> 飞书文档（本机 lark-cli）</label>
+          <span className="hint-line" style={{ marginLeft: 'auto' }}>
+            {feishuFound === null ? '正在检查 lark-cli…' : feishuFound ? '已找到 lark-cli' : '没找到 lark-cli'}
+          </span>
           {prompts.feishu && <CopyButton tone="ghost" text={prompts.feishu} label="复制给 Agent 配置" />}
         </div>
+        <div className="hint-line">第一次推送新建飞书云文档，之后推送覆盖同一份；文档地址记在 meta.json 的 feishuURL 里。</div>
         {PUSH_ROWS.map(({ id, title }) => {
           const c = s[id]
           return (

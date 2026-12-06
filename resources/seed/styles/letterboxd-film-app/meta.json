@@ -1,0 +1,24 @@
+{
+  "slug": "letterboxd-film-app",
+  "name": "Letterboxd 影评社区 APP",
+  "subtitle": "深灰蓝影院底配标志三色圆点、高密度 4 列电影海报墙与绿色半星评分，支持热门/动态/观影日记 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Letterboxd iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#00E054",
+    "#14181C",
+    "#1E242B",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "影评社区",
+    "海报墙",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://letterboxd.com"
+}

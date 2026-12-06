@@ -1,7 +1,7 @@
-# SpaceDesign 跨平台客户端：给 Agent 的说明
+# SpaceDesign Windows 客户端：给 Agent 的说明
 
-一份 Electron + React + TypeScript 代码，同时发 macOS 和 Windows。macOS 原生版（Swift，仓库 space-design）进入维护期，
-新功能只在这里做；在这里的 macOS 包验证完之前，原生版照常可以发版。
+Electron + React + TypeScript 的 Windows 客户端，当前版本 1.5.0，正式发布只发 Windows（MSI 安装包 / 便携包）。
+代码里保留 macOS 打包配置，但 macOS 不在发布范围内，也不需要 Apple 证书或 Mac 环境。
 
 ## 加功能的规则
 
@@ -34,4 +34,9 @@
 
 ## 发版
 
-见 README「打包与发布」。版本号只改 `package.json`，说明写 `CHANGELOG.md`，`npm run release` 在作者的 Mac 上一次发两个平台。
+见 `RELEASE.md`。版本号只改 `package.json`，说明写 `CHANGELOG.md`。
+Windows 正式包用 `npm run pack:win:msi`，免安装包用 `npm run pack:win:portable`，
+打包后跑 `npm run verify:release` 与 `npm run stage:release`。
+本机启用 WDAC 时 NSIS 会在生成阶段被拦截，用 MSI；`build.msi.additionalLightArgs` 里的 `-sval`
+是为了在受限机器上跳过 WiX 的 ICE 校验，正常机器可以删掉。
+证书、密码和签名私钥只从环境变量取，不写进任何文件。

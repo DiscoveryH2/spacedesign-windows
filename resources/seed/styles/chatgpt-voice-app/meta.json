@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "ChatGPT 极简对话助手 APP",
-  "palette" : [
+  "slug": "chatgpt-voice-app",
+  "name": "ChatGPT 极简对话助手 APP",
+  "subtitle": "极致纯净的黑白留白对话流，快捷建议胶囊与底部圆润语音输入栏，适合智能助手与多模态交互",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · ChatGPT iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#171717",
     "#FFFFFF",
     "#FFFFFF",
     "#0D0D0D"
   ],
-  "platform" : "app",
-  "slug" : "chatgpt-voice-app",
-  "sourceName" : "参考 Mobbin 热门 · ChatGPT iOS",
-  "sourceURL" : "https://chatgpt.com",
-  "subtitle" : "极致纯净的黑白留白对话流，快捷建议胶囊与底部圆润语音输入栏，适合智能助手与多模态交互",
-  "tags" : [
+  "tags": [
     "极简黑白",
     "AI 对话",
     "语音交互"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:01:00Z",
+  "sourceURL": "https://chatgpt.com"
 }

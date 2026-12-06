@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic 研究官网</title>
+<style>
+:root{--primary:#B84B2A;--on-primary:#FFFFFF;--accent:#2F6F5B;--bg:#FAF9F5;--surface:#F0EDE4;--muted:#E7E2D6;--text:#141413;--text2:#595750;--line:#DDD7C9;--r-sm:8px;--r-md:16px;--r-lg:22px;--r-btn:10px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:Georgia, 'Songti SC', -apple-system, 'PingFang SC', serif;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}.nav{position:sticky;top:0;z-index:20;height:64px;padding:0 44px;display:flex;align-items:center;justify-content:space-between;background:rgba(250,249,245,.92);backdrop-filter:blur(12px);font-family:-apple-system,'PingFang SC',sans-serif;font-size:13.5px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.12em;font-size:14px}
+.nav-m{display:flex;gap:26px;color:var(--text2)}
+.nav-m a.on{color:var(--text);font-weight:600}
+.try{padding:8px 16px;border-radius:10px;background:#141413;color:#FAF9F5;font-size:13px;font-weight:600}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 44px 42px}
+.decl{font-size:46px;line-height:1.12;letter-spacing:-.025em;font-weight:400;max-width:760px}
+.cards{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:16px;margin-top:28px}
+.ac{border-radius:20px;padding:24px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.ac.clay{background:#D97757;color:#141413}
+.ac.sage{background:#C8D3C2;color:#141413}
+.ac.oat{background:#E6DFD3;color:#141413}
+.ac small{font:600 11.5px -apple-system,sans-serif;opacity:.76}
+.ac h3{font-size:22px;line-height:1.28;font-weight:400;margin-top:10px}
+.ac .photo{height:110px;border-radius:12px;background-size:cover;background-position:center;margin-top:14px}
+.news{margin-top:28px;border-top:1px solid var(--line)}
+.nrow{display:grid;grid-template-columns:120px 1fr 90px;gap:16px;padding:15px 6px;border-bottom:1px solid var(--line);align-items:baseline;font-family:-apple-system,'PingFang SC',sans-serif;font-size:13.5px}
+.nrow:hover{background:rgba(20,20,19,.03)}
+.nrow small{color:var(--text2)}
+.nrow b{font-weight:600}
+.nrow span{text-align:right;color:var(--text2);font:12px ui-monospace,monospace}
+.fbar{display:flex;gap:8px;margin-top:20px}
+.fchip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font:600 12px -apple-system,sans-serif;color:var(--text2)}
+.fchip.on{background:#141413;color:#FAF9F5;border-color:#141413}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav">
+  <div class="brand" data-go="p1">ANTHROPIC</div>
+  <div class="nav-m"><a class="on" data-go="p1">研究主页</a><a data-go="p2">安全对齐</a><a data-go="p3">最新论文</a></div>
+  <a class="try" data-toast="正在打开 Claude 工作台">Try Claude</a>
+</nav>
+<div id="p1" class="pg active">
+  <div class="wrap">
+    <h1 class="decl">以安全为前提的前沿智能研究与产品</h1>
+    <div class="cards">
+      <div class="ac clay" data-open-detail data-kicker="INTERPRETABILITY · 2026" data-title="追踪大语言模型内部的思维回路" data-price="READ TIME · 14 MIN" data-desc="我们提出全新归因图方法，能够在单次推理中可视化模型从意图解析、计划拆解到代码生成的内部激活回路。" data-img="https://picsum.photos/seed/anth-lab/640/300" data-opts="阅读论文全文|下载 BibTeX" data-cta="收藏研究报告"><div><small>FEATURED RESEARCH</small><h3>可解释性前沿：追踪大语言模型内部的思维回路</h3></div><div class="photo" style="background-image:url(https://picsum.photos/seed/anth-lab/640/300)"></div></div>
+      <div class="ac sage" data-go="p2"><div><small>POLICY</small><h3>负责任扩展政策 v3.0</h3></div><div style="font:600 13px -apple-system,sans-serif">进入安全对齐页 →</div></div>
+      <div class="ac oat" data-go="p3"><div><small>PAPERS</small><h3>最新论文与技术报告索引</h3></div><div style="font:600 13px -apple-system,sans-serif">浏览论文列表 →</div></div>
+    </div>
+    <div class="news">
+      <div class="nrow" data-open-detail data-kicker="ANNOUNCEMENT" data-title="新一代推理与代码协作模型发布" data-price="DEC 2026" data-desc="在长程代码重构与多文件代理任务中显著降低幻觉，并原生支持 MCP 工具协议。" data-opts="阅读公告|查看基准数据" data-cta="收藏公告"><small>Announcements</small><b>发布新一代推理与代码协作模型，显著降低复杂任务幻觉</b><span>Dec 2026</span></div>
+      <div class="nrow" data-open-detail data-kicker="ALIGNMENT" data-title="多步自主工具调用的安全边界评估" data-price="NOV 2026" data-desc="系统评估编程智能体在终端权限、网络访问与文件写入中的可控性保障。" data-opts="下载评估报告" data-cta="收藏报告"><small>Alignment</small><b>宪法式 AI 在多步自主工具调用中的安全边界评估</b><span>Nov 2026</span></div>
+    </div>
+  </div>
+</div>
+<div id="p2" class="pg">
+  <div class="wrap">
+    <h1 class="decl">把可验证的安全准则写进每一次模型训练</h1>
+    <div class="cards" style="grid-template-columns:1fr 1fr">
+      <div class="ac sage"><div><small>ASL-3 SAFEGUARDS</small><h3>能力阈值前置红队评估</h3><p style="margin-top:12px;font:13.5px/1.65 -apple-system,sans-serif">所有前沿模型在发布前须通过独立第三方生物、网络与自主复制安全测试。</p></div></div>
+      <div class="ac oat"><div><small>CONSTITUTIONAL AI</small><h3>透明可审计的对齐原则</h3><p style="margin-top:12px;font:13.5px/1.65 -apple-system,sans-serif">用公开可读的行为准则替代黑盒反馈，让安全边界可复现、可辩论。</p></div></div>
+    </div>
+  </div>
+</div>
+<div id="p3" class="pg">
+  <div class="wrap">
+    <h1 class="decl">最新发表论文与技术报告</h1>
+    <div class="fbar">
+      <button class="fchip on" data-filter-group="ap" data-filter-btn="all">全部论文</button>
+      <button class="fchip" data-filter-group="ap" data-filter-btn="interp">可解释性</button>
+      <button class="fchip" data-filter-group="ap" data-filter-btn="agent">编程智能体</button>
+    </div>
+    <div class="news">
+      <div class="nrow" data-filter-item="ap" data-cat="interp" data-open-detail data-kicker="INTERPRETABILITY" data-title="Tracing Multi-Step Planning Circuits" data-price="2026.12" data-desc="揭示模型如何在生成第一个 token 之前提前规划多行代码结构。" data-opts="PDF 原文" data-cta="收藏论文"><small>Interpretability</small><b>Tracing Multi-Step Planning Circuits in Frontier Models</b><span>2026.12</span></div>
+      <div class="nrow" data-filter-item="ap" data-cat="agent" data-open-detail data-kicker="AGENTS" data-title="Evaluating Long-Horizon Coding Agents" data-price="2026.11" data-desc="在 500 个真实开源仓库任务中评测长程代码代理的恢复能力。" data-opts="PDF 原文" data-cta="收藏论文"><small>Agents</small><b>Evaluating Long-Horizon Coding Agents on Real Repositories</b><span>2026.11</span></div>
+      <div class="nrow" data-filter-item="ap" data-cat="agent" data-open-detail data-kicker="SOCIETAL" data-title="Economic Index: Developers & AI" data-price="2026.10" data-desc="分析全球开发者如何将 AI 融入代码审查、原型生成与测试流水线。" data-opts="PDF 原文" data-cta="收藏论文"><small>Societal</small><b>Economic Index: How Developers Pair with AI Systems</b><span>2026.10</span></div>
+    </div>
+  </div>
+</div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 Anthropic 官网与 Uizze 实测规范，示例页面为重新绘制 -->
+</body></html>

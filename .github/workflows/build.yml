@@ -23,6 +23,7 @@ jobs:
             artifact: SpaceDesign-macos
             files: release/*.dmg
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +33,40 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      # 无窗口自检：SD_SELFTEST 只建数据、跑断言后退出，不开窗口。
+      # CI 上没有 GPU，加 --disable-gpu；第一次失败重试一次，再失败就打印日志让 CI 红。
+      - name: Headless self-test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 10
+        env:
+          SD_SELFTEST: '1'
+          SPACEDESIGN_ROOT: ${{ runner.temp }}/sd-selftest
+          ELECTRON_ENABLE_LOGGING: '1'
+        run: |
+          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $env:SPACEDESIGN_ROOT | Out-Null
+          $log = Join-Path $env:RUNNER_TEMP 'electron-selftest.log'
+          for ($attempt = 1; $attempt -le 2; $attempt++) {
+            Write-Host "Electron 自检第 $attempt 次"
+            npx electron . --no-sandbox --disable-gpu 2>&1 | Tee-Object -FilePath $log
+            $ok = ($LASTEXITCODE -eq 0) -and (Select-String -Path $log -Pattern 'SELFTEST OK' -Quiet)
+            if ($ok) { exit 0 }
+            Start-Sleep -Seconds 3
+          }
+          Write-Host 'Electron 自检连续两次失败：'
+          Get-Content $log -Tail 120
+          exit 1
       - run: ${{ matrix.pack }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # CI 的 mac 包没签名，codesign --verify 会失败，这里只验证 dmg 结构完整。
+      - name: Verify macOS dmg (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          ls -lh release/*.dmg
+          hdiutil verify release/*.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

@@ -1,0 +1,24 @@
+{
+  "slug": "awwwards-gallery-web",
+  "name": "Awwwards 网页大赏官网",
+  "subtitle": "1:1 复刻暖灰画布、每日最佳全幅大封面、四维评分数字矩阵与底部深色悬浮胶囊导航，支持今日最佳/提名/机构多页",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Awwwards 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#222222",
+    "#F4F4F4",
+    "#FFFFFF",
+    "#222222"
+  ],
+  "tags": [
+    "设计大赏",
+    "评分矩阵",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:54:00Z",
+  "sourceURL": "https://www.awwwards.com"
+}

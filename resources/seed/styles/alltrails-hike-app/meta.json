@@ -1,0 +1,24 @@
+{
+  "slug": "alltrails-hike-app",
+  "name": "AllTrails 户外徒步 APP",
+  "subtitle": "深森林绿配暖白自然画布、高清山野步道实景大图、难度评级徽章与海拔剖面图，支持附近/地形/足迹 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 AllTrails iOS 户外徒步",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#1B4332",
+    "#FAFBF8",
+    "#FFFFFF",
+    "#14261C"
+  ],
+  "tags": [
+    "户外徒步",
+    "森林深绿",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.alltrails.com"
+}

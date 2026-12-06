@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Tesla 极简展厅官网",
-  "palette" : [
+  "slug": "tesla-showroom-web",
+  "name": "Tesla 极简展厅官网",
+  "subtitle": "整屏电影感主视觉，界面极度做减法，一种蓝加三级深灰，按钮方正克制",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "getdesign.md · VoltAgent/awesome-design-md",
+  "license": "MIT",
+  "palette": [
     "#3E6AE1",
     "#FFFFFF",
     "#F4F4F4",
     "#171A20"
   ],
-  "platform" : "web",
-  "slug" : "tesla-showroom-web",
-  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
-  "sourceURL" : "https://www.tesla.com",
-  "subtitle" : "整屏电影感主视觉，界面极度做减法，一种蓝加三级深灰，按钮方正克制",
-  "tags" : [
+  "tags": [
     "做减法",
     "整屏主视觉",
     "汽车"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:43:00Z",
+  "sourceURL": "https://www.tesla.com"
 }

@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Uber 极简出行叫车 APP",
-  "palette" : [
+  "slug": "uber-ride-app",
+  "name": "Uber 极简出行叫车 APP",
+  "subtitle": "纯粹黑白高对比配地图路线区与底部抽屉车型选择，适合网约车、即时配送与位置服务",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Uber iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#000000",
     "#F3F3F3",
     "#FFFFFF",
     "#000000"
   ],
-  "platform" : "app",
-  "slug" : "uber-ride-app",
-  "sourceName" : "参考 Mobbin 热门 · Uber iOS",
-  "sourceURL" : "https://www.uber.com",
-  "subtitle" : "纯粹黑白高对比配地图路线区与底部抽屉车型选择，适合网约车、即时配送与位置服务",
-  "tags" : [
+  "tags": [
     "纯黑极简",
     "地图抽屉",
     "出行服务"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T10:59:00Z",
+  "sourceURL": "https://www.uber.com"
 }

@@ -1,0 +1,24 @@
+{
+  "slug": "wolt-food-app",
+  "name": "Wolt 城市美食外卖 APP",
+  "subtitle": "清爽北欧天蓝配实时滑行骑手进度条、实景美食卡片数量步进器与底部弹簧算价结算条，支持 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Wolt iOS 本地生活外卖",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#00699E",
+    "#F6F8FA",
+    "#FFFFFF",
+    "#14191F"
+  ],
+  "tags": [
+    "美食外卖",
+    "实时追踪",
+    "步进算价"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://wolt.com"
+}

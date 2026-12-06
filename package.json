@@ -1,6 +1,6 @@
 {
   "name": "spacedesign",
-  "version": "1.2.0",
+  "version": "1.5.0",
   "private": true,
   "description": "SpaceDesign for macOS and Windows",
   "author": "SpaceZephyr",
@@ -13,11 +13,15 @@
     "catalogs": "node scripts/build-catalogs.mjs",
     "pack:dir": "electron-vite build && electron-builder --dir",
     "pack:win": "electron-vite build && electron-builder --win --x64",
+    "pack:win:msi": "electron-vite build && electron-builder --win msi --x64",
+    "pack:win:portable": "electron-vite build && electron-builder --win portable --x64",
     "icons": "node scripts/build-icon.mjs",
     "seed": "node scripts/prepare-seed.mjs",
     "pack:mac": "electron-vite build && electron-builder --mac --universal",
     "pack:mac:dir": "electron-vite build && electron-builder --mac --dir -c.mac.notarize=false -c.mac.identity=null",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "stage:release": "node scripts/stage-release.mjs",
+    "verify:release": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "marked": "^14.1.3",
@@ -52,6 +56,10 @@
       {
         "from": "resources/seed",
         "to": "seed"
+      },
+      {
+        "from": "extension",
+        "to": "extension"
       }
     ],
     "win": {
@@ -64,7 +72,13 @@
         }
       ],
       "icon": "resources/icon.ico",
-      "artifactName": "SpaceDesign-${version}-setup.${ext}"
+      "artifactName": "SpaceDesign-${version}-setup.${ext}",
+      "signtoolOptions": {
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com"
+      }
     },
     "nsis": {
       "oneClick": false,
@@ -72,6 +86,15 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "SpaceDesign"
+    },
+    "msi": {
+      "artifactName": "SpaceDesign-${version}.${ext}",
+      "additionalLightArgs": [
+        "-sval"
+      ]
+    },
+    "portable": {
+      "artifactName": "SpaceDesign-${version}-portable.${ext}"
     },
     "copyright": "Copyright © 2026 SpaceZephyr",
     "mac": {
@@ -86,6 +109,7 @@
       "icon": "resources/icon.icns",
       "category": "public.app-category.developer-tools",
       "minimumSystemVersion": "11.0",
+      "type": "distribution",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "resources/entitlements.mac.plist",

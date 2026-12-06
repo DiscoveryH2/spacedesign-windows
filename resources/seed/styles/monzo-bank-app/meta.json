@@ -1,0 +1,24 @@
+{
+  "slug": "monzo-bank-app",
+  "name": "Monzo 现代珊瑚金融 APP",
+  "subtitle": "标志亮珊瑚实体银行卡配午夜海军蓝、即时余额数字、彩色 Pots 存钱罐与月度支出分析，支持 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Monzo iOS 现代银行",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#112231",
+    "#F6F7F9",
+    "#FFFFFF",
+    "#112231"
+  ],
+  "tags": [
+    "现代金融",
+    "珊瑚卡面",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://monzo.com"
+}

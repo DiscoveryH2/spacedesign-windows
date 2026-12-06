@@ -1,23 +1,23 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "新茶饮咖啡点单小程序",
-  "palette" : [
+  "slug": "tea-order-miniapp",
+  "name": "新茶饮咖啡点单小程序",
+  "subtitle": "暖奶油白配焦糖深棕、左右分栏点单骨架与悬浮取餐袋条，适合现制茶饮与精品咖啡店",
+  "platform": "miniapp",
+  "isBuiltIn": true,
+  "sourceName": "提炼自新消费茶饮点单规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#3B2314",
     "#FAF8F5",
     "#FFFFFF",
     "#1F1611"
   ],
-  "platform" : "miniapp",
-  "slug" : "tea-order-miniapp",
-  "sourceName" : "提炼自新消费茶饮点单规范",
-  "subtitle" : "暖奶油白配焦糖深棕、左右分栏点单骨架与悬浮取餐袋条，适合现制茶饮与精品咖啡店",
-  "tags" : [
+  "tags": [
     "茶饮点单",
     "左右分栏",
     "暖棕奶油"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:21:00Z"
 }

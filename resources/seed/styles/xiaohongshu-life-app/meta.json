@@ -1,0 +1,24 @@
+{
+  "slug": "xiaohongshu-life-app",
+  "name": "小红书双列种草 APP",
+  "subtitle": "浅灰底配标志性小红书红与高密度双列实景图文瀑布流，支持发现/附近/我的 3 页真实切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考小红书 iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#D91B36",
+    "#F7F7F7",
+    "#FFFFFF",
+    "#181818"
+  ],
+  "tags": [
+    "双列瀑布流",
+    "内容种草",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.xiaohongshu.com"
+}

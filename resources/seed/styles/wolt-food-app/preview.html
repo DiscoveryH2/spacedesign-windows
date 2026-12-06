@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Wolt 城市美食外卖 APP</title><style>
+:root{--primary:#00699E;--on-primary:#FFFFFF;--accent:#009DE0;--bg:#F6F8FA;--surface:#FFFFFF;--surface-2:#EAF1F6;--text:#14191F;--sub:#515C66;--line:#DCE4EC;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{padding:14px 16px 10px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.live-track{margin:12px 16px 0;padding:13px 15px;border-radius:18px;background:linear-gradient(135deg,#007BB8,#009DE0);color:#fff;box-shadow:0 14px 28px -16px rgba(0,157,224,.65);cursor:pointer}
+.route-line{margin-top:10px;height:6px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;overflow:visible}
+.route-fill{height:100%;width:68%;border-radius:99px;background:#fff;position:relative;animation:wRide 5s ease-in-out infinite alternate}
+.route-fill::after{content:"";position:absolute;right:-6px;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.28)}
+@keyframes wRide{from{width:54%}to{width:82%}}
+.chips{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto}
+.ch{padding:6px 13px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap}
+.ch.on{background:#00699E;color:#fff;border-color:#00699E}
+.fcard{margin:12px 16px 0;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 10px 22px -18px rgba(0,0,0,.18)}
+.fimg{height:148px;background-size:cover;background-position:center;position:relative}
+.eta{position:absolute;right:10px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.95);color:#14191F;font-size:11px;font-weight:700}
+.fb{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stepper{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);padding:4px 6px;border-radius:99px}
+.stbtn{width:26px;height:26px;border-radius:50%;border:0;background:#00699E;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.wolt-cart{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(394px,calc(100vw - 32px));height:46px;border-radius:14px;background:#00699E;color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;z-index:22;box-shadow:0 14px 28px -12px rgba(0,105,158,.55);transition:transform .26s var(--ios-bounce);cursor:pointer}
+.wolt-cart.pop{transform:translateX(-50%) scale(1.05)}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:72px;padding:10px 16px 18px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#00699E;font-weight:700}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><div data-sheet-open data-sheet-title="切换配送地址" data-sheet-items="南山区 · 科技园中区（当前）|深圳湾 · 人才公园东门|华侨城 · 创意文化园"><small style="color:#00699E;font-weight:700;font-size:11px">配送至 ▾</small><b style="display:block;font-size:15px">科苑南路 · 创意大厦</b></div><span class="mono" style="font-size:12px;padding:5px 10px;border-radius:99px;background:#EAF1F6;color:#00699E;font-weight:700">Wolt+</span></header>
+<div id="p1" class="apg active">
+  <div class="live-track" data-tab="p3">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">骑手配送中 · 距你 650m</b><span class="mono" style="font-size:12px;font-weight:700">约 12 分钟</span></div>
+    <div style="font-size:11.5px;opacity:.9;margin-top:2px">Koku Ramen 豚骨拉面 · 点击查看实时地图 →</div>
+    <div class="route-line"><div class="route-fill"></div></div>
+  </div>
+  <div class="chips"><span class="ch on" data-filter-group="wl" data-filter-chip="all">全部推荐</span><span class="ch" data-filter-group="wl" data-filter-chip="bowl">轻食能量碗</span><span class="ch" data-filter-group="wl" data-filter-chip="coffee">精品咖啡</span><span class="ch" data-filter-group="wl" data-filter-chip="jp">日式料理</span></div>
+  <div class="fcard" data-filter-card="wl" data-cat="bowl" data-push data-nav="餐厅菜单" data-kicker="4.9★ · 轻食沙拉" data-title="Green &amp; Grain 炙烤三文鱼碗" data-sub="配送费 ¥0（Wolt+） · 15–20 分钟" data-stats="540kcal:热量|38g:蛋白|18m:送达" data-desc="挪威低温慢烤三文鱼配藜麦、牛油果与柑橘油醋汁，当日现切直达。" data-img="https://picsum.photos/id/493/760/420" data-cta="确认加入购物袋"><div class="fimg" style="background-image:url(https://picsum.photos/id/493/760/420)"><span class="eta mono">15–20 min</span></div><div class="fb"><div><b>炙烤三文鱼牛油果碗</b><div style="font-size:12px;color:var(--sub);margin-top:2px">★ 4.9 · <b class="mono" style="color:var(--text)">¥58</b></div></div><div class="stepper" data-price="58"><button class="stbtn" data-step="-1">−</button><b class="mono" data-qty>1</b><button class="stbtn" data-step="1">+</button></div></div></div>
+  <div class="fcard" data-filter-card="wl" data-cat="coffee" data-push data-nav="餐厅菜单" data-kicker="4.8★ · 精品烘焙" data-title="Nordic Roast 冰燕麦拿铁 + 可颂" data-sub="满 ¥35 免配送费 · 12–18 分钟" data-stats="100%:阿拉比卡|现烤:可颂|15m:送达" data-desc="浅烘埃塞俄比亚拼配配燕麦奶，搭配现烤法国黄油牛角包。" data-img="https://picsum.photos/id/431/760/420" data-cta="确认加入购物袋"><div class="fimg" style="background-image:url(https://picsum.photos/id/431/760/420)"><span class="eta mono">12–18 min</span></div><div class="fb"><div><b>冰燕麦拿铁 + 黄油可颂</b><div style="font-size:12px;color:var(--sub);margin-top:2px">★ 4.8 · <b class="mono" style="color:var(--text)">¥38</b></div></div><div class="stepper" data-price="38"><button class="stbtn" data-step="-1">−</button><b class="mono" data-qty>1</b><button class="stbtn" data-step="1">+</button></div></div></div>
+  <div class="fcard" data-filter-card="wl" data-cat="jp" data-push data-nav="餐厅菜单" data-kicker="4.9★ · 东京风味" data-title="Koku 炙烤鳗鱼玉子饭" data-sub="热食保温箱专送 · 20–25 分钟" data-stats="4.9★:评分|保温:专送|22m:送达" data-desc="炭火现烤活鳗配越光米与滑嫩玉子烧，独立分装保持酥脆口感。" data-img="https://picsum.photos/id/292/760/420" data-cta="确认加入购物袋"><div class="fimg" style="background-image:url(https://picsum.photos/id/292/760/420)"><span class="eta mono">20–25 min</span></div><div class="fb"><div><b>炭火炙烤鳗鱼玉子饭</b><div style="font-size:12px;color:var(--sub);margin-top:2px">★ 4.9 · <b class="mono" style="color:var(--text)">¥68</b></div></div><div class="stepper" data-price="68"><button class="stbtn" data-step="-1">−</button><b class="mono" data-qty>0</b><button class="stbtn" data-step="1">+</button></div></div></div>
+  <div style="height:56px"></div>
+</div>
+<div id="p2" class="apg" style="padding:14px 16px">
+  <b style="font-size:18px">Wolt Market · 15 分钟生鲜速达</b>
+  <div class="fcard" style="margin:12px 0 0" data-ios-toast="已将有机蓝莓 125g 加入生鲜篮"><div class="fimg" style="height:130px;background-image:url(https://picsum.photos/seed/wolt-mkt/760/360)"><span class="eta mono">15 min</span></div><div class="fb"><div><b>云南高山大果蓝莓 · 125g</b><div style="font-size:12px;color:var(--sub)">冷链直达 · ¥19.9</div></div><span style="padding:6px 12px;border-radius:99px;background:#00699E;color:#fff;font-size:12px;font-weight:700">+ 加购</span></div></div>
+</div>
+<div id="p3" class="apg" style="padding:16px">
+  <div style="padding:18px;border-radius:20px;background:#fff;border:1px solid var(--line)">
+    <small style="color:#00699E;font-weight:800">LIVE ORDER #WL-8421</small>
+    <b class="mono" style="display:block;font-size:28px;margin:4px 0">预计 12 分钟送达</b>
+    <div style="font-size:12.5px;color:var(--sub)">骑手张师傅正在科苑南路向你靠近 · 距离 650 米</div>
+    <div class="route-line" style="background:#EAF1F6;margin-top:14px"><div class="route-fill" style="background:#009DE0"></div></div>
+    <button style="margin-top:16px;width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-weight:700" data-sheet-open data-sheet-title="联系配送骑手" data-sheet-items="发快捷消息：放前台即可|拨打隐私保护电话|查看无接触配送照片">联系骑手 / 放门外</button>
+  </div>
+</div>
+<div id="woltCart" class="wolt-cart" data-ios-toast="已确认订单，预计 18 分钟送达！"><span>查看购物袋 · <b id="wlCnt" class="mono">2</b> 件</span><b id="wlSum" class="mono">¥96 →</b></div></div><nav class="bar"><a class="on" data-tab="p1">◈<br>探索美食</a><a data-tab="p2">▤<br>生鲜速达</a><a data-tab="p3">◎<br>实时订单</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  function recalc(){
+    var c=0, s=0;
+    document.querySelectorAll('.stepper').forEach(function(st){
+      var p=parseInt(st.getAttribute('data-price'),10)||0;
+      var q=parseInt(st.querySelector('[data-qty]').textContent,10)||0;
+      c+=q; s+=p*q;
+    });
+    document.getElementById('wlCnt').textContent=String(c);
+    document.getElementById('wlSum').textContent='¥'+s+' →';
+    var bar=document.getElementById('woltCart');
+    bar.classList.add('pop');
+    setTimeout(function(){bar.classList.remove('pop');},240);
+  }
+  document.querySelectorAll('.stbtn').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var st=btn.closest('.stepper'), qEl=st.querySelector('[data-qty]');
+      var cur=parseInt(qEl.textContent,10)||0;
+      var next=Math.max(0,cur+parseInt(btn.getAttribute('data-step'),10));
+      qEl.textContent=String(next);
+      recalc();
+    });
+  });
+})();
+</script></body></html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>SSENSE 买手电商购物 APP</title><style>
+:root{--primary:#0A0A0A;--on-primary:#FFFFFF;--accent:#737373;--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F4F4F4;--text:#0A0A0A;--sub:#595959;--line:#E5E5E5;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{height:48px;padding:0 16px;background:#fff;border-bottom:1px solid #0A0A0A;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.ss-logo{font-weight:800;font-size:16px;letter-spacing:.26em}
+.ed-hero{position:relative;height:210px;overflow:hidden;border-bottom:1px solid var(--line)}
+.ed-img{position:absolute;inset:0;background:url(https://picsum.photos/seed/ss-ed-hero/860/460) center/cover;animation:edKen 14s ease-in-out infinite alternate}
+@keyframes edKen{from{transform:scale(1)}to{transform:scale(1.1)}}
+.ed-ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.72) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff}
+.chips{display:flex;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);overflow-x:auto}
+.chips span{white-space:nowrap;cursor:pointer}
+.chips .on{color:#0A0A0A;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.item{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px}
+.item:nth-child(2n){border-right:0}
+.pimg{aspect-ratio:3/4;background-size:cover;background-position:center;margin-bottom:9px;background-color:#F4F4F4}
+.brand{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pname{font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfoot{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
+.qadd{padding:4px 9px;border:1px solid #0A0A0A;background:#fff;color:#0A0A0A;font-size:10.5px;font-weight:700;cursor:pointer;transition:all .2s var(--ios-bounce)}
+.qadd:active{background:#0A0A0A;color:#fff;transform:scale(.92)}
+.cart-float{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:min(394px,calc(100vw - 32px));height:44px;background:#0A0A0A;color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.08em;z-index:22;box-shadow:0 14px 30px rgba(0,0,0,.25);transition:transform .28s var(--ios-bounce);cursor:pointer}
+.cart-float.pop{transform:translateX(-50%) scale(1.05)}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:70px;padding:10px 16px 18px;background:rgba(255,255,255,.97);border-top:1px solid #0A0A0A;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;letter-spacing:.08em;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#0A0A0A;font-weight:800}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><span class="ss-logo">SSENSE</span><span class="mono" style="font-size:11.5px;font-weight:700" data-tab="p3">BAG (<span id="ssCntTop">1</span>)</span></header>
+<div id="p1" class="apg active">
+  <section class="ed-hero">
+    <div class="ed-img"></div>
+    <div class="ed-ov"><small class="mono" style="letter-spacing:.14em;opacity:.85">FW26 BUYER'S EDIT</small><b style="font-size:20px;margin-top:3px">哥本哈根与安特卫普极简廓形</b></div>
+  </section>
+  <div class="chips"><span class="on" data-filter-group="ss" data-filter-chip="all">全部买手</span><span data-filter-group="ss" data-filter-chip="coat">廓形外套</span><span data-filter-group="ss" data-filter-chip="knit">针织毛衣</span><span data-filter-group="ss" data-filter-chip="bag">皮具包袋</span></div>
+  <div class="pgrid">
+    <article class="item" data-filter-card="ss" data-cat="coat" data-push data-nav="单品详情" data-kicker="LEMAIRE · FW26" data-title="双排扣垂坠羊毛大衣" data-sub="¥ 6,840 · 深炭黑 · 法国制" data-stats="100%:初剪羊毛|宽松:廓形|现货:库存" data-desc="招牌落肩剪裁与宽大驳领，走路时下摆呈现自然流动的建筑垂感。" data-img="https://picsum.photos/seed/ss-1/420/560" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/ss-1/420/560)"></div><div class="brand">LEMAIRE</div><div class="pname">双排扣垂坠羊毛大衣</div><div class="pfoot"><b class="mono">¥6,840</b><button class="qadd" data-ss-add="6840" data-ss-name="LEMAIRE 羊毛大衣">+ 加购</button></div></article>
+    <article class="item" data-filter-card="ss" data-cat="knit" data-push data-nav="单品详情" data-kicker="OUR LEGACY · SWEDEN" data-title="拉毛马海毛半拉链针织" data-sub="¥ 2,480 · 燕麦浅灰" data-stats="55%:马海毛|意大利:面料|现货:库存" data-desc="轻盈蓬松的拉毛肌理配做旧金属拉链，单穿与内搭皆宜。" data-img="https://picsum.photos/seed/ss-2/420/560" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/ss-2/420/560)"></div><div class="brand">OUR LEGACY</div><div class="pname">拉毛马海毛针织衫</div><div class="pfoot"><b class="mono">¥2,480</b><button class="qadd" data-ss-add="2480" data-ss-name="OUR LEGACY 针织衫">+ 加购</button></div></article>
+    <article class="item" data-filter-card="ss" data-cat="bag" data-push data-nav="单品详情" data-kicker="ACNE STUDIOS" data-title="Musubi 扭结小牛皮斜挎包" data-sub="¥ 4,900 · 哑光黑" data-stats="100%:小牛皮|意大利:工艺|附防尘袋:包装" data-desc="灵感源自传统日式腰带绳结，线条利落且容量实用。" data-img="https://picsum.photos/seed/ss-3/420/560" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/ss-3/420/560)"></div><div class="brand">ACNE STUDIOS</div><div class="pname">Musubi 扭结斜挎包</div><div class="pfoot"><b class="mono">¥4,900</b><button class="qadd" data-ss-add="4900" data-ss-name="ACNE 斜挎包">+ 加购</button></div></article>
+    <article class="item" data-filter-card="ss" data-cat="coat" data-push data-nav="单品详情" data-kicker="THE ROW · ARCHIVE" data-title="极简精纺短款夹克" data-sub="¥ 9,200 · 午夜藏青" data-stats="极简:剪裁|日本:面料|限量:3 件" data-desc="无外露走线与隐藏牛角扣，诠释极简静奢比例。" data-img="https://picsum.photos/seed/ss-4/420/560" data-cta="加入购物袋"><div class="pimg" style="background-image:url(https://picsum.photos/seed/ss-4/420/560)"></div><div class="brand">THE ROW</div><div class="pname">极简精纺短款夹克</div><div class="pfoot"><b class="mono">¥9,200</b><button class="qadd" data-ss-add="9200" data-ss-name="THE ROW 短夹克">+ 加购</button></div></article>
+  </div>
+  <div style="height:56px"></div>
+</div>
+<div id="p2" class="apg" style="padding:16px">
+  <div style="font-size:11px;letter-spacing:.14em;color:var(--sub);margin-bottom:12px">FEATURED DESIGNERS</div>
+  <div style="border-top:1px solid #0A0A0A">
+    <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between" data-ios-toast="已进入 LEMAIRE 品牌专场（42 件）"><b>LEMAIRE</b><span class="mono" style="color:var(--sub)">42 ITEMS →</span></div>
+    <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between" data-ios-toast="已进入 OUR LEGACY 品牌专场（36 件）"><b>OUR LEGACY</b><span class="mono" style="color:var(--sub)">36 ITEMS →</span></div>
+    <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between" data-ios-toast="已进入 ACNE STUDIOS 品牌专场（58 件）"><b>ACNE STUDIOS</b><span class="mono" style="color:var(--sub)">58 ITEMS →</span></div>
+    <div style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between" data-ios-toast="已进入 TOTEME 品牌专场（29 件）"><b>TOTEME</b><span class="mono" style="color:var(--sub)">29 ITEMS →</span></div>
+  </div>
+</div>
+<div id="p3" class="apg" style="padding:18px">
+  <div style="font-size:11px;letter-spacing:.14em;margin-bottom:12px">SHOPPING BAG · 全球直邮含税</div>
+  <div style="padding:14px 0;border-top:1px solid #0A0A0A;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><div><b>LEMAIRE 垂坠羊毛大衣</b><div style="font-size:11.5px;color:var(--sub)">深炭黑 · M</div></div><b class="mono">¥6,840</b></div>
+  <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:14px"><span>预计总计（含关税）</span><b id="ssBagTotal" class="mono">¥6,840</b></div>
+  <button style="margin-top:16px;width:100%;height:44px;border:0;background:#0A0A0A;color:#fff;font-size:12px;font-weight:700;letter-spacing:.14em" data-ios-toast="已唤起 Apple Pay 极速结算">CHECKOUT WITH APPLE PAY</button>
+</div>
+<div id="ssCartFloat" class="cart-float" data-tab="p3"><span>SHOPPING BAG · <b id="ssCnt" class="mono">1</b> 件</span><b id="ssSum" class="mono">¥6,840 →</b></div></div><nav class="bar"><a class="on" data-tab="p1">精选买手</a><a data-tab="p2">品牌索引</a><a data-tab="p3">购物袋</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  var cnt=1, sum=6840;
+  document.querySelectorAll('[data-ss-add]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      cnt++; sum+=parseInt(btn.getAttribute('data-ss-add'),10)||0;
+      document.getElementById('ssCnt').textContent=String(cnt);
+      document.getElementById('ssCntTop').textContent=String(cnt);
+      document.getElementById('ssSum').textContent='¥'+sum.toLocaleString()+' →';
+      document.getElementById('ssBagTotal').textContent='¥'+sum.toLocaleString();
+      var fl=document.getElementById('ssCartFloat');
+      fl.classList.add('pop');
+      setTimeout(function(){fl.classList.remove('pop');},260);
+      window.iosToast('已加购 '+btn.getAttribute('data-ss-name'));
+    });
+  });
+})();
+</script></body></html>

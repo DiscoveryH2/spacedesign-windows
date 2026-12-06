@@ -1,0 +1,24 @@
+{
+  "slug": "calm-sleep-app",
+  "name": "Calm 午夜助眠剧场 APP",
+  "subtitle": "深邃午夜湖蓝配山湖实景夜景摄影、磨砂深玻推荐卡与呼吸节奏光环，支持今日/助眠故事/深呼吸 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Calm iOS 冥想助眠",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#7DD3FC",
+    "#0D1B2A",
+    "#15283E",
+    "#F8FAFC"
+  ],
+  "tags": [
+    "深夜疗愈",
+    "山湖摄影",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.calm.com"
+}
