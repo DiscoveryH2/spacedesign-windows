@@ -1,8 +1,8 @@
 {
-  "name": "spacedesign-windows",
+  "name": "spacedesign",
   "version": "1.2.0",
   "private": true,
-  "description": "SpaceDesign Windows client",
+  "description": "SpaceDesign for macOS and Windows",
   "author": "SpaceZephyr",
   "main": "out/main/index.js",
   "scripts": {
@@ -14,7 +14,10 @@
     "pack:dir": "electron-vite build && electron-builder --dir",
     "pack:win": "electron-vite build && electron-builder --win --x64",
     "icons": "node scripts/build-icon.mjs",
-    "seed": "node scripts/prepare-seed.mjs"
+    "seed": "node scripts/prepare-seed.mjs",
+    "pack:mac": "electron-vite build && electron-builder --mac --universal",
+    "pack:mac:dir": "electron-vite build && electron-builder --mac --dir -c.mac.notarize=false -c.mac.identity=null",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "marked": "^14.1.3",
@@ -69,6 +72,35 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "SpaceDesign"
+    },
+    "copyright": "Copyright © 2026 SpaceZephyr",
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "resources/icon.icns",
+      "category": "public.app-category.developer-tools",
+      "minimumSystemVersion": "11.0",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.plist",
+      "notarize": true,
+      "artifactName": "SpaceDesign-${version}.${ext}",
+      "extendInfo": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
+    },
+    "dmg": {
+      "title": "SpaceDesign ${version}",
+      "writeUpdateInfo": false
     }
   }
 }

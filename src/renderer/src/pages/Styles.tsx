@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Platform, StyleCard } from '@shared/types'
 import { api } from '../api'
-import { parseStyle, stylePrompt } from '../lib/designMd'
+import { stylePrompt } from '../lib/designMd'
 import { Drawer } from '../components/Drawer'
-import { Button, CopyButton, Empty, Icon, PlatformBadge, Search, Tabs, toast } from '../components/ui'
+import { StyleGallery } from '../components/StyleGallery'
+import { Button, CopyButton, Empty, Icon, PlatformBadge, Search, Tabs, toast, toastUndoDelete } from '../components/ui'
 
 export type StyleMode = 'extract' | 'mine'
 
@@ -162,10 +163,10 @@ export function StylesWorkspace({ mode, setMode, styles, favorites, onToggleFavo
 
   async function handleDelete(card: StyleCard) {
     try {
-      await api.deleteStyle(card.meta.slug)
+      const token = await api.deleteStyle(card.meta.slug)
       onStylesChanged()
       if (selectedSlug === card.meta.slug) setSelectedSlug(null)
-      toast('已删除自定义风格')
+      toastUndoDelete('已删除自定义风格', token, onStylesChanged)
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err))
     }
@@ -173,34 +174,23 @@ export function StylesWorkspace({ mode, setMode, styles, favorites, onToggleFavo
 
   return (
     <>
-      <header className="topbar">
-        <div className="page-title" style={{ marginRight: 6 }}>风格</div>
-        <Tabs
-          items={[
-            { value: 'extract', title: '提取风格' },
-            { value: 'mine', title: '我的风格', count: myStyles.length }
-          ]}
-          value={mode}
-          onChange={(v) => setMode(v as StyleMode)}
-        />
-        <div className="trailing">
-          {mode === 'mine' && (
-            <>
-              <Tabs
-                items={[
-                  { value: 'all', title: '全部' },
-                  { value: 'web', title: '网页/PPT' },
-                  { value: 'app', title: 'APP' },
-                  { value: 'miniapp', title: '小程序' }
-                ]}
-                value={platform}
-                onChange={setPlatform}
-              />
-              <Search value={search} onChange={setSearch} placeholder="搜索我的风格…" />
-            </>
-          )}
-        </div>
-      </header>
+      {mode === 'mine' ? (
+        <header className="topbar">
+          <Tabs
+            items={[
+              { value: 'all', title: '全部' },
+              { value: 'web', title: '网页/PPT' },
+              { value: 'app', title: 'APP' },
+              { value: 'miniapp', title: '小程序' }
+            ]}
+            value={platform}
+            onChange={setPlatform}
+          />
+          <div className="trailing">
+            <Search value={search} onChange={setSearch} placeholder="搜索我的风格…" />
+          </div>
+        </header>
+      ) : <header className="topbar is-strip" />}
 
       <div className="content" onPaste={mode === 'extract' ? handlePaste : undefined}>
         {mode === 'extract' ? (
@@ -268,51 +258,13 @@ export function StylesWorkspace({ mode, setMode, styles, favorites, onToggleFavo
         ) : filtered.length === 0 ? (
           <Empty title="我的风格还是空的" hint="去「提取风格」采一个网页，或在素材库「风格库」里收藏喜欢的风格卡" />
         ) : (
-          <div className="grid styles">
-            {filtered.map((card) => {
-              const tokens = parseStyle(card.designMD, card.meta.name)
-              const swatches = card.meta.palette.length > 0 ? card.meta.palette.slice(0, 5) : [tokens.primary, tokens.accent, tokens.surface, tokens.border, tokens.text]
-              return (
-                <div key={card.meta.slug} className="style-card card hoverable" onClick={() => { setSelectedSlug(card.meta.slug); setDrawerTab('preview') }}>
-                  <div className="style-cover" style={{ background: tokens.background }}>
-                    <div className="style-mock" style={{ background: tokens.background }}>
-                      <div className="mock-side" style={{ background: tokens.surface, borderColor: tokens.border }} />
-                      <div className="mock-main">
-                        <div className="mock-bar" style={{ background: tokens.surface, borderColor: tokens.border }}>
-                          <i style={{ background: tokens.primary }} /><i /><i />
-                        </div>
-                        <div className="mock-cards">
-                          {[0, 1, 2].map((i) => (
-                            <div key={i} className="mock-tile" style={{ background: tokens.surface, borderColor: tokens.border }}>
-                              <i className="mock-line" style={{ background: tokens.text, opacity: .75 }} />
-                              <i className="mock-line short" style={{ background: tokens.textSecondary, opacity: .5 }} />
-                              <i className="mock-chip" style={{ background: tokens.primary }} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="style-cover-swatches">
-                      {swatches.map((hex, i) => <i key={i} style={{ background: hex }} />)}
-                    </div>
-                  </div>
-                  <div className="style-body">
-                    <div className="style-name">{card.meta.name}</div>
-                    <div className="style-sub">{card.meta.subtitle || tokens.layout}</div>
-                    <div className="style-tags">
-                      <PlatformBadge platform={card.meta.platform} />
-                      {!card.meta.isBuiltIn && <span className="tag">自建提取</span>}
-                      {favorites.includes(card.meta.slug) && <span className="tag">已收藏</span>}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          <StyleGallery cards={filtered} favorites={favorites} onOpen={(card) => { setSelectedSlug(card.meta.slug); setDrawerTab('preview') }} />
         )}
       </div>
 
       <Drawer
+        full
+        backLabel="我的风格"
         open={!!selected}
         onClose={() => setSelectedSlug(null)}
         title={selected ? (
@@ -362,8 +314,8 @@ export function StylesWorkspace({ mode, setMode, styles, favorites, onToggleFavo
         )}
       >
         {selected && (drawerTab === 'preview' ? (
-          selected.previewUrl
-            ? <iframe className="iframe-frame" src={selected.previewUrl} title={selected.meta.name} />
+          selected.displayUrl
+            ? <iframe className="iframe-frame" src={selected.displayUrl} title={selected.meta.name} />
             : <div className="empty"><div className="empty-title">这张卡没有示例页面</div></div>
         ) : (
           <textarea

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import type { BootInfo, EntitlementState, StyleCard } from '@shared/types'
+import type { AgentItem, BootInfo, EntitlementState, StyleCard, UpdateState } from '@shared/types'
 import { api } from './api'
 import { Featured, type Section } from './pages/Featured'
 import { StylesWorkspace, type StyleMode } from './pages/Styles'
@@ -21,6 +21,52 @@ const SECTIONS: Array<{ key: Section; title: string; icon: string }> = [
   { key: 'tools', title: '工具库', icon: 'wrench' }
 ]
 
+type AgentDot = 'connected' | 'broken' | 'none'
+const AGENT_DOT_TITLE: Record<AgentDot, string> = { connected: '已接入', broken: '配置需要修复', none: '未接入' }
+
+/** 侧栏分组：点标题进入第一项，折叠箭头单独一个按钮，悬停或已折叠时才出现 */
+function NavGroup({ title, icon, collapsed, folded, onTitle, onFold, children }: {
+  title: string
+  icon: string
+  collapsed: boolean
+  folded: boolean
+  onTitle: () => void
+  onFold: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <div className="nav-group">
+      {!collapsed && (
+        <div className={'nav-label' + (folded ? ' is-folded' : '')}>
+          <button type="button" className="nav-label-btn" onClick={onTitle}>
+            <Icon name={icon} size={13} /> <span>{title}</span>
+          </button>
+          <button type="button" className="nav-chev" onClick={onFold} title={folded ? '展开' : '折叠'}>
+            <Icon name={folded ? 'chevronRight' : 'chevronDown'} size={11} />
+          </button>
+        </div>
+      )}
+      {(collapsed || !folded) && children}
+    </div>
+  )
+}
+
+function NavRow({ title, icon, collapsed, on, count, onClick }: {
+  title: string
+  icon: string
+  collapsed: boolean
+  on: boolean
+  count?: number
+  onClick: () => void
+}) {
+  return (
+    <button title={title} className={'nav-item' + (on ? ' on' : '')} onClick={onClick}>
+      <Icon name={icon} size={14} /> {!collapsed && title}
+      {!collapsed && !!count && <span className="nav-count">{count}</span>}
+    </button>
+  )
+}
+
 function applyTheme(theme: string) {
   const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -31,15 +77,21 @@ export default function App() {
   const [styles, setStyles] = useState<StyleCard[] | null>(null)
   const [favorites, setFavorites] = useState<string[]>([])
   const [entitlement, setEntitlement] = useState<EntitlementState | null>(null)
-  const [connectedAgents, setConnectedAgents] = useState(0)
+  const [agentList, setAgentList] = useState<AgentItem[]>([])
+  const [designCount, setDesignCount] = useState(0)
+  const [docCount, setDocCount] = useState(0)
   const [paywallTrigger, setPaywallTrigger] = useState<PaywallTrigger | null>(null)
   const [page, setPage] = useState<Page>('featured')
   const [section, setSection] = useState<Section>('inspirations')
   const [styleMode, setStyleMode] = useState<StyleMode>('extract')
   const [designMode, setDesignMode] = useState<DesignMode>('new')
+  const [stylePlatform, setStylePlatform] = useState<string>('app')
   const [docsMode, setDocsMode] = useState<'mine' | 'new' | 'templates'>('new')
   const [theme, setThemeState] = useState(() => localStorage.getItem('sd-theme') || 'light')
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sd-sidebar-collapsed') === '1')
+  const [update, setUpdate] = useState<UpdateState | null>(null)
+  const isMac = boot?.platform === 'darwin'
+  const sidebarShortcut = isMac ? '⌃⌘S' : 'Ctrl+Shift+S'
   const [folded, setFolded] = useState<Record<NavGroupKey, boolean>>(() => {
     try {
       return JSON.parse(localStorage.getItem('sd-sidebar-folded') || '{}')
@@ -72,6 +124,21 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    api.updateState().then(setUpdate).catch(() => {})
+    return api.onUpdateChanged(setUpdate)
+  }, [])
+
+  // macOS 菜单「前往」：⌘1 到 ⌘4、⌘,、⌃⌘S
+  useEffect(() => api.onMenuNavigate((route) => {
+    if (route === 'featured') setPage('featured')
+    else if (route === 'styles') setPage('styles')
+    else if (route === 'design') setPage('design')
+    else if (route === 'docs') setPage('docs')
+    else if (route === 'settings') setPage('settings')
+    else if (route === 'toggle-sidebar') setCollapsed((v) => !v)
+  }), [])
+
+  useEffect(() => {
     applyTheme(theme)
     localStorage.setItem('sd-theme', theme)
     void api.setTheme(theme).catch(() => {})
@@ -102,10 +169,16 @@ export default function App() {
     })
     refreshStyles()
     api.favorites().then(setFavorites).catch(() => setFavorites([]))
-    api.agents().then((list) => setConnectedAgents(list.filter((a) => a.state === 'ok').length)).catch(() => {})
+    api.agents().then(setAgentList).catch(() => {})
+    const countDesigns = () => { api.prototypes().then((l) => setDesignCount(l.length)).catch(() => {}) }
+    const countDocs = () => { api.docs().then((l) => setDocCount(l.length)).catch(() => {}) }
+    countDesigns()
+    countDocs()
     refreshEntitlement()
     return api.onStoreChanged((kind) => {
       if (kind === 'styles') refreshStyles()
+      else if (kind === 'prototypes') countDesigns()
+      else if (kind === 'docs') countDocs()
     })
   }, [refreshEntitlement, refreshStyles])
 
@@ -122,12 +195,17 @@ export default function App() {
     })
   }
 
+  // 和原生版一样：绿色已在用，蓝色已接入，橙色配置坏了，灰色没接
+  const installedAgents = agentList.filter((a) => a.installed)
+  const agentDot: AgentDot = installedAgents.some((a) => a.state === 'broken') ? 'broken'
+    : installedAgents.some((a) => a.state === 'ok' || a.state === 'manual') ? 'connected' : 'none'
+
   const myStylesCount = useMemo(() => {
     return (styles ?? []).filter((s) => !s.meta.isBuiltIn || favorites.includes(s.meta.slug)).length
   }, [styles, favorites])
 
   return (
-    <div className={'app' + (collapsed ? ' is-collapsed' : '')}>
+    <div className={'app' + (collapsed ? ' is-collapsed' : '') + (boot ? ` platform-${boot.platform}` : '')}>
       <aside className="sidebar">
         <div className="brand" aria-label="SpaceDesign">
           <svg className="brand-mark" width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
@@ -144,7 +222,7 @@ export default function App() {
           <button
             type="button"
             className="sidebar-collapse-btn"
-            title={collapsed ? '展开侧栏（Ctrl+Shift+S）' : '收起侧栏（Ctrl+Shift+S）'}
+            title={collapsed ? `展开侧栏（${sidebarShortcut}）` : `收起侧栏（${sidebarShortcut}）`}
             onClick={() => setCollapsed((v) => !v)}
           >
             <Icon name="sidebar" size={14} />
@@ -152,110 +230,54 @@ export default function App() {
         </div>
 
         <div className="sidebar-scroll">
-          <div className="nav-group">
-            {!collapsed && (
-              <button type="button" className="nav-label nav-label-btn" onClick={() => toggleFold('featured')}>
-                <Icon name="grid" size={13} /> <span>素材</span>
-                <span className={'nav-chev' + (folded.featured ? ' folded' : '')}><Icon name="chevronDown" size={12} /></span>
-              </button>
-            )}
-            {(collapsed || !folded.featured) && SECTIONS.map((item) => (
-              <button key={item.key} title={item.title} className={'nav-item' + (page === 'featured' && section === item.key ? ' on' : '')}
-                onClick={() => { setPage('featured'); setSection(item.key) }}>
-                <Icon name={item.icon} size={14} /> {!collapsed && item.title}
-              </button>
+          <NavGroup title="素材" icon="grid" collapsed={collapsed} folded={!!folded.featured}
+            onTitle={() => { setPage('featured'); setSection(SECTIONS[0].key) }} onFold={() => toggleFold('featured')}>
+            {SECTIONS.map((item) => (
+              <NavRow key={item.key} title={item.title} icon={item.icon} collapsed={collapsed}
+                on={page === 'featured' && section === item.key}
+                onClick={() => { setPage('featured'); setSection(item.key) }} />
             ))}
-          </div>
+          </NavGroup>
 
-          <div className="nav-group">
-            {!collapsed && (
-              <button type="button" className="nav-label nav-label-btn" onClick={() => toggleFold('styles')}>
-                <Icon name="palette" size={13} /> <span>风格</span>
-                <span className={'nav-chev' + (folded.styles ? ' folded' : '')}><Icon name="chevronDown" size={12} /></span>
-              </button>
-            )}
-            {(collapsed || !folded.styles) && (
-              <>
-                <button title="提取风格" className={'nav-item' + (page === 'styles' && styleMode === 'extract' ? ' on' : '')}
-                  onClick={() => { setPage('styles'); setStyleMode('extract') }}>
-                  <Icon name="sparkles" size={14} /> {!collapsed && '提取风格'}
-                </button>
-                <button title="我的风格" className={'nav-item' + (page === 'styles' && styleMode === 'mine' ? ' on' : '')}
-                  onClick={() => { setPage('styles'); setStyleMode('mine') }}>
-                  <Icon name="book" size={14} /> {!collapsed && '我的风格'}
-                  {!collapsed && myStylesCount > 0 && <span className="nav-count">{myStylesCount}</span>}
-                </button>
-              </>
-            )}
-          </div>
+          <NavGroup title="风格" icon="palette" collapsed={collapsed} folded={!!folded.styles}
+            onTitle={() => { setPage('styles'); setStyleMode('extract') }} onFold={() => toggleFold('styles')}>
+            <NavRow title="提取风格" icon="sparkles" collapsed={collapsed} on={page === 'styles' && styleMode === 'extract'}
+              onClick={() => { setPage('styles'); setStyleMode('extract') }} />
+            <NavRow title="我的风格" icon="stack" collapsed={collapsed} on={page === 'styles' && styleMode === 'mine'} count={myStylesCount}
+              onClick={() => { setPage('styles'); setStyleMode('mine') }} />
+          </NavGroup>
 
-          <div className="nav-group">
-            {!collapsed && (
-              <button type="button" className="nav-label nav-label-btn" onClick={() => toggleFold('design')}>
-                <Icon name="window" size={13} /> <span>设计</span>
-                <span className={'nav-chev' + (folded.design ? ' folded' : '')}><Icon name="chevronDown" size={12} /></span>
-              </button>
-            )}
-            {(collapsed || !folded.design) && (
-              <>
-                <button title="新建设计" className={'nav-item' + (page === 'design' && designMode === 'new' ? ' on' : '')}
-                  onClick={() => { setPage('design'); setDesignMode('new') }}>
-                  <Icon name="plus" size={14} /> {!collapsed && '新建设计'}
-                </button>
-                <button title="复刻页面" className={'nav-item' + (page === 'design' && designMode === 'fork' ? ' on' : '')}
-                  onClick={() => { setPage('design'); setDesignMode('fork') }}>
-                  <Icon name="fork" size={14} /> {!collapsed && '复刻页面'}
-                </button>
-                <button title="我的设计" className={'nav-item' + (page === 'design' && designMode === 'mine' ? ' on' : '')}
-                  onClick={() => { setPage('design'); setDesignMode('mine') }}>
-                  <Icon name="window" size={14} /> {!collapsed && '我的设计'}
-                </button>
-              </>
-            )}
-          </div>
+          <NavGroup title="设计" icon="window" collapsed={collapsed} folded={!!folded.design}
+            onTitle={() => { setPage('design'); setDesignMode('new') }} onFold={() => toggleFold('design')}>
+            <NavRow title="新建设计" icon="plus" collapsed={collapsed} on={page === 'design' && designMode === 'new'}
+              onClick={() => { setPage('design'); setDesignMode('new') }} />
+            <NavRow title="复刻页面" icon="fork" collapsed={collapsed} on={page === 'design' && designMode === 'fork'}
+              onClick={() => { setPage('design'); setDesignMode('fork') }} />
+            <NavRow title="我的设计" icon="window" collapsed={collapsed} on={page === 'design' && designMode === 'mine'} count={designCount}
+              onClick={() => { setPage('design'); setDesignMode('mine') }} />
+          </NavGroup>
 
-          <div className="nav-group">
-            {!collapsed && (
-              <button type="button" className="nav-label nav-label-btn" onClick={() => toggleFold('docs')}>
-                <Icon name="doc" size={13} /> <span>文档</span>
-                <span className={'nav-chev' + (folded.docs ? ' folded' : '')}><Icon name="chevronDown" size={12} /></span>
-              </button>
-            )}
-            {(collapsed || !folded.docs) && (
-              <>
-                <button title="新建文档" className={'nav-item' + (page === 'docs' && docsMode === 'new' ? ' on' : '')}
-                  onClick={() => { setPage('docs'); setDocsMode('new') }}>
-                  <Icon name="plus" size={14} /> {!collapsed && '新建文档'}
-                </button>
-                <button title="我的文档" className={'nav-item' + (page === 'docs' && docsMode === 'mine' ? ' on' : '')}
-                  onClick={() => { setPage('docs'); setDocsMode('mine') }}>
-                  <Icon name="doc" size={14} /> {!collapsed && '我的文档'}
-                </button>
-                <button title="文档模板" className={'nav-item' + (page === 'docs' && docsMode === 'templates' ? ' on' : '')}
-                  onClick={() => { setPage('docs'); setDocsMode('templates') }}>
-                  <Icon name="book" size={14} /> {!collapsed && '文档模板'}
-                </button>
-              </>
-            )}
-          </div>
+          <NavGroup title="文档" icon="doc" collapsed={collapsed} folded={!!folded.docs}
+            onTitle={() => { setPage('docs'); setDocsMode('new') }} onFold={() => toggleFold('docs')}>
+            <NavRow title="新建文档" icon="pen" collapsed={collapsed} on={page === 'docs' && docsMode === 'new'}
+              onClick={() => { setPage('docs'); setDocsMode('new') }} />
+            <NavRow title="模板管理" icon="copy" collapsed={collapsed} on={page === 'docs' && docsMode === 'templates'}
+              onClick={() => { setPage('docs'); setDocsMode('templates') }} />
+            <NavRow title="我的文档" icon="doc" collapsed={collapsed} on={page === 'docs' && docsMode === 'mine'} count={docCount}
+              onClick={() => { setPage('docs'); setDocsMode('mine') }} />
+          </NavGroup>
         </div>
 
         <div className="nav-foot">
-          <button title="连接 Agent" className={'nav-item nav-foot-item' + (page === 'agents' ? ' on' : '')} onClick={() => setPage('agents')}>
-            <Icon name="agent" size={14} /> {!collapsed && '连接 Agent'}
-            {!collapsed && <span className={'agent-status-dot' + (connectedAgents > 0 ? ' online' : '')} />}
-          </button>
-          {entitlement?.isPro ? (
-            <button title="Pro 买断版" className="nav-item nav-foot-item" onClick={() => setPage('settings')}>
-              <Icon name="crown" size={14} /> {!collapsed && 'Pro 买断版'}
-            </button>
-          ) : (
-            <button title="升级 Pro" className="nav-item nav-foot-item nav-pro-btn" onClick={() => setPaywallTrigger('upgrade')}>
-              <Icon name="crown" size={14} /> {!collapsed && '升级 Pro'}
+          {update && ['available', 'downloading', 'verifying', 'ready'].includes(update.phase) && (
+            <button title={`新版本 ${update.release?.version ?? ''}`} className="nav-item nav-foot-item nav-update-btn" onClick={() => setPage('settings')}>
+              <Icon name="arrowUp" size={14} /> {!collapsed && (update.phase === 'ready' ? '重启完成更新' : `更新到 ${update.release?.version ?? ''}`)}
+              {!collapsed && <span className="update-dot" />}
             </button>
           )}
-          <button title={theme === 'dark' ? '浅色模式' : '深色模式'} className="nav-item nav-foot-item" onClick={() => setThemeState(theme === 'dark' ? 'light' : 'dark')}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={14} /> {!collapsed && (theme === 'dark' ? '浅色模式' : '深色模式')}
+          <button title={`连接 Agent（${AGENT_DOT_TITLE[agentDot]}）`} className={'nav-item nav-foot-item' + (page === 'agents' ? ' on' : '')} onClick={() => setPage('agents')}>
+            <Icon name="agent" size={14} /> {!collapsed && '连接 Agent'}
+            <span className={'agent-status-dot ' + agentDot} />
           </button>
           <button title="设置" className={'nav-item nav-foot-item' + (page === 'settings' ? ' on' : '')} onClick={() => setPage('settings')}>
             <Icon name="settings" size={14} /> {!collapsed && '设置'}
@@ -267,6 +289,8 @@ export default function App() {
         {page === 'featured' && (
           <Featured
             section={section}
+            stylePlatform={stylePlatform}
+            setStylePlatform={setStylePlatform}
             styles={styles}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
@@ -289,10 +313,14 @@ export default function App() {
         {page === 'design' && (
           <DesignPage
             styles={styles ?? []}
+            favorites={favorites}
             mode={designMode}
             setMode={setDesignMode}
             onPaywall={(tr) => setPaywallTrigger(tr)}
             onUsageChanged={refreshEntitlement}
+            onGoStyleLibrary={(p) => { setStylePlatform(p); setPage('featured'); setSection('styles') }}
+            onOpenAgents={() => setPage('agents')}
+            onOpenSettings={() => setPage('settings')}
           />
         )}
         {page === 'docs' && (
@@ -304,7 +332,7 @@ export default function App() {
           />
         )}
         {page === 'agents' && (
-          <AgentsPage onCountChange={setConnectedAgents} />
+          <AgentsPage onListChange={setAgentList} />
         )}
         {page === 'settings' && (
           <SettingsPage
@@ -315,6 +343,7 @@ export default function App() {
             onOpenPaywall={() => setPaywallTrigger('upgrade')}
             onOpenAgents={() => setPage('agents')}
             onEntitlementChange={setEntitlement}
+            update={update}
           />
         )}
         <PaywallModal

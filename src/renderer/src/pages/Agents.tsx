@@ -3,7 +3,7 @@ import type { AgentItem } from '@shared/types'
 import { api } from '../api'
 import { Button, CopyButton, Icon, SectionTitle, toast } from '../components/ui'
 
-export function AgentsPage({ onCountChange }: { onCountChange?: (connectedCount: number) => void }) {
+export function AgentsPage({ onListChange }: { onListChange?: (list: AgentItem[]) => void }) {
   const [agents, setAgents] = useState<AgentItem[]>([])
   const [busyId, setBusyId] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -12,7 +12,7 @@ export function AgentsPage({ onCountChange }: { onCountChange?: (connectedCount:
     try {
       const list = await api.agents()
       setAgents(list)
-      onCountChange?.(list.filter((a) => a.state === 'ok').length)
+      onListChange?.(list)
     } catch {}
   }
 
@@ -23,7 +23,7 @@ export function AgentsPage({ onCountChange }: { onCountChange?: (connectedCount:
     try {
       const next = await api.connectAgent(agent.id)
       setAgents(next)
-      onCountChange?.(next.filter((a) => a.state === 'ok').length)
+      onListChange?.(next)
       toast(agent.needsRestart ? `已写入 ${agent.name} 配置，重启后生效` : `已接入 ${agent.name}`)
     } catch (err) {
       toast(`接入失败：${err instanceof Error ? err.message : String(err)}`)
@@ -37,7 +37,7 @@ export function AgentsPage({ onCountChange }: { onCountChange?: (connectedCount:
     try {
       const next = await api.disconnectAgent(agent.id)
       setAgents(next)
-      onCountChange?.(next.filter((a) => a.state === 'ok').length)
+      onListChange?.(next)
       toast(`已断开 ${agent.name}`)
     } catch (err) {
       toast(`断开失败：${err instanceof Error ? err.message : String(err)}`)

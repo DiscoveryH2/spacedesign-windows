@@ -1,0 +1,42 @@
+name: Build
+
+# 同一份代码在 macOS 和 Windows 上各打一次包，保证两边随时能发版。
+# 这里只检查和出测试包（不签名、不公证）；正式发布在作者的 Mac 上跑 npm run release。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            pack: npx electron-builder --win --x64 --publish never
+            artifact: SpaceDesign-windows
+            files: release/*.exe
+          - os: macos-latest
+            pack: npx electron-builder --mac --universal --publish never -c.mac.notarize=false -c.mac.identity=null
+            artifact: SpaceDesign-macos
+            files: release/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: ${{ matrix.pack }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

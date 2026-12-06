@@ -1,11 +1,21 @@
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { BrowserWindow, WebContentsView, dialog, ipcMain } from 'electron'
-import type { ForkSourceInput } from '../shared/types'
+import { BrowserWindow, WebContentsView, dialog, ipcMain, nativeImage } from 'electron'
+import { PAGE_FULL_SNAPSHOT_BODY } from './snapshot'
+
+/** 加进来的一页：shot 是 PNG，page 是页面 HTML */
+export interface ForkCapture {
+  kind: 'web' | 'screenshot' | 'html'
+  title: string
+  url?: string
+  shotPng?: Buffer
+  pageHTML?: string
+}
 
 let forkWin: BrowserWindow | null = null
-let activeCaptureCallback: ((source: ForkSourceInput) => void) | null = null
+/** 收下一页，返回现在一共收集了几页 */
+let activeCaptureCallback: ((capture: ForkCapture) => number) | null = null
+let stagedCount = 0
 let toolbarView: WebContentsView | null = null
 let pageView: WebContentsView | null = null
 let forkIpcRegistered = false
@@ -13,7 +23,7 @@ let forkIpcRegistered = false
 function normalizeUrl(raw: string): string {
   const s = String(raw || '').trim()
   if (!s) return 'https://spacedesign.art/'
-  if (/^https?:\/\//i.test(s)) return s
+  if (/^(https?|file):\/\//i.test(s)) return s
   return 'https://' + s
 }
 
@@ -38,8 +48,9 @@ input:focus { border-color: #9c9a93; }
   <button id="reload" title="刷新">↻</button>
   <input id="url" value="${escaped}" placeholder="输入网址后回车..." />
   <button id="go">前往</button>
-  <button id="capture" class="primary">加入这一页</button>
   <span id="status" class="status"></span>
+  <button id="capture">加入这一页</button>
+  <button id="done" class="primary">完成</button>
   <script>
     const { ipcRenderer } = require('electron');
     const urlInput = document.getElementById('url');
@@ -50,20 +61,22 @@ input:focus { border-color: #9c9a93; }
     document.getElementById('reload').onclick = () => ipcRenderer.send('fork-win:nav', 'reload');
     const go = () => ipcRenderer.send('fork-win:go', urlInput.value);
     document.getElementById('go').onclick = go;
+    document.getElementById('done').onclick = () => ipcRenderer.send('fork-win:done');
+    const showCount = (n) => { statusEl.textContent = n > 0 ? '已加入 ' + n + ' 页' : '需要登录的先登录，逛到要复刻的页面点右边'; };
     urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     capBtn.onclick = async () => {
       capBtn.disabled = true;
-      statusEl.textContent = '采集中…';
+      statusEl.textContent = '正在加入…';
       try {
-        const ok = await ipcRenderer.invoke('fork-win:capture');
-        statusEl.textContent = ok ? '已加入' : '采集失败';
+        const n = await ipcRenderer.invoke('fork-win:capture');
+        if (n > 0) showCount(n); else statusEl.textContent = '加入失败，等页面加载完再试';
       } catch {
-        statusEl.textContent = '采集失败';
+        statusEl.textContent = '加入失败，等页面加载完再试';
       } finally {
         capBtn.disabled = false;
-        setTimeout(() => { statusEl.textContent = ''; }, 1800);
       }
     };
+    ipcRenderer.on('fork-win:count', (_e, n) => showCount(n));
     ipcRenderer.on('fork-win:url', (_e, nextUrl) => {
       if (document.activeElement !== urlInput) urlInput.value = nextUrl;
     });
@@ -88,34 +101,40 @@ function ensureForkWindowIpc(): void {
     void pageView.webContents.loadURL(normalizeUrl(rawUrl))
   })
 
+  ipcMain.on('fork-win:done', () => {
+    if (forkWin && !forkWin.isDestroyed()) forkWin.close()
+  })
+
   ipcMain.handle('fork-win:capture', async () => {
-    if (!pageView || !activeCaptureCallback) return false
+    if (!pageView || !activeCaptureCallback) return 0
     const wc = pageView.webContents
     const url = wc.getURL()
-    const title = wc.getTitle() || (() => { try { return new URL(url).hostname } catch { return '网页页面' } })()
-    const [shot, html] = await Promise.all([
-      wc.capturePage().then((img) => img.toDataURL()).catch(() => ''),
-      wc.executeJavaScript('document.documentElement ? document.documentElement.outerHTML : ""', true).catch(() => '')
+    const title = (wc.getTitle() || (() => { try { return new URL(url).hostname } catch { return '' } })()).trim()
+    const [shot, full] = await Promise.all([
+      wc.capturePage().then((img) => img.toPNG()).catch(() => null),
+      wc.executeJavaScript(`(async () => {\n${PAGE_FULL_SNAPSHOT_BODY}\n})()`, true).catch(() => '')
     ])
-    activeCaptureCallback({
-      id: crypto.randomUUID(),
+    if (!shot && !full) return 0
+    stagedCount = activeCaptureCallback({
       kind: 'web',
       title,
       url,
-      html: typeof html === 'string' ? html : '',
-      shotDataUrl: shot
+      ...(shot ? { shotPng: shot } : {}),
+      ...(typeof full === 'string' && full ? { pageHTML: full } : {})
     })
-    return true
+    return stagedCount
   })
 }
 
-export function openForkBrowser(parent: BrowserWindow | null, initialUrl: string, onCaptured: (source: ForkSourceInput) => void): void {
+export function openForkBrowser(parent: BrowserWindow | null, initialUrl: string, count: number, onCaptured: (capture: ForkCapture) => number): void {
   ensureForkWindowIpc()
   activeCaptureCallback = onCaptured
+  stagedCount = count
   const targetUrl = normalizeUrl(initialUrl)
 
   if (forkWin && !forkWin.isDestroyed() && pageView) {
     forkWin.focus()
+    toolbarView?.webContents.send('fork-win:count', stagedCount)
     void pageView.webContents.loadURL(targetUrl)
     return
   }
@@ -161,6 +180,7 @@ export function openForkBrowser(parent: BrowserWindow | null, initialUrl: string
     if (!toolbarView || !pageView) return
     toolbarView.webContents.send('fork-win:url', pageView.webContents.getURL())
   }
+  toolbarView.webContents.on('did-finish-load', () => toolbarView?.webContents.send('fork-win:count', stagedCount))
   pageView.webContents.on('did-navigate', syncUrl)
   pageView.webContents.on('did-navigate-in-page', syncUrl)
   pageView.webContents.setWindowOpenHandler(({ url }) => {
@@ -178,47 +198,33 @@ export function openForkBrowser(parent: BrowserWindow | null, initialUrl: string
   void pageView.webContents.loadURL(targetUrl)
 }
 
-export async function pickForkFiles(parent: BrowserWindow | null, kind: 'image' | 'html'): Promise<ForkSourceInput[]> {
+export async function pickForkFiles(parent: BrowserWindow | null, kind: 'image' | 'html'): Promise<string[]> {
   const filters = kind === 'image'
     ? [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
     : [{ name: 'HTML 文件', extensions: ['html', 'htm'] }]
-
   const res = await dialog.showOpenDialog(parent ?? undefined as any, {
     title: kind === 'image' ? '选择参考截图' : '选择 HTML 文件',
+    buttonLabel: '添加',
     properties: ['openFile', 'multiSelections'],
     filters
   })
-  if (res.canceled || res.filePaths.length === 0) return []
-  return readForkFilePaths(res.filePaths)
+  return res.canceled ? [] : res.filePaths
 }
 
-export function readForkFilePaths(filePaths: string[]): ForkSourceInput[] {
-  const out: ForkSourceInput[] = []
+/** 截图或 HTML 文件，每个文件算一页；图片统一转成 PNG */
+export function readForkFiles(filePaths: string[]): ForkCapture[] {
+  const out: ForkCapture[] = []
   for (const fp of filePaths) {
     try {
       if (!fs.existsSync(fp) || !fs.statSync(fp).isFile()) continue
       const ext = path.extname(fp).toLowerCase()
       const base = path.basename(fp, ext)
-      if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
-        const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg'
-        const b64 = fs.readFileSync(fp).toString('base64')
-        out.push({
-          id: crypto.randomUUID(),
-          kind: 'image',
-          title: base,
-          filePath: fp,
-          shotDataUrl: `data:${mime};base64,${b64}`
-        })
+      if (['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext)) {
+        const img = nativeImage.createFromPath(fp)
+        const png = img.isEmpty() ? (ext === '.png' ? fs.readFileSync(fp) : null) : img.toPNG()
+        if (png) out.push({ kind: 'screenshot', title: base, shotPng: png })
       } else if (ext === '.html' || ext === '.htm') {
-        const html = fs.readFileSync(fp, 'utf8')
-        const m = html.match(/<title[^>]*>([^<]+)<\/title>/i)
-        out.push({
-          id: crypto.randomUUID(),
-          kind: 'html',
-          title: m?.[1]?.trim() || base,
-          filePath: fp,
-          html
-        })
+        out.push({ kind: 'html', title: base, pageHTML: fs.readFileSync(fp, 'utf8') })
       }
     } catch {}
   }

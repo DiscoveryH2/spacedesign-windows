@@ -184,6 +184,42 @@ export class InsightService {
     }
   }
 
+  /** 用户填了 Key 没有 */
+  isConfigured(): boolean {
+    const stored = this.readStored()
+    return !!this.readKey(stored.configs[stored.provider])
+  }
+
+  /** 纯文本对话：设计生成和修改用，返回模型原文 */
+  async complete(system: string, user: string, maxTokens = 16000): Promise<string> {
+    const stored = this.readStored()
+    const p = stored.provider
+    const entry = stored.configs[p]
+    const apiKey = this.readKey(entry)
+    if (!apiKey) throw new Error('NO_API_KEY')
+    const baseUrl = (entry?.baseUrl || DEFAULTS[p].baseUrl).replace(/\/+$/, '')
+    const model = entry?.model || DEFAULTS[p].model
+    if (p === 'anthropic') {
+      const res = await net.fetch(`${baseUrl}/v1/messages`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] })
+      })
+      const json: any = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json?.error?.message || `模型请求失败（HTTP ${res.status}）`)
+      return (json?.content || []).map((c: any) => c?.text || '').join('\n')
+    }
+    const endpoint = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`
+    const res = await net.fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] })
+    })
+    const json: any = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(json?.error?.message || `模型请求失败（HTTP ${res.status}）`)
+    return String(json?.choices?.[0]?.message?.content || '')
+  }
+
   async analyze(item: FeedItem): Promise<CaseInsight> {
     const stored = this.readStored()
     const p = stored.provider

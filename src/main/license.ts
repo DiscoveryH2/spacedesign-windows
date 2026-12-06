@@ -7,12 +7,12 @@ import { app, net } from 'electron'
 import type { CheckoutConfig, CheckoutOrder, EntitlementState, GatedAction } from '../shared/types'
 
 // 与 macOS 版 License.swift 逐字节兼容：SD1- + Crockford Base32(12 字节 payload + 64 字节 Ed25519 签名)
-const PUBLIC_KEY_BASE64 = 'zI57FGO+TRHQm8Gyni0xGyo7s3mI97J7woz8VHv7xJg='
+export const PUBLIC_KEY_BASE64 = 'zI57FGO+TRHQm8Gyni0xGyo7s3mI97J7woz8VHv7xJg='
 const LICENSE_PREFIX = 'SD1-'
 const LICENSE_DOMAIN = Buffer.from('SD1', 'utf8')
 const EPOCH_MS = 1_767_225_600 * 1000 // 2026-01-01T00:00:00Z
 const EARLY_BIRD_END_MS = 1_797_350_400 * 1000 // 2026-12-16T00:00:00+08:00
-const API_BASES = [
+export const API_BASES = [
   'https://spacedesign.art/',
   'https://design.konge.space/',
   'https://space-design-3lf.pages.dev/'
@@ -57,7 +57,7 @@ function decodeBase32(input: string): Buffer | null {
   return Buffer.from(out)
 }
 
-function ed25519PublicKeyFromRaw(rawBase64: string): crypto.KeyObject {
+export function ed25519PublicKeyFromRaw(rawBase64: string): crypto.KeyObject {
   const raw = Buffer.from(rawBase64, 'base64')
   // SubjectPublicKeyInfo DER header for 32-byte Ed25519 raw public key
   const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), raw])
@@ -140,7 +140,7 @@ function apiBases(): string[] {
   return custom ? [custom.endsWith('/') ? custom : custom + '/'] : API_BASES
 }
 
-async function apiRequest(relPath: string, method: 'GET' | 'POST' = 'GET', body?: Record<string, unknown>): Promise<any> {
+export async function apiRequest(relPath: string, method: 'GET' | 'POST' = 'GET', body?: Record<string, unknown>): Promise<any> {
   let lastError: unknown = new Error('网络不可用，请检查网络连接后再试')
   for (const base of apiBases()) {
     try {

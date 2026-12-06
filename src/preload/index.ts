@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { ForkSourceInput, StoreChangeKind } from '../shared/types'
+import type { ForkStaged, StoreChangeKind } from '../shared/types'
 
 const api = {
   boot: () => ipcRenderer.invoke('app:boot'),
@@ -25,17 +25,35 @@ const api = {
   renamePrototype: (id: string, title: string) => ipcRenderer.invoke('prototypes:rename', id, title),
   deletePrototype: (id: string) => ipcRenderer.invoke('prototypes:delete', id),
   revisePrototype: (id: string, instruction: string) => ipcRenderer.invoke('prototypes:revision', id, instruction),
+  forkStaged: () => ipcRenderer.invoke('fork:staged'),
   forkPickFiles: (kind: 'image' | 'html') => ipcRenderer.invoke('fork:pick-files', kind),
   forkReadPaths: (paths: string[]) => ipcRenderer.invoke('fork:read-paths', paths),
+  forkUpdate: (list: Array<{ id: string; title: string }>) => ipcRenderer.invoke('fork:update', list),
+  forkRemove: (id: string) => ipcRenderer.invoke('fork:remove', id),
   forkOpenBrowser: (url: string) => ipcRenderer.invoke('fork:open-browser', url),
   createForkPrototype: (input: unknown) => ipcRenderer.invoke('fork:create', input),
-  onForkCaptured: (listener: (source: ForkSourceInput) => void) => {
-    const wrapped = (_event: Electron.IpcRendererEvent, source: ForkSourceInput) => listener(source)
-    ipcRenderer.on('fork:captured', wrapped)
-    return () => {
-      ipcRenderer.removeListener('fork:captured', wrapped)
-    }
+  onForkStaged: (listener: (list: ForkStaged[]) => void) => {
+    const wrapped = (_event: Electron.IpcRendererEvent, list: ForkStaged[]) => listener(list)
+    ipcRenderer.on('fork:staged', wrapped)
+    return () => { ipcRenderer.removeListener('fork:staged', wrapped) }
   },
+  createRefs: () => ipcRenderer.invoke('refs:list'),
+  pickCreateRefs: () => ipcRenderer.invoke('refs:pick'),
+  addCreateRefPaths: (paths: string[]) => ipcRenderer.invoke('refs:add-paths', paths),
+  pasteCreateRef: () => ipcRenderer.invoke('refs:paste'),
+  removeCreateRef: (id: string) => ipcRenderer.invoke('refs:remove', id),
+  addPrototypePage: (id: string, title: string, note: string) => ipcRenderer.invoke('prototypes:add-page', id, title, note),
+  setPrototypePages: (id: string, pages: unknown[]) => ipcRenderer.invoke('prototypes:set-pages', id, pages),
+  importPrototypeHTML: (id: string, file: string, srcPath?: string) => ipcRenderer.invoke('prototypes:import-html', id, file, srcPath),
+  cancelPendingPage: (id: string, file: string) => ipcRenderer.invoke('prototypes:cancel-pending', id, file),
+  prototypeAgentPrompt: (id: string, kind: string, file?: string) => ipcRenderer.invoke('prototypes:agent-prompt', id, kind, file),
+  importDesignLocal: (srcPath?: string) => ipcRenderer.invoke('prototypes:import-local', srcPath),
+  openPrototypeInBrowser: (id: string, file: string) => ipcRenderer.invoke('prototypes:open-browser', id, file),
+  prototypeSource: (id: string, file: string) => ipcRenderer.invoke('prototypes:source', id, file),
+  prototypeShot: (id: string) => ipcRenderer.invoke('prototypes:shot', id),
+  aiConfigured: () => ipcRenderer.invoke('ai:configured'),
+  generatePrototype: (input: unknown) => ipcRenderer.invoke('prototypes:generate', input),
+  revisePrototypeWithKey: (id: string, file: string, instruction: string) => ipcRenderer.invoke('prototypes:revise-key', id, file, instruction),
   getFilePath: (file: File) => {
     try {
       return webUtils.getPathForFile(file)
@@ -79,6 +97,41 @@ const api = {
   copy: (text: string) => ipcRenderer.invoke('clipboard:write', text),
   openExternal: (url: string) => ipcRenderer.invoke('shell:open-external', url),
   openPath: (target: string) => ipcRenderer.invoke('shell:open-path', target),
+  importDocPaths: (paths: string[]) => ipcRenderer.invoke('docs:import-paths', paths),
+  importDocPick: () => ipcRenderer.invoke('docs:import-pick'),
+  undoDelete: (token: string) => ipcRenderer.invoke('trash:undo', token),
+  updateState: () => ipcRenderer.invoke('update:state'),
+  checkUpdate: (force?: boolean) => ipcRenderer.invoke('update:check', force),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  cancelUpdate: () => ipcRenderer.invoke('update:cancel'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateChanged: (listener: (state: unknown) => void) => {
+    const wrapped = (_event: Electron.IpcRendererEvent, state: unknown) => listener(state)
+    ipcRenderer.on('update:changed', wrapped)
+    return () => { ipcRenderer.removeListener('update:changed', wrapped) }
+  },
+  onMenuNavigate: (listener: (route: string) => void) => {
+    const wrapped = (_event: Electron.IpcRendererEvent, route: string) => listener(route)
+    ipcRenderer.on('menu:navigate', wrapped)
+    return () => { ipcRenderer.removeListener('menu:navigate', wrapped) }
+  },
+  pushSettings: () => ipcRenderer.invoke('push:settings'),
+  savePushSettings: (next: unknown, url?: string) => ipcRenderer.invoke('push:save', next, url),
+  pushTargets: () => ipcRenderer.invoke('push:targets'),
+  pushDoc: (target: string, id: string) => ipcRenderer.invoke('push:doc', target, id),
+  pushAgentPrompt: (target: string, id: string) => ipcRenderer.invoke('push:agent-prompt', target, id),
+  pushSetupPrompt: (target: string) => ipcRenderer.invoke('push:setup-prompt', target),
+  submitFeedback: (input: unknown) => ipcRenderer.invoke('feedback:submit', input),
+  editBegin: (id: string, page: string) => ipcRenderer.invoke('design:edit-begin', id, page),
+  editSave: (id: string, page: string, edits: unknown) => ipcRenderer.invoke('design:edit-save', id, page, edits),
+  editUndo: (token: string) => ipcRenderer.invoke('design:edit-undo', token),
+  comments: (id: string, page: string) => ipcRenderer.invoke('comments:list', id, page),
+  addComment: (id: string, page: string, c: unknown) => ipcRenderer.invoke('comments:add', id, page, c),
+  deleteComment: (id: string, page: string, cid: string) => ipcRenderer.invoke('comments:delete', id, page, cid),
+  clearComments: (id: string, page: string) => ipcRenderer.invoke('comments:clear', id, page),
+  commentPrompt: (id: string, page: string, title: string) => ipcRenderer.invoke('comments:prompt', id, page, title),
+  renderComments: (id: string, page: string, list: unknown, on: boolean) => ipcRenderer.invoke('comments:render', id, page, list, on),
+  prototypeMtime: (id: string, page: string) => ipcRenderer.invoke('prototypes:mtime', id, page),
   onStoreChanged: (listener: (kind: StoreChangeKind) => void) => {
     const wrapped = (_event: Electron.IpcRendererEvent, kind: StoreChangeKind) => listener(kind)
     ipcRenderer.on('store:changed', wrapped)

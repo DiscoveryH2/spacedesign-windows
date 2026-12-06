@@ -1,10 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
-import type { DocItem, ProtoItem, TemplateItem } from '@shared/types'
+import type { DocItem, DocPushTargetInfo, ProtoItem, TemplateItem } from '@shared/types'
 import { api } from '../api'
 import { useAsync, relativeTime } from '../hooks'
 import { Drawer } from '../components/Drawer'
-import { Button, CopyButton, Empty, Icon, PlatformBadge, Search, SectionTitle, Tabs, toast } from '../components/ui'
+import { Button, CopyButton, Empty, Icon, PlatformBadge, Search, SectionTitle, Tabs, toast, toastUndoDelete } from '../components/ui'
+
+const isMac = navigator.platform.includes('Mac')
+const MOD = isMac ? '⌘' : 'Ctrl+'
+
+function errText(err: unknown): string {
+  return (err instanceof Error ? err.message : String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+}
 
 function sanitizeHtml(raw: string): string {
   const doc = new DOMParser().parseFromString(raw, 'text/html')
@@ -33,6 +40,8 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
   const templates = useAsync(api.templates)
   const prototypes = useAsync(api.prototypes)
   const [search, setSearch] = useState('')
+  const [docFilter, setDocFilter] = useState('all')
+  const [templateFilter, setTemplateFilter] = useState('all')
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null)
   const [fallbackDoc, setFallbackDoc] = useState<DocItem | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateItem | null>(null)
@@ -105,6 +114,8 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
   }, [selected?.body])
 
   const list = (docs.data ?? []).filter((doc) => {
+    if (docFilter === 'ready' && !doc.docText.trim()) return false
+    if (docFilter === 'pending' && doc.docText.trim()) return false
     const q = search.trim().toLowerCase()
     return !q || `${doc.meta.title} ${doc.meta.id}`.toLowerCase().includes(q)
   })
@@ -124,6 +135,78 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
     }
   }
 
+  // 编辑时 ⌘S / Ctrl+S 保存；切回预览或关掉时有改动就自动保存（和 macOS 原生版一致）
+  const draftRef = useRef({ id: '', body: '', original: '' })
+  draftRef.current = { id: selectedDoc?.meta.id ?? '', body: draftBody, original: selectedDoc?.docText ?? '' }
+  async function autosave() {
+    const d = draftRef.current
+    if (!editing || !d.id || d.body === d.original) return
+    try {
+      const updated = await api.saveDoc(d.id, d.body)
+      setFallbackDoc(updated)
+      void docs.reload()
+      toast('已自动保存')
+    } catch (err) {
+      toast('自动保存失败：' + errText(err))
+    }
+  }
+  useEffect(() => {
+    if (!editing) return
+    const onKey = (e: KeyboardEvent) => {
+      if ((isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        void saveDocBody()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // 推送：飞书直接推，交给 Agent 的复制指令
+  const [pushTargets, setPushTargets] = useState<DocPushTargetInfo[]>([])
+  const [pushOpen, setPushOpen] = useState(false)
+  const [pushing, setPushing] = useState(false)
+  useEffect(() => { if (selectedDoc) api.pushTargets().then(setPushTargets).catch(() => {}) }, [selectedDoc?.meta.id])
+  async function pushTo(t: DocPushTargetInfo) {
+    if (!selectedDoc) return
+    setPushOpen(false)
+    await autosave()
+    if (t.viaAgent) {
+      try {
+        await api.copy(await api.pushAgentPrompt(t.id, selectedDoc.meta.id))
+        toast(`已复制推送指令，交给已接入${t.title}的 Agent`)
+      } catch (err) { toast(errText(err)) }
+      return
+    }
+    setPushing(true)
+    try {
+      const r = await api.pushDoc(t.id, selectedDoc.meta.id)
+      if (r.url) toast(r.message, { label: '打开', run: () => api.openExternal(r.url!) })
+      else toast(r.message)
+    } catch (err) {
+      toast(errText(err))
+    } finally {
+      setPushing(false)
+    }
+  }
+
+  async function importMarkdown(paths?: string[]) {
+    try {
+      const items = paths ? await api.importDocPaths(paths) : await api.importDocPick()
+      if (!items.length) { if (paths) toast('只能导入 Markdown 文件'); return }
+      void docs.reload()
+      const last = items[items.length - 1]
+      setSelectedTemplate(null)
+      setSelectedDocId(last.meta.id)
+      setFallbackDoc(last)
+      setEditing(false)
+      setMode('mine')
+      toast(items.length > 1 ? `已导入 ${items.length} 份文档` : `已把「${last.meta.title}」存进我的文档`)
+    } catch (err) {
+      toast('导入失败：' + errText(err))
+    }
+  }
+
   async function commitRenameDoc() {
     if (!selectedDoc || !renameText.trim()) { setRenaming(false); return }
     try {
@@ -139,12 +222,12 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
 
   async function handleDeleteDoc(id: string) {
     try {
-      await api.deleteDoc(id)
+      const token = await api.deleteDoc(id)
       setSelectedDocId(null)
       setFallbackDoc(null)
       void docs.reload()
       onUsageChanged()
-      toast('已删除文档')
+      toastUndoDelete('已删除文档', token, () => void docs.reload())
     } catch (err) {
       toast('删除失败：' + (err instanceof Error ? err.message : String(err)))
     }
@@ -171,10 +254,10 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
 
   async function handleDeleteTemplate(slug: string) {
     try {
-      await api.deleteTemplate(slug)
+      const token = await api.deleteTemplate(slug)
       setSelectedTemplate(null)
       void templates.reload()
-      toast('已删除自定义模板')
+      toastUndoDelete('已删除自定义模板', token, () => void templates.reload())
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err))
     }
@@ -192,36 +275,45 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
 
   return (
     <>
-      <header className="topbar">
-        <div className="page-title" style={{ marginRight: 6 }}>文档</div>
-        <Tabs
-          items={[
-            { value: 'new', title: '新建文档' },
-            { value: 'mine', title: '我的文档', count: (docs.data ?? []).length },
-            { value: 'templates', title: '模板', count: (templates.data ?? []).length }
-          ]}
-          value={mode}
-          onChange={(v) => setMode(v as 'mine' | 'new' | 'templates')}
-        />
-        <div className="trailing">
-          {mode === 'mine' && (
-            <>
-              <Button tone="ghost" onClick={() => void docs.reload()}>
-                <Icon name="refresh" size={13} /> 刷新
-              </Button>
-              <Search value={search} onChange={setSearch} placeholder="搜索文档…" />
-            </>
-          )}
-          {mode === 'templates' && (
-            <Button tone="primary" onClick={() => setShowCreateTpl((v) => !v)}>
-              <Icon name="plus" size={13} /> {showCreateTpl ? '收起新建' : '新建模板'}
+      {mode === 'mine' ? (
+        <header className="topbar">
+          <Tabs
+            items={[{ value: 'all', title: '全部' }, { value: 'ready', title: '已就绪' }, { value: 'pending', title: '等待写入' }]}
+            value={docFilter}
+            onChange={setDocFilter}
+          />
+          <div className="trailing">
+            <Search value={search} onChange={setSearch} placeholder="搜索文档…" />
+            <Button tone="ghost" onClick={() => api.openPath('docs').then((err) => { if (err) toast('打开失败：' + err) })}>
+              <Icon name="folder" size={13} /> 打开文件夹
             </Button>
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
+      ) : mode === 'templates' ? (
+        <header className="topbar">
+          <Tabs
+            items={[{ value: 'all', title: '全部' }, { value: 'builtin', title: '内置' }, { value: 'mine', title: '我的' }]}
+            value={templateFilter}
+            onChange={setTemplateFilter}
+          />
+          <div className="trailing">
+            <Button tone={showCreateTpl ? 'ghost' : 'primary'} onClick={() => setShowCreateTpl((v) => !v)}>
+              <Icon name={showCreateTpl ? 'chevronDown' : 'plus'} size={13} /> {showCreateTpl ? '收起' : '新建模板'}
+            </Button>
+          </div>
+        </header>
+      ) : <header className="topbar is-strip" />}
 
-      <div className="content">
-        {mode === 'mine' && (list.length === 0 ? <Empty title="还没有文档" hint="选模板和原型，让 Agent 写第一版" /> : (
+      <div className="content"
+        onDragOver={(e) => { if (mode !== 'templates' && e.dataTransfer.types.includes('Files')) e.preventDefault() }}
+        onDrop={(e) => {
+          if (mode === 'templates') return
+          const paths = [...e.dataTransfer.files].map((f) => api.getFilePath(f)).filter(Boolean)
+          if (!paths.length) return
+          e.preventDefault()
+          void importMarkdown(paths)
+        }}>
+        {mode === 'mine' && (list.length === 0 ? <Empty title="还没有文档" hint="选模板和原型，让 Agent 写第一版；也可以把 Markdown 文件拖进来" /> : (
           <div className="grid wide">
             {list.map((doc) => (
               <div key={doc.meta.id} className="row-card card hoverable" onClick={() => {
@@ -243,6 +335,7 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
 
         {mode === 'new' && (
           <NewDoc
+            onImport={() => void importMarkdown()}
             templates={templates.data ?? []}
             prototypes={prototypes.data ?? []}
             onPaywall={onPaywall}
@@ -286,7 +379,7 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
               </div>
             )}
             <div className="grid cards">
-              {(templates.data ?? []).map((tpl) => (
+              {(templates.data ?? []).filter((tpl) => templateFilter === 'all' || (templateFilter === 'builtin') === !!tpl.isBuiltIn).map((tpl) => (
                 <div key={tpl.slug} className="tool-card card hoverable" onClick={() => {
                   setSelectedDocId(null)
                   setFallbackDoc(null)
@@ -310,7 +403,7 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
 
       <Drawer
         open={!!selected}
-        onClose={() => { setSelectedDocId(null); setFallbackDoc(null); setSelectedTemplate(null); setEditing(false); setRenaming(false) }}
+        onClose={() => { void autosave(); setSelectedDocId(null); setFallbackDoc(null); setSelectedTemplate(null); setEditing(false); setRenaming(false); setPushOpen(false) }}
         title={selected ? (
           selected.kind === 'doc' && renaming ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -335,13 +428,28 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
                   value={editing ? 'edit' : 'preview'}
                   onChange={(v) => {
                     if (v === 'edit') setDraftBody(selected.body)
+                    else void autosave()
                     setEditing(v === 'edit')
                   }}
                 />
                 {editing && (
                   <Button tone="primary" disabled={saving || draftBody === selected.body} onClick={() => void saveDocBody()}>
-                    {saving ? '保存中…' : '保存'}
+                    {saving ? '保存中…' : `保存（${MOD}S）`}
                   </Button>
+                )}
+                {selected.body.trim() && pushTargets.length > 0 && (
+                  <div className="push-menu">
+                    <Button disabled={pushing} onClick={() => setPushOpen((v) => !v)}>{pushing ? '推送中…' : '推送'}</Button>
+                    {pushOpen && (
+                      <div className="push-menu-list" onMouseLeave={() => setPushOpen(false)}>
+                        {pushTargets.map((t) => (
+                          <button key={t.id} onClick={() => void pushTo(t)}>
+                            <span>{t.title}</span>{t.viaAgent && <span className="note">复制给 Agent</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
                 <Button tone="ghost" onClick={() => { setRenameText(selected.title); setRenaming(true) }}>重命名</Button>
                 <Button tone="danger" onClick={() => void handleDeleteDoc(selected.id)}>删除</Button>
@@ -380,7 +488,8 @@ export function DocsPage({ mode, setMode, onPaywall, onUsageChanged }: {
   )
 }
 
-function NewDoc({ templates, prototypes, onPaywall, onCreated }: {
+function NewDoc({ templates, prototypes, onPaywall, onCreated, onImport }: {
+  onImport: () => void
   templates: TemplateItem[]
   prototypes: ProtoItem[]
   onPaywall: (trigger: 'doc') => void
@@ -419,6 +528,12 @@ function NewDoc({ templates, prototypes, onPaywall, onCreated }: {
 
   return (
     <div className="form form-wide">
+      <div className="import-row">
+        <span>已有文档？</span>
+        <Button tone="ghost" onClick={onImport} title="Markdown 直接存成一份文档，也可以把文件拖进来">
+          <Icon name="arrowDown" size={13} /> 导入本地文件
+        </Button>
+      </div>
       <div className="field">
         <label className="label">文档名称</label>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="比如：中台权限配置 需求文档" />

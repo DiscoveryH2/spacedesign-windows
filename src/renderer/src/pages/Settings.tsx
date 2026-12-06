@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import type { AIConfigPublic, AIProvider, BootInfo, EntitlementState } from '@shared/types'
+import type { AIConfigPublic, AIProvider, BootInfo, EntitlementState, UpdateState } from '@shared/types'
 import { api } from '../api'
 import { Button, Icon, SectionTitle, toast } from '../components/ui'
+import { FeedbackModal, PushSettingsSection, UpdateSection } from '../components/SettingsExtras'
 
-export function SettingsPage({ boot, theme, setTheme, entitlement, onOpenPaywall, onOpenAgents, onEntitlementChange }: {
+export function SettingsPage({ boot, theme, setTheme, entitlement, onOpenPaywall, onOpenAgents, onEntitlementChange, update }: {
   boot: BootInfo | null
   theme: string
   setTheme: (theme: string) => void
@@ -11,7 +12,10 @@ export function SettingsPage({ boot, theme, setTheme, entitlement, onOpenPaywall
   onOpenPaywall: () => void
   onOpenAgents: () => void
   onEntitlementChange: (next: EntitlementState) => void
+  update: UpdateState | null
 }) {
+  const isMac = boot?.platform === 'darwin'
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [deactivating, setDeactivating] = useState(false)
   const [aiCfg, setAiCfg] = useState<AIConfigPublic>({
     provider: 'openai',
@@ -143,11 +147,15 @@ export function SettingsPage({ boot, theme, setTheme, entitlement, onOpenPaywall
             {aiCfg.hasKey && <Button tone="ghost" onClick={clearKey}>清除 Key</Button>}
           </div>
 
-          <SectionTitle title="数据目录" note="和 Mac 版共用同一套纯文件结构，路径不同，内容一致" />
+          <UpdateSection update={update} />
+
+          <PushSettingsSection />
+
+          <SectionTitle title="数据目录" note="macOS 与 Windows 同一套纯文件结构，任何 Agent 都能直接读写" />
           <div className="field">
             <label className="label">当前目录</label>
             <input className="input" readOnly value={boot?.root ?? ''} />
-            <div className="hint-line">Windows 上默认是「文档」文件夹下的 SpaceDesign，OneDrive 接管文档目录时也会跟着走。</div>
+            <div className="hint-line">{isMac ? '默认是「文稿」文件夹下的 SpaceDesign。' : '默认是「文档」文件夹下的 SpaceDesign，OneDrive 接管文档目录时也会跟着走。'}</div>
           </div>
           <div className="form-actions">
             <Button onClick={() => api.openPath('').then((err) => { if (err) toast('打不开数据目录：' + err) })}>
@@ -165,11 +173,17 @@ export function SettingsPage({ boot, theme, setTheme, entitlement, onOpenPaywall
             <Button tone={theme === 'system' ? 'primary' : 'secondary'} onClick={() => setTheme('system')}>跟随系统</Button>
           </div>
 
+          <SectionTitle title="意见反馈" />
+          <div className="license-row">
+            <div className="hint-line">遇到问题或想要的功能，直接告诉我们，可以附截图。</div>
+            <Button onClick={() => setFeedbackOpen(true)}>写反馈</Button>
+          </div>
+
           <SectionTitle title="关于" />
           <div className="hint-line">
-            SpaceDesign {boot?.version ?? ''} · {boot?.platform ?? ''}<br />
-            当前 Windows 版包含五大素材库、灵感设计解读、风格库、新建设计、1:1 复刻页面、文档模板、连接本机 Agent（MCP）以及 Pro 买断激活。
+            SpaceDesign {boot?.version ?? ''} · {isMac ? 'macOS' : boot?.platform === 'win32' ? 'Windows' : boot?.platform ?? ''}
           </div>
+          <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
         </div>
       </div>
     </>

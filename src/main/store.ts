@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, net } from 'electron'
 import type {
-  DocItem, ElementItem, FeedItem, ForkSourceInput, InspirationItem, Platform, ProtoItem,
+  CreateRef, DocItem, ElementItem, FeedItem, ForkStaged, InspirationItem, Platform, ProtoItem,
   StarsCache, StyleCard, StyleMeta, TemplateItem
 } from '../shared/types'
 import type { ExtractedWebPayload } from './extract'
@@ -71,14 +71,73 @@ export class Store {
     return null
   }
 
-  stylePreviewInfo(slug: string): { file: string; platform: Platform } | null {
+  // MARK: 删除可撤销：先挪到数据目录里的 .trash-pending，提示条消失后再放进废纸篓 / 回收站；撤销就挪回原处
+
+  private get pendingRoot(): string { return path.join(this.root, '.trash-pending') }
+
+  /** 先把要删的目录挪走，返回撤销用的 token */
+  stageDelete(dir: string): string {
+    const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    const holder = path.join(this.pendingRoot, token)
+    ensureDir(holder)
+    const rel = path.relative(this.root, dir)
+    fs.writeFileSync(path.join(holder, '.origin'), rel)
+    fs.renameSync(dir, path.join(holder, path.basename(dir)))
+    return token
+  }
+
+  /** 撤销删除：挪回原处，原处已被占用就加后缀 */
+  restoreDelete(token: string): boolean {
+    if (!/^[a-z0-9-]+$/.test(token)) return false
+    const holder = path.join(this.pendingRoot, token)
+    const rel = readText(path.join(holder, '.origin')).trim()
+    const target = rel ? this.resolveSafe(rel) : null
+    if (!target) return false
+    const staged = path.join(holder, path.basename(target))
+    if (!fs.existsSync(staged)) return false
+    let dest = target
+    let n = 2
+    while (fs.existsSync(dest)) dest = `${target}-${n++}`
+    ensureDir(path.dirname(dest))
+    fs.renameSync(staged, dest)
+    fs.rmSync(holder, { recursive: true, force: true })
+    return true
+  }
+
+  /** 真正删除：放进系统废纸篓 / 回收站 */
+  async flushDelete(token: string, trash: (target: string) => Promise<void>): Promise<void> {
+    if (!/^[a-z0-9-]+$/.test(token)) return
+    const holder = path.join(this.pendingRoot, token)
+    if (!fs.existsSync(holder)) return
+    for (const name of fs.readdirSync(holder)) {
+      if (name === '.origin') continue
+      try { await trash(path.join(holder, name)) } catch {}
+    }
+    try { fs.rmSync(path.join(holder, '.origin'), { force: true }); fs.rmdirSync(holder) } catch {}
+  }
+
+  /** 启动和退出时把上次没处理完的删除都放进废纸篓 */
+  async flushAllDeletes(trash: (target: string) => Promise<void>): Promise<void> {
+    if (!fs.existsSync(this.pendingRoot)) return
+    for (const token of fs.readdirSync(this.pendingRoot)) await this.flushDelete(token, trash)
+    try { if (fs.readdirSync(this.pendingRoot).length === 0) fs.rmdirSync(this.pendingRoot) } catch {}
+  }
+
+  stylePreviewInfo(slug: string): { file: string; platform: Platform; stamp: string; fallbackUrl: string | null } | null {
     if (!slug || /[/\\]|\.\./.test(slug)) return null
     const dir = this.resolveSafe(path.join('styles', slug))
     if (!dir) return null
-    const previewFile = path.join(dir, 'preview.html')
-    if (!fs.existsSync(previewFile)) return null
+    const rel = styleDisplayFile(dir)
+    if (!rel) return null
+    const file = path.join(dir, rel)
     const meta = readJSON<StyleMeta>(path.join(dir, 'meta.json'))
-    return { file: previewFile, platform: (meta?.platform as Platform) || 'web' }
+    const capture = path.join(dir, 'source', 'capture.png')
+    return {
+      file,
+      platform: (meta?.platform as Platform) || 'web',
+      stamp: Math.round(fs.statSync(file).mtimeMs).toString(36),
+      fallbackUrl: fs.existsSync(capture) ? this.fileUrl(`styles/${slug}/source/capture.png`) : null
+    }
   }
 
   private dirs(name: string): string[] {
@@ -101,7 +160,8 @@ export class Store {
       const preview = fs.existsSync(path.join(dir, 'preview.html'))
         ? this.fileUrl(`styles/${slug}/preview.html`)
         : null
-      return { meta, designMD, previewUrl: preview }
+      const display = styleDisplayFile(dir)
+      return { meta, designMD, previewUrl: preview, displayUrl: display ? this.fileUrl(`styles/${slug}/${display}`) : null }
     }).filter(Boolean) as StyleCard[]
   }
 
@@ -111,7 +171,7 @@ export class Store {
     const slug = this.uniqueSlug('styles', baseSlug)
     const dir = path.join(this.root, 'styles', slug)
     ensureDir(dir)
-    const now = new Date().toISOString()
+    const now = isoNow()
     const host = (() => { try { return new URL(payload.url).hostname.replace(/^www\./, '') } catch { return '网页提取' } })()
     const meta: StyleMeta = {
       slug,
@@ -159,7 +219,7 @@ export class Store {
     const slug = this.uniqueSlug('styles', sanitizeSlug(baseName) || 'custom-style')
     const dir = path.join(this.root, 'styles', slug)
     ensureDir(dir)
-    const now = new Date().toISOString()
+    const now = isoNow()
     const meta: StyleMeta = {
       slug,
       name: baseName.slice(0, 28),
@@ -207,7 +267,7 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath)
     if (meta) {
-      meta.updated = new Date().toISOString()
+      meta.updated = isoNow()
       fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     }
     return this.styles().find((s) => s.meta.slug === slug)!
@@ -221,17 +281,17 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath) || { slug }
     meta.name = trimmed
-    meta.updated = new Date().toISOString()
+    meta.updated = isoNow()
     fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     return this.styles().find((s) => s.meta.slug === slug)!
   }
 
-  deleteStyle(slug: string): void {
+  deleteStyle(slug: string): string | null {
     const dir = this.resolveSafe(path.join('styles', slug))
-    if (!dir || !fs.existsSync(dir)) return
+    if (!dir || !fs.existsSync(dir)) return null
     const meta = readJSON<StyleMeta>(path.join(dir, 'meta.json'))
     if (meta?.isBuiltIn) throw new Error('内置风格不支持删除')
-    fs.rmSync(dir, { recursive: true, force: true })
+    return this.stageDelete(dir)
   }
 
   prototypes(): ProtoItem[] {
@@ -242,11 +302,14 @@ export class Store {
       const rawPages: any[] = readJSON<any[]>(path.join(dir, 'pages.json')) ?? [{ file: 'index.html', title: meta?.title ?? id }]
       const pages = rawPages.map((p) => {
         const file = String(p?.file ?? 'index.html').replace(/^[/\\]+/, '')
+        const abs = this.resolveSafe(path.join('prototypes', id, file))
         return {
           file,
           title: p?.title ?? id,
           url: this.fileUrl(`prototypes/${id}/${file}`),
-          source: p?.source
+          ...(p?.source ? { source: String(p.source) } : {}),
+          ...(p?.note ? { note: String(p.note) } : {}),
+          exists: !!abs && fs.existsSync(abs)
         }
       })
       const indexFile = path.join(dir, 'index.html')
@@ -268,19 +331,20 @@ export class Store {
         promptText,
         pages,
         hasHTML,
-        indexUrl: fs.existsSync(indexFile) ? this.fileUrl(`prototypes/${id}/index.html`) : (pages[0]?.url ?? null)
+        indexUrl: fs.existsSync(indexFile) ? this.fileUrl(`prototypes/${id}/index.html`) : (pages[0]?.url ?? null),
+        isFork: meta?.styleSlug === 'fork'
       }
       return item
     }).sort((a, b) => (b.meta.updated ?? '').localeCompare(a.meta.updated ?? ''))
   }
 
-  createPrototype(input: { title: string; platform: Platform; styleSlug: string; requirement: string }): ProtoItem {
+  createPrototype(input: { title: string; platform: Platform; styleSlug: string; requirement: string; refs?: string[] }): ProtoItem {
     const styles = this.styles()
     const style = styles.find((s) => s.meta.slug === input.styleSlug) ?? styles[0]
     const id = this.uniqueId('prototypes', `${monthDay()}-${sanitize(input.title)}`)
     const dir = path.join(this.root, 'prototypes', id)
     ensureDir(dir)
-    const now = new Date().toISOString()
+    const now = isoNow()
     const meta = {
       id,
       title: input.title,
@@ -291,83 +355,283 @@ export class Store {
       updated: now
     }
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
-    fs.writeFileSync(path.join(dir, 'prompt.md'), prototypePrompt(id, dir, input, style?.designMD ?? '', style?.meta.slug ?? ''))
+    let prompt = prototypePrompt(id, dir, input, style?.designMD ?? '', style?.meta.slug ?? '')
+    const refNote = this.attachCreateRefs(input.refs ?? [], dir)
+    if (refNote) prompt += '\n' + refNote + '\n'
+    fs.writeFileSync(path.join(dir, 'prompt.md'), prompt)
     return this.prototypes().find((p) => p.meta.id === id)!
   }
 
-  createForkPrototype(input: { title: string; platform: Platform; sources: ForkSourceInput[] }): ProtoItem {
-    const sources = input.sources ?? []
-    if (sources.length === 0) throw new Error('请先添加至少一个要复刻的页面')
-    const baseTitle = input.title.trim() || sources[0].title || '复刻设计'
-    const id = this.uniqueId('prototypes', `${monthDay()}-${sanitize(baseTitle)}`)
+  // MARK: 新建设计的参考：截图或 HTML，先放在 .create-refs，创建时拷进设计的 refs/（和原生版同一个目录）
+
+  private get refsDir(): string { return path.join(this.root, '.create-refs') }
+
+  createRefs(): CreateRef[] {
+    if (!fs.existsSync(this.refsDir)) return []
+    return fs.readdirSync(this.refsDir).filter((f) => !f.startsWith('.')).sort().map((f) => {
+      const ext = path.extname(f).toLowerCase()
+      return {
+        id: f,
+        name: path.basename(f, ext).replace(/^\d+-/, ''),
+        isHTML: ext === '.html' || ext === '.htm',
+        url: this.fileUrl(`.create-refs/${f}`)
+      }
+    })
+  }
+
+  private refTarget(name: string, ext: string): string {
+    ensureDir(this.refsDir)
+    const clean = name.replace(/[\\/]/g, ' ').slice(0, 40)
+    return path.join(this.refsDir, `${Date.now()}-${clean}.${ext}`)
+  }
+
+  addCreateRefFiles(paths: string[]): number {
+    let added = 0
+    for (const fp of paths) {
+      try {
+        const ext = path.extname(fp).toLowerCase().slice(1)
+        if (!REF_IMAGE_EXTS.includes(ext) && ext !== 'html' && ext !== 'htm') continue
+        if (!fs.statSync(fp).isFile()) continue
+        fs.copyFileSync(fp, this.refTarget(path.basename(fp, path.extname(fp)), ext))
+        added++
+      } catch {}
+    }
+    return added
+  }
+
+  addCreateRefImage(png: Buffer, name = '截图'): void {
+    fs.writeFileSync(this.refTarget(name, 'png'), png)
+  }
+
+  removeCreateRef(id: string): void {
+    const file = path.join(this.refsDir, path.basename(id))
+    try { fs.unlinkSync(file) } catch {}
+  }
+
+  /** 把 .create-refs 里选中的参考拷进设计的 refs/，返回写进提示词的一段 */
+  private attachCreateRefs(ids: string[], dir: string): string {
+    const files = ids.map((id) => path.join(this.refsDir, path.basename(id))).filter((f) => fs.existsSync(f))
+    if (!files.length) return ''
+    const out = path.join(dir, 'refs')
+    ensureDir(out)
+    const lines: string[] = []
+    files.forEach((f, i) => {
+      const ext = path.extname(f).toLowerCase()
+      const name = path.basename(f, ext).replace(/^\d+-/, '')
+      const target = path.join(out, `${String(i + 1).padStart(2, '0')}-${name}${ext}`)
+      try {
+        fs.copyFileSync(f, target)
+        fs.unlinkSync(f)
+        lines.push(`- ${ext === '.html' || ext === '.htm' ? '参考 HTML' : '参考图'}：\`${target}\``)
+      } catch {}
+    })
+    if (!lines.length) return ''
+    return `## 用户给的参考（先看一遍）\n${lines.join('\n')}\n参考它们的版式、模块和内容组织；配色、字体和组件样式仍以选定的风格 Skill 为准，除非需求里另有说明。`
+  }
+
+  /** 本地 HTML 直接存成一份设计 */
+  importDesignHTML(filePath: string): ProtoItem {
+    const html = readTextAuto(filePath)
+    const title = (html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? path.basename(filePath, path.extname(filePath))).trim() || '本地设计'
+    const id = this.uniqueId('prototypes', `${monthDay()}-${sanitize(title)}`)
     const dir = path.join(this.root, 'prototypes', id)
     ensureDir(dir)
+    fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8')
+    copyRelativeAssets(html, path.dirname(filePath), dir)
+    const now = isoNow()
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, title, platform: 'web', styleName: '本地导入', styleSlug: '', created: now, updated: now }, null, 2))
+    fs.writeFileSync(path.join(dir, 'prompt.md'), `# ${title}\n\n从本地导入的 HTML：\`${filePath}\`\n`, 'utf8')
+    return this.prototypes().find((p) => p.meta.id === id)!
+  }
 
-    const now = new Date().toISOString()
-    const allHtml = sources.every((s) => s.kind === 'html' && (s.html || (s.filePath && fs.existsSync(s.filePath))))
-    const pages: Array<{ file: string; title: string; source?: string }> = []
-    const sourceNotes: string[] = []
+  // MARK: 设计的页面：pages.json 和原生版同一格式（title、file、source、note）
 
-    if (allHtml) {
-      sources.forEach((s, i) => {
-        const file = i === 0 ? 'index.html' : `page-${i + 1}.html`
-        const content = s.html ?? (s.filePath ? readText(s.filePath) : '')
-        fs.writeFileSync(path.join(dir, file), content, 'utf8')
-        pages.push({ file, title: s.title || `页面 ${i + 1}`, source: s.url || s.filePath })
-        sourceNotes.push(`- 页面 ${i + 1}（${s.title}）：\`${path.join(dir, file)}\``)
-      })
-    } else {
-      const srcDir = path.join(dir, 'sources')
-      ensureDir(srcDir)
-      sources.forEach((s, i) => {
-        const idx = i + 1
-        const pageFile = i === 0 ? 'index.html' : `page-${idx}.html`
-        pages.push({ file: pageFile, title: s.title || `页面 ${idx}`, source: s.url || s.filePath })
+  private protoDir(id: string): string {
+    const dir = this.resolveSafe(path.join('prototypes', id))
+    if (!dir || !fs.existsSync(dir)) throw new Error('设计不存在')
+    return dir
+  }
 
-        const parts: string[] = []
-        if (s.url) parts.push(`来源网址：${s.url}`)
-        if (s.shotDataUrl) {
-          const b64 = s.shotDataUrl.replace(/^data:image\/[^;]+;base64,/, '')
-          const ext = s.shotDataUrl.startsWith('data:image/jpeg') ? 'jpg' : s.shotDataUrl.startsWith('data:image/webp') ? 'webp' : 'png'
-          const shotFile = path.join(srcDir, `source-${idx}.${ext}`)
-          fs.writeFileSync(shotFile, Buffer.from(b64, 'base64'))
-          parts.push(`参考截图：\`${shotFile}\``)
-        } else if (s.kind === 'image' && s.filePath && fs.existsSync(s.filePath)) {
-          const ext = path.extname(s.filePath) || '.png'
-          const shotFile = path.join(srcDir, `source-${idx}${ext}`)
-          fs.copyFileSync(s.filePath, shotFile)
-          parts.push(`参考截图：\`${shotFile}\``)
-        }
-        if (s.html) {
-          const htmlFile = path.join(srcDir, `source-${idx}.html`)
-          fs.writeFileSync(htmlFile, s.html, 'utf8')
-          parts.push(`原始 HTML 快照：\`${htmlFile}\``)
-        } else if (s.kind === 'html' && s.filePath && fs.existsSync(s.filePath)) {
-          const htmlFile = path.join(srcDir, `source-${idx}.html`)
-          fs.copyFileSync(s.filePath, htmlFile)
-          parts.push(`原始 HTML 快照：\`${htmlFile}\``)
-        }
-        sourceNotes.push(`### 第 ${idx} 页：${s.title}\n- 目标文件：\`${path.join(dir, pageFile)}\`\n${parts.map((p) => `- ${p}`).join('\n')}`)
-      })
-    }
+  private rawPages(dir: string, fallbackTitle: string): Array<{ title: string; file: string; source?: string; note?: string }> {
+    const raw = readJSON<any[]>(path.join(dir, 'pages.json'))
+    if (!Array.isArray(raw) || raw.length === 0) return [{ title: fallbackTitle, file: 'index.html' }]
+    return raw.map((p) => ({
+      title: String(p?.title ?? fallbackTitle),
+      file: String(p?.file ?? 'index.html').replace(/^[/\\]+/, ''),
+      ...(p?.source ? { source: String(p.source) } : {}),
+      ...(p?.note ? { note: String(p.note) } : {})
+    }))
+  }
 
-    const meta = {
-      id,
-      title: baseTitle,
-      platform: input.platform,
-      styleName: '1:1 复刻页面',
-      styleSlug: '',
-      created: now,
-      updated: now
-    }
-    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+  private touchMeta(dir: string): void {
+    const metaPath = path.join(dir, 'meta.json')
+    const meta = readJSON<any>(metaPath)
+    if (!meta) return
+    meta.updated = isoNow()
+    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+  }
+
+  setPrototypePages(id: string, pages: Array<{ title: string; file: string; source?: string; note?: string }>): ProtoItem {
+    const dir = this.protoDir(id)
     fs.writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(pages, null, 2))
+    this.touchMeta(dir)
+    return this.prototypes().find((p) => p.meta.id === id)!
+  }
 
-    const prompt = allHtml
-      ? `# ${baseTitle}（1:1 复刻设计）\n\n- 编号：\`${id}\`\n- 平台：${PLATFORM_SPEC[input.platform]}\n- 已直接导入 ${pages.length} 个 HTML 页面：\n${sourceNotes.join('\n')}\n\n你可以在现有页面基础上继续调整布局、文案或新增页面，改完保存后应用会自动刷新预览。\n`
-      : `# ${baseTitle}（1:1 复刻页面）\n\n- 编号：\`${id}\`\n- 平台：${PLATFORM_SPEC[input.platform]}\n- 设计目录：\`${dir}\`\n\n## 待复刻来源（共 ${sources.length} 页）\n\n${sourceNotes.join('\n\n')}\n\n## 给 Agent 的说明\n\n请参考上面目录里的截图与 HTML 快照，1:1 复刻成可独立运行的单文件 HTML（内联 CSS、SVG 与原生交互 JS，不引入外部构建工具），分别写入对应的目标文件路径。写完 \`index.html\` 后应用会自动刷新预览。\n`
+  /** 在设计末尾加一页（还没写，等 Agent），返回给 Agent 的提示词 */
+  addPrototypePage(id: string, title: string, note: string): { item: ProtoItem; file: string; prompt: string } {
+    const dir = this.protoDir(id)
+    const t = title.trim()
+    if (!t) throw new Error('先写页面名称')
+    const item = this.prototypes().find((p) => p.meta.id === id)!
+    const pages = this.rawPages(dir, item.meta.title)
+    let n = pages.length + 1
+    let file = `page-${String(n).padStart(2, '0')}.html`
+    while (pages.some((p) => p.file === file) || fs.existsSync(path.join(dir, file))) { n++; file = `page-${String(n).padStart(2, '0')}.html` }
+    pages.push({ title: t, file, ...(note.trim() ? { note: note.trim() } : {}) })
+    const updated = this.setPrototypePages(id, pages)
+    return { item: updated, file, prompt: this.prototypeAgentPrompt(id, 'page', file) }
+  }
 
-    fs.writeFileSync(path.join(dir, 'prompt.md'), prompt, 'utf8')
+  /** Agent 写到别处了：把它做好的 HTML 直接导入成这一页 */
+  importPrototypeHTML(id: string, file: string, srcPath: string): ProtoItem {
+    const dir = this.protoDir(id)
+    const item = this.prototypes().find((p) => p.meta.id === id)!
+    const page = item.pages.find((p) => p.file === file) ?? item.pages[0]
+    const target = this.resolveSafe(path.join('prototypes', id, page?.file ?? 'index.html'))
+    if (!target) throw new Error('页面路径不对')
+    const html = readTextAuto(srcPath)
+    fs.writeFileSync(target, html, 'utf8')
+    copyRelativeAssets(html, path.dirname(srcPath), dir)
+    this.touchMeta(dir)
+    return this.prototypes().find((p) => p.meta.id === id)!
+  }
+
+  /** 取消等待：已有别的页面写好时只去掉这一页（返回原来的页面列表，撤销用）；整个设计都没写就移到废纸篓 */
+  cancelPendingPage(id: string, file: string): { kind: 'page'; previous: Array<{ title: string; file: string; source?: string; note?: string }> } | { kind: 'design'; token: string | null } {
+    const dir = this.protoDir(id)
+    const item = this.prototypes().find((p) => p.meta.id === id)!
+    const others = item.pages.filter((p) => p.file !== file)
+    const page = item.pages.find((p) => p.file === file)
+    if (page && !page.exists && others.some((p) => p.exists)) {
+      const previous = this.rawPages(dir, item.meta.title)
+      this.setPrototypePages(id, previous.filter((p) => p.file !== file))
+      return { kind: 'page', previous }
+    }
+    return { kind: 'design', token: this.deletePrototype(id) }
+  }
+
+  /** 给 Agent 的提示词：finish 写还没写的页面，page 写新增的一页，handoff 按设计实现功能 */
+  prototypeAgentPrompt(id: string, kind: 'finish' | 'page' | 'handoff', file?: string): string {
+    const dir = this.protoDir(id)
+    const item = this.prototypes().find((p) => p.meta.id === id)!
+    const fileOf = (f: string) => path.join(dir, f)
+    if (kind === 'handoff') {
+      return `请按以下已确认的高保真交互原型实现功能：\n- 原型名称：${item.meta.title}（${PLATFORM_TITLE[item.meta.platform]}）\n- 所用风格：${item.meta.styleName}\n- 交互原型文件：${fileOf(item.pages[0]?.file ?? 'index.html')}\n- 需求说明文件：${fileOf('prompt.md')}`
+    }
+    const page = item.pages.find((p) => p.file === file)
+    if (kind === 'page' || (page && !page.source && page.file !== 'index.html')) {
+      const target = page ?? item.pages[item.pages.length - 1]
+      const existing = item.pages.filter((p) => p.file !== target.file).map((p) => `「${p.title}」\`${fileOf(p.file)}\``).join('\n- ')
+      const shared = fileOf('shared.css')
+      return [
+        `请在 SpaceDesign 设计「${item.meta.title}」里新增一页「${target.title}」。`,
+        '',
+        `需求：${target.note || '按页面名称设计'}`,
+        '',
+        `- 写到：\`${fileOf(target.file)}\``,
+        '- 先读现有页面，沿用它们的样式、组件和布局习惯，看起来要像同一个产品里的一页：',
+        `- ${existing}`,
+        fs.existsSync(shared) ? `- 公共样式在 \`${shared}\`，用 \`<link rel="stylesheet" href="shared.css">\` 引用，不要改坏其他页面` : null,
+        `- 在其他页面的导航或合适的按钮上加上到这一页的入口（链接到 ${target.file}），这一页也要能跳回去`,
+        '- 不使用 Emoji，写完 SpaceDesign 会自动显示'
+      ].filter((l): l is string => l !== null).join('\n')
+    }
+    if (item.isFork) return forkPrompt(item, dir)
+    return item.promptText
+  }
+
+  // MARK: 复刻页面：收集的页面先放在 .fork-staging/<编号>/（shot.png、page.html、info.json），和原生版同一个目录，退出再打开还在
+
+  private get forkStagingDir(): string { return path.join(this.root, '.fork-staging') }
+
+  forkStaged(): ForkStaged[] {
+    if (!fs.existsSync(this.forkStagingDir)) return []
+    return fs.readdirSync(this.forkStagingDir).filter((d) => !d.startsWith('.')).map((id) => {
+      const dir = path.join(this.forkStagingDir, id)
+      const info = readJSON<any>(path.join(dir, 'info.json'))
+      if (!info || typeof info.title !== 'string' || !['web', 'screenshot', 'html'].includes(info.kind)) return null
+      const shot = path.join(dir, 'shot.png')
+      const staged: ForkStaged & { order: number } = {
+        id,
+        kind: info.kind,
+        title: info.title,
+        ...(info.url ? { url: String(info.url) } : {}),
+        ...(fs.existsSync(shot) ? { shotUrl: this.fileUrl(`.fork-staging/${id}/shot.png`) + `?v=${Math.round(fs.statSync(shot).mtimeMs)}` } : {}),
+        order: Number(info.order ?? 0)
+      }
+      return staged
+    }).filter((x): x is ForkStaged & { order: number } => !!x).sort((a, b) => a.order - b.order).map(({ order, ...rest }) => rest)
+  }
+
+  /** 加一页：shot 是 PNG，page 是页面 HTML（网页快照或用户的 HTML 文件） */
+  forkStage(input: { kind: ForkStaged['kind']; title: string; url?: string; shotPng?: Buffer; pageHTML?: string }): ForkStaged[] {
+    const id = Math.random().toString(16).slice(2, 10)
+    const dir = path.join(this.forkStagingDir, id)
+    ensureDir(dir)
+    if (input.shotPng?.length) fs.writeFileSync(path.join(dir, 'shot.png'), input.shotPng)
+    if (input.pageHTML) fs.writeFileSync(path.join(dir, 'page.html'), input.pageHTML, 'utf8')
+    const order = this.forkStaged().length
+    const title = (input.title || `页面 ${order + 1}`).replace(/\//g, ' ').slice(0, 30)
+    fs.writeFileSync(path.join(dir, 'info.json'), JSON.stringify({ title, kind: input.kind, order, ...(input.url ? { url: input.url } : {}) }))
+    return this.forkStaged()
+  }
+
+  /** 按传进来的顺序和标题写回 */
+  forkUpdate(list: Array<{ id: string; title: string }>): ForkStaged[] {
+    const current = new Map(this.forkStaged().map((s) => [s.id, s]))
+    list.forEach((item, order) => {
+      const s = current.get(item.id)
+      if (!s) return
+      const title = (item.title || s.title).replace(/\//g, ' ')
+      fs.writeFileSync(path.join(this.forkStagingDir, s.id, 'info.json'), JSON.stringify({ title, kind: s.kind, order, ...(s.url ? { url: s.url } : {}) }))
+    })
+    return this.forkStaged()
+  }
+
+  forkRemove(id: string): ForkStaged[] {
+    const dir = path.join(this.forkStagingDir, path.basename(id))
+    fs.rmSync(dir, { recursive: true, force: true })
+    return this.forkStaged()
+  }
+
+  /** 新建一个多页复刻设计：来源拷进 fork-sources/NN，pages.json 列出每一页要写到哪个文件；HTML 文件原样作为这一页 */
+  createForkPrototype(input: { title: string; platform: Platform }): ProtoItem {
+    const sources = this.forkStaged()
+    if (sources.length === 0) throw new Error('先打开网页加入要复刻的页面，或添加截图、HTML')
+    const title = (input.title.trim() || sources[0].title || '复刻').trim()
+    const id = this.uniqueId('prototypes', `${monthDay()}-${sanitize(title)}`)
+    const dir = path.join(this.root, 'prototypes', id)
+    ensureDir(path.join(dir, 'fork-sources'))
+    const pages: Array<{ title: string; file: string; source: string }> = []
+    sources.forEach((s, i) => {
+      const folder = String(i + 1).padStart(2, '0')
+      const from = path.join(this.forkStagingDir, s.id)
+      const target = path.join(dir, 'fork-sources', folder)
+      fs.cpSync(from, target, { recursive: true })
+      try { fs.unlinkSync(path.join(target, 'info.json')) } catch {}
+      fs.writeFileSync(path.join(target, 'source.json'), JSON.stringify({ title: s.title, kind: s.kind, ...(s.url ? { url: s.url } : {}) }, null, 2))
+      const file = i === 0 ? 'index.html' : `page-${String(i + 1).padStart(2, '0')}.html`
+      pages.push({ title: s.title, file, source: folder })
+      const page = path.join(from, 'page.html')
+      if (s.kind === 'html' && fs.existsSync(page)) fs.copyFileSync(page, path.join(dir, file))
+    })
+    const now = isoNow()
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ id, title, platform: input.platform, styleSlug: 'fork', styleName: '1:1 复刻', created: now, updated: now }, null, 2))
+    fs.writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(pages, null, 2))
+    const item = this.prototypes().find((p) => p.meta.id === id)!
+    if (item.pages.some((p) => !p.exists)) fs.writeFileSync(path.join(dir, 'prompt.md'), forkPrompt(item, dir), 'utf8')
+    for (const s of sources) fs.rmSync(path.join(this.forkStagingDir, s.id), { recursive: true, force: true })
     return this.prototypes().find((p) => p.meta.id === id)!
   }
 
@@ -379,15 +643,15 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath) || { id }
     meta.title = trimmed
-    meta.updated = new Date().toISOString()
+    meta.updated = isoNow()
     fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     return this.prototypes().find((p) => p.meta.id === id)!
   }
 
-  deletePrototype(id: string): void {
+  deletePrototype(id: string): string | null {
     const dir = this.resolveSafe(path.join('prototypes', id))
-    if (!dir || !fs.existsSync(dir)) return
-    fs.rmSync(dir, { recursive: true, force: true })
+    if (!dir || !fs.existsSync(dir)) return null
+    return this.stageDelete(dir)
   }
 
   appendPrototypeRevision(id: string, instruction: string): { prompt: string; item: ProtoItem } {
@@ -403,7 +667,7 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath)
     if (meta) {
-      meta.updated = new Date().toISOString()
+      meta.updated = isoNow()
       fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     }
     const item = this.prototypes().find((p) => p.meta.id === id)!
@@ -417,7 +681,7 @@ export class Store {
       const meta = readJSON<any>(path.join(dir, 'meta.json'))
       const docFile = path.join(dir, 'doc.md')
       return {
-        meta: { id, title: meta?.title ?? id, template: meta?.template, updated: latestIso(meta?.updated, docFile, dir) },
+        meta: { id, title: meta?.title ?? id, template: meta?.template ?? meta?.templateName, updated: latestIso(meta?.updated, docFile, dir) },
         docText: readText(docFile),
         promptText: readText(path.join(dir, 'prompt.md'))
       }
@@ -442,13 +706,47 @@ export class Store {
     const id = this.uniqueId('docs', `${monthDay()}-${sanitize(input.title)}`)
     const dir = path.join(this.root, 'docs', id)
     ensureDir(dir)
-    const now = new Date().toISOString()
+    const now = isoNow()
     const template = this.templates().find((t) => t.slug === input.templateSlug)
     const proto = input.prototypeId ? this.prototypes().find((p) => p.meta.id === input.prototypeId) : undefined
-    const meta = { id, title: input.title, template: template?.name ?? '', updated: now }
+    // 字段与 macOS 原生版 DocMeta 一致（templateSlug、templateName、protoID、scope 必填），template 留给旧版 Windows 读
+    const meta = {
+      id,
+      title: input.title,
+      templateSlug: template?.slug ?? input.templateSlug ?? '',
+      templateName: template?.name ?? '',
+      template: template?.name ?? '',
+      protoID: proto?.meta.id ?? null,
+      scope: input.scope ?? '',
+      created: now,
+      updated: now
+    }
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
     fs.writeFileSync(path.join(dir, 'prompt.md'), docPrompt(this.root, dir, input, template, proto))
     return this.docs().find((d) => d.meta.id === id)!
+  }
+
+  /** 本地 Markdown 原样存成文档（与 macOS 原生版 DocStore.createImportedDoc 一致），相对路径引用的图片一起拷过来 */
+  importMarkdownDocs(files: string[]): DocItem[] {
+    const out: DocItem[] = []
+    for (const file of files) {
+      if (!/\.(md|markdown|mdown|mkd)$/i.test(file)) continue
+      const body = readTextAuto(file)
+      if (!body.trim()) continue
+      const title = sanitize(markdownTitle(body) ?? path.basename(file).replace(/\.[^.]+$/, ''))
+      const id = this.uniqueId('docs', `${monthDay()}-${title}`)
+      const dir = path.join(this.root, 'docs', id)
+      ensureDir(dir)
+      const now = isoNow()
+      const meta = { id, title, templateSlug: 'import', templateName: '本地导入', template: '本地导入', protoID: null, scope: '', created: now, updated: now }
+      fs.writeFileSync(path.join(dir, 'prompt.md'), `# ${title}\n\n- 编号：\`${id}\`\n- 来源：从本地导入（\`${file}\`）\n`)
+      fs.writeFileSync(path.join(dir, 'doc.md'), body)
+      fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+      copyRelativeAssets(body, path.dirname(file), dir)
+      const item = this.docs().find((d) => d.meta.id === id)
+      if (item) out.push(item)
+    }
+    return out
   }
 
   saveDocContent(id: string, content: string): DocItem {
@@ -458,7 +756,7 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath)
     if (meta) {
-      meta.updated = new Date().toISOString()
+      meta.updated = isoNow()
       fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     }
     return this.docs().find((d) => d.meta.id === id)!
@@ -472,15 +770,15 @@ export class Store {
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath) || { id }
     meta.title = trimmed
-    meta.updated = new Date().toISOString()
+    meta.updated = isoNow()
     fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     return this.docs().find((d) => d.meta.id === id)!
   }
 
-  deleteDoc(id: string): void {
+  deleteDoc(id: string): string | null {
     const dir = this.resolveSafe(path.join('docs', id))
-    if (!dir || !fs.existsSync(dir)) return
-    fs.rmSync(dir, { recursive: true, force: true })
+    if (!dir || !fs.existsSync(dir)) return null
+    return this.stageDelete(dir)
   }
 
   createTemplate(input: { name: string; description: string; body: string }): TemplateItem {
@@ -489,7 +787,7 @@ export class Store {
     const slug = this.uniqueSlug('doc-templates', `${monthDay()}-${sanitize(name)}`)
     const dir = path.join(this.root, 'doc-templates', slug)
     ensureDir(dir)
-    const now = new Date().toISOString()
+    const now = isoNow()
     const meta = {
       slug,
       name,
@@ -503,12 +801,12 @@ export class Store {
     return this.templates().find((t) => t.slug === slug)!
   }
 
-  deleteTemplate(slug: string): void {
+  deleteTemplate(slug: string): string | null {
     const dir = this.resolveSafe(path.join('doc-templates', slug))
-    if (!dir || !fs.existsSync(dir)) return
+    if (!dir || !fs.existsSync(dir)) return null
     const meta = readJSON<any>(path.join(dir, 'meta.json'))
     if (meta?.isBuiltIn) throw new Error('内置模板不支持删除')
-    fs.rmSync(dir, { recursive: true, force: true })
+    return this.stageDelete(dir)
   }
 
   elements(): ElementItem[] {
@@ -575,6 +873,7 @@ export class Store {
       title: it.title ?? '',
       category: it.category ?? 'Motion',
       creatorName: it.creatorName ?? '',
+      creatorAvatar: it.creatorAvatar ? absoluteMedia(base, it.creatorAvatar) : undefined,
       sourceUrl: it.sourceUrl ?? '',
       isVideo: !!it.isVideo,
       posterUrl: absoluteMedia(base, it.posterUrl ?? it.poster),
@@ -606,7 +905,7 @@ export class Store {
     }
     if (Object.keys(fresh).length > 0) {
       cache.counts = { ...cache.counts, ...fresh }
-      cache.updatedAt = new Date().toISOString()
+      cache.updatedAt = isoNow()
       fs.writeFileSync(path.join(this.root, 'skill-stars.json'), JSON.stringify(cache, null, 2))
     }
     return cache
@@ -686,6 +985,11 @@ ${input.note ? `## 补充说明\n\n${input.note}\n\n` : ''}## 视觉与组件约
 `
 }
 
+/** 和 macOS 原生版 JSONEncoder .iso8601 一样的时间格式：不带毫秒，否则原生版解码失败 */
+export function isoNow(): string {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
+}
+
 function chunked<T>(list: T[], size: number): T[][] {
   const out: T[][] = []
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
@@ -758,6 +1062,41 @@ function firstParagraph(md: string, skipHeadings = false): string {
   return ''
 }
 
+const REF_IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif']
+
+const PLATFORM_TITLE: Record<Platform, string> = { web: '网页/PPT', app: 'APP', miniapp: '小程序' }
+
+/** 复刻提示词，和原生版 ProtoGenerator.agentForkPrompt 一致 */
+function forkPrompt(item: ProtoItem, dir: string): string {
+  const todo = item.pages.filter((p) => !p.exists)
+  const done = item.pages.filter((p) => p.exists)
+  const fileOf = (f: string) => path.join(dir, f)
+  const doneNote = done.length ? '\n\n## 已经放好的页面（用户导入的 HTML，原样保留，不要改写）\n' + done.map((p) => `- 「${p.title}」\`${fileOf(p.file)}\``).join('\n') : ''
+  const list = todo.map((p, i) => {
+    const src = path.join(dir, 'fork-sources', p.source ?? '')
+    const refs: string[] = []
+    if (fs.existsSync(path.join(src, 'page.html'))) refs.push(`原页面代码 \`${path.join(src, 'page.html')}\``)
+    if (fs.existsSync(path.join(src, 'shot.png'))) refs.push(`截图 \`${path.join(src, 'shot.png')}\``)
+    return `${i + 1}. 「${p.title}」→ 写到 \`${fileOf(p.file)}\`\n   参考：${refs.join('，')}`
+  }).join('\n')
+  const nav = item.pages.map((p) => `「${p.title}」= ${p.file}`).join('，')
+  return `请把下面 ${todo.length} 个页面 1:1 复刻成一套能点击的多页 HTML 原型（SpaceDesign 设计「${item.meta.title}」）。
+
+## 页面和参考
+${list}${doneNote}
+
+## 复刻要求（准确度第一，宁可慢，不能走样）
+- 1:1：布局、间距、字号、字重、行高、颜色、圆角、阴影、图标位置、组件形态都和原页面一致，文字内容逐字保留，页面从上到下的每个区块都要有，不合并、不省略、不缩短。有原页面代码时直接照搬它的 CSS 数值和 DOM 结构，再对照截图核对；只有截图的页面按截图逐块还原。
+- 一页一页做：写某一页之前，先重新读这一页的原页面代码和截图，不要凭前面页面的印象写。写完立刻和截图逐块对比，有出入就改，确认一致再做下一页。
+- 页面多也不能降低标准：后面的页面和第一页一样完整，不要因为篇幅把后面的页面写简单。上下文不够时，先把当前这页做完整，告诉用户还剩哪几页，让用户再让你继续。
+- 每页的样式写在本页 \`<style>\` 里，保证每一页单独打开都和原页面一致。只有多页完全相同的部分（比如同一个顶栏）可以抽到 \`${fileOf('shared.css')}\`，用 \`<link rel="stylesheet" href="shared.css">\` 引用，不要为了共用样式改动任何一页的细节。
+- 页面之间能跳转：导航、按钮、列表项用相对链接互相连起来。文件对应：${nav}。
+- 把原产品的 Logo、品牌名换成占位（如「Logo」「产品名」），图片和插画用色块或 CSS 渐变占位；不要照搬原页面的脚本、埋点和外链资源。
+- 关键交互用原生 JS 跑通（Tab 切换、弹窗、筛选等），不使用 Emoji。
+- 目标平台：${PLATFORM_TITLE[item.meta.platform]}（${PLATFORM_SPEC[item.meta.platform]}）。
+- 先写 index.html，再按上面的顺序依次写其他页。每写完一页，SpaceDesign 就会显示出来。`
+}
+
 const PLATFORM_SPEC: Record<Platform, string> = {
   web: '桌面响应式网页，基准宽度 1280px，流式自适应',
   miniapp: '微信小程序视口，基准 390×844，顶部预留胶囊区',
@@ -811,4 +1150,53 @@ ${proto ? `- 原型提示词：\`${path.join(protoDir, 'prompt.md')}\`\n- 原型
 ${template?.body ?? ''}
 \`\`\`
 `
+}
+
+/** 读文本：先按 UTF-8，有乱码再按 GB18030（Windows 记事本存的中文常见） */
+export function readTextAuto(file: string): string {
+  const buf = fs.readFileSync(file)
+  const utf8 = buf.toString('utf8')
+  if (!utf8.includes('\uFFFD')) return utf8.replace(/^\uFEFF/, '')
+  try { return new TextDecoder('gb18030').decode(buf) } catch { return utf8 }
+}
+
+/** 第一个一级或二级标题 */
+export function markdownTitle(md: string): string | null {
+  for (const line of md.split(/\r?\n/)) {
+    const t = line.trim()
+    if (t.startsWith('# ') || t.startsWith('## ')) {
+      const s = t.replace(/^#+/, '').trim()
+      if (s) return s
+    }
+  }
+  return null
+}
+
+/** 把相对路径引用的本地图片、样式、脚本一起拷过来；跳出原文件夹（../）的引用不拷 */
+export function copyRelativeAssets(text: string, srcDir: string, dstDir: string): void {
+  const patterns = [/(?:src|href|poster)\s*=\s*["']([^"'#?]+)/gi, /url\(\s*["']?([^"')#?]+)/gi, /!\[[^\]]*\]\(\s*<?([^)\s>]+)/gi]
+  const seen = new Set<string>()
+  for (const re of patterns) {
+    for (const m of text.matchAll(re)) {
+      let rel = m[1].trim()
+      try { rel = decodeURIComponent(rel) } catch {}
+      if (!rel || seen.has(rel) || rel.includes(':') || rel.startsWith('/') || rel.split(/[\\/]/).includes('..')) continue
+      seen.add(rel)
+      const src = path.join(srcDir, rel)
+      const dst = path.join(dstDir, rel)
+      try {
+        if (!fs.statSync(src).isFile() || fs.existsSync(dst)) continue
+        ensureDir(path.dirname(dst))
+        fs.copyFileSync(src, dst)
+      } catch {}
+    }
+  }
+}
+
+/** 风格卡展示用的页面，和原生版 StyleCard.displayHTML 一致：高保真快照 > 原页面源码 > 生成的示例页 */
+function styleDisplayFile(dir: string): string | null {
+  for (const rel of ['source/page-full.html', 'source/page.html', 'preview.html']) {
+    if (fs.existsSync(path.join(dir, rel))) return rel
+  }
+  return null
 }

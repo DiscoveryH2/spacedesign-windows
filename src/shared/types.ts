@@ -20,13 +20,20 @@ export interface StyleCard {
   meta: StyleMeta
   designMD: string
   previewUrl: string | null
+  /** 展示用页面：提取的风格是原网页快照，内置风格是示例页 */
+  displayUrl: string | null
 }
 
 export interface ProtoPage {
   file: string
   title: string
   url: string
+  /** 复刻来源（fork-sources 里的子目录名），新增的页面为空 */
   source?: string
+  /** 新增页面时写的需求 */
+  note?: string
+  /** 这一页的 HTML 写好了没有 */
+  exists: boolean
 }
 
 export interface ProtoMeta {
@@ -45,6 +52,25 @@ export interface ProtoItem {
   pages: ProtoPage[]
   hasHTML: boolean
   indexUrl: string | null
+  /** 复刻来的设计（风格记为 fork） */
+  isFork: boolean
+}
+
+/** 复刻页面时已收集、还没开始复刻的一页，放在数据目录的 .fork-staging 里，和原生版共用 */
+export interface ForkStaged {
+  id: string
+  kind: 'web' | 'screenshot' | 'html'
+  title: string
+  url?: string
+  shotUrl?: string
+}
+
+/** 新建设计时附带的参考（截图或 HTML），先放在 .create-refs 里，创建时拷进设计的 refs/ */
+export interface CreateRef {
+  id: string
+  name: string
+  isHTML: boolean
+  url: string
 }
 
 export interface DocMeta {
@@ -95,6 +121,7 @@ export interface FeedItem {
   title: string
   category: string
   creatorName: string
+  creatorAvatar?: string
   sourceUrl: string
   isVideo: boolean
   posterUrl: string
@@ -110,6 +137,10 @@ export interface BootInfo {
   route: string
   themes: string
   theme?: string
+  /** 快捷键修饰键：macOS 是 ⌘，Windows 是 Ctrl+ */
+  modKey: string
+  /** 废纸篓（macOS）或回收站（Windows） */
+  trashName: string
 }
 
 export interface StarsCache {
@@ -209,4 +240,74 @@ export interface ForkSourceInput {
   html?: string
   shotDataUrl?: string
   previewUrl?: string
+}
+
+// MARK: 检查更新
+
+export interface UpdateRelease {
+  version: string
+  notes: string
+  page: string
+  assetName?: string
+  assetUrl?: string
+  assetSize?: number
+  sigUrl?: string
+  /** 有本平台安装包、有签名、能原地替换，才在 App 内安装 */
+  inApp: boolean
+}
+
+export interface UpdateState {
+  phase: 'idle' | 'checking' | 'latest' | 'available' | 'downloading' | 'verifying' | 'ready' | 'installing' | 'failed'
+  current: string
+  release?: UpdateRelease
+  progress?: number
+  error?: string
+}
+
+// MARK: 推送文档
+
+export type DocPushTarget = 'feishu' | 'dingdoc' | 'tencentdoc' | 'custom'
+
+export interface CloudDocPush {
+  enabled: boolean
+  mode: 'agent' | 'command'
+  /** 命令里可用 {file}（doc.md 路径）、{title}、{dir}（文档文件夹） */
+  command: string
+}
+
+export interface DocPushSettings {
+  feishu: boolean
+  dingdoc: CloudDocPush
+  tencentdoc: CloudDocPush
+  custom: { enabled: boolean; name: string; mode: 'webhook' | 'command'; command: string; hasURL: boolean }
+}
+
+export interface DocPushResult {
+  message: string
+  url?: string
+}
+
+export interface DocPushTargetInfo {
+  id: DocPushTarget
+  title: string
+  viaAgent: boolean
+}
+
+// MARK: 设计预览：改文字与评论
+
+export interface TextEdit {
+  orig: string
+  now: string
+  k: number
+}
+
+export interface DesignComment {
+  id: string
+  selector: string
+  tag: string
+  snippet: string
+  rx: number
+  ry: number
+  text: string
+  created: string
 }

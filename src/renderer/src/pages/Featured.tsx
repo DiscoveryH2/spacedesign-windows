@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { CaseInsight, ElementItem, FeedItem, ProtoItem, StyleCard } from '@shared/types'
 import { skills, skillCategories, tools, toolCategories, hostOf, skillOwner, type SkillItem, type ToolItem } from '@shared/catalogs'
 import { api } from '../api'
-import { formatStars, relativeTime } from '../hooks'
-import { parseStyle, stylePrompt } from '../lib/designMd'
+import { formatStars } from '../hooks'
+import { stylePrompt } from '../lib/designMd'
 import { Drawer } from '../components/Drawer'
+import { StyleGallery } from '../components/StyleGallery'
 import {
   Button, CopyButton, Empty, Icon, PlatformBadge, Search, SectionTitle, Tabs, toast
 } from '../components/ui'
@@ -19,8 +20,10 @@ const SECTION_TITLES: Record<Section, string> = {
   tools: '工具库'
 }
 
-export function Featured({ section, styles, favorites, onToggleFavorite, onOpenDesign, onPaywall, onUsageChanged, onOpenSettings }: {
+export function Featured({ section, stylePlatform, setStylePlatform, styles, favorites, onToggleFavorite, onOpenDesign, onPaywall, onUsageChanged, onOpenSettings }: {
   section: Section
+  stylePlatform: string
+  setStylePlatform: (p: string) => void
   styles: StyleCard[] | null
   favorites: string[]
   onToggleFavorite: (slug: string) => void
@@ -31,17 +34,22 @@ export function Featured({ section, styles, favorites, onToggleFavorite, onOpenD
 }) {
   void onOpenDesign
   const title = SECTION_TITLES[section]
-  if (section === 'styles') return <StyleSection title={title} styles={styles} favorites={favorites} onToggle={onToggleFavorite} />
+  if (section === 'styles') return <StyleSection title={title} platform={stylePlatform} setPlatform={setStylePlatform} styles={styles} favorites={favorites} onToggle={onToggleFavorite} />
   if (section === 'inspirations') return <InspirationSection title={title} onPaywall={onPaywall} onUsageChanged={onUsageChanged} onOpenSettings={onOpenSettings} />
   if (section === 'elements') return <ElementSection title={title} />
   if (section === 'skills') return <SkillSection title={title} />
   return <ToolSection title={title} />
 }
 
+const INSPIRATION_CATEGORIES = ['Motion', 'Web', 'Product', 'Branding', '3D', 'Illustration', 'Print']
+const CATEGORY_TITLES: Record<string, string> = {
+  Motion: '动效', Web: '网页', Product: '产品', Branding: '品牌', '3D': '3D', Illustration: '插画', Print: '平面'
+}
+const categoryTitle = (raw: string) => CATEGORY_TITLES[raw] ?? raw
+
 function TopBar({ title, children, trailing }: { title: string; children?: React.ReactNode; trailing?: React.ReactNode }) {
   return (
-    <header className="topbar">
-      <div className="page-title" style={{ marginRight: 6 }}>{title}</div>
+    <header className="topbar" aria-label={title}>
       {children}
       <div className="trailing">{trailing}</div>
     </header>
@@ -50,13 +58,14 @@ function TopBar({ title, children, trailing }: { title: string; children?: React
 
 /* ---------------- 风格库 ---------------- */
 
-export function StyleSection({ title, styles, favorites, onToggle }: {
+export function StyleSection({ title, platform, setPlatform, styles, favorites, onToggle }: {
   title: string
+  platform: string
+  setPlatform: (p: string) => void
   styles: StyleCard[] | null
   favorites: string[]
   onToggle: (slug: string) => void
 }) {
-  const [platform, setPlatform] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<StyleCard | null>(null)
   const [mode, setMode] = useState<'preview' | 'code'>('preview')
@@ -70,11 +79,12 @@ export function StyleSection({ title, styles, favorites, onToggle }: {
     return hay.includes(query)
   }), [all, platform, query])
 
+  // 和原生版一样：APP 排第一个并默认选中，「全部」放最后
   const platformTabs = [
-    { value: 'all', title: '全部', count: all.length },
-    { value: 'web', title: '网页/PPT' },
     { value: 'app', title: 'APP' },
-    { value: 'miniapp', title: '小程序' }
+    { value: 'web', title: '网页/PPT' },
+    { value: 'miniapp', title: '小程序' },
+    { value: 'all', title: '全部' }
   ]
 
   return (
@@ -84,20 +94,13 @@ export function StyleSection({ title, styles, favorites, onToggle }: {
       </TopBar>
       <div className="content">
         {filtered.length === 0 ? <Empty title="没有匹配的风格卡" /> : (
-          <div className="grid styles">
-            {filtered.map((card) => (
-              <StyleCardView
-                key={card.meta.slug}
-                card={card}
-                favorite={favorites.includes(card.meta.slug)}
-                onOpen={() => { setSelected(card); setMode('preview') }}
-              />
-            ))}
-          </div>
+          <StyleGallery cards={filtered} favorites={favorites} onOpen={(card) => { setSelected(card); setMode('preview') }} />
         )}
       </div>
 
       <Drawer
+        full
+        backLabel="全部风格"
         open={!!selected}
         onClose={() => setSelected(null)}
         title={selected ? (
@@ -117,84 +120,14 @@ export function StyleSection({ title, styles, favorites, onToggle }: {
         )}
       >
         {selected && (mode === 'preview' ? (
-          selected.previewUrl
-            ? <iframe className="iframe-frame" src={selected.previewUrl} title={selected.meta.name} />
+          selected.displayUrl
+            ? <iframe className="iframe-frame" src={selected.displayUrl} title={selected.meta.name} />
             : <div className="empty"><div className="empty-title">这张卡没有示例页面</div></div>
         ) : (
           <pre className="code-view">{selected.designMD}</pre>
         ))}
       </Drawer>
     </>
-  )
-}
-
-function StyleMock({ tokens }: { tokens: import('../lib/designMd').StyleTokens }) {
-  return (
-    <div className="style-mock" style={{ background: tokens.background }}>
-      <div className="mock-side" style={{ background: tokens.surface, borderColor: tokens.border }} />
-      <div className="mock-main">
-        <div className="mock-bar" style={{ background: tokens.surface, borderColor: tokens.border }}>
-          <i style={{ background: tokens.primary }} />
-          <i /><i />
-        </div>
-        <div className="mock-cards">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="mock-tile" style={{ background: tokens.surface, borderColor: tokens.border }}>
-              <i className="mock-line" style={{ background: tokens.text, opacity: .75 }} />
-              <i className="mock-line short" style={{ background: tokens.textSecondary, opacity: .5 }} />
-              <i className="mock-chip" style={{ background: tokens.primary }} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function StyleCardView({ card, favorite, onOpen }: { card: StyleCard; favorite: boolean; onOpen: () => void }) {
-  const tokens = useMemo(() => parseStyle(card.designMD, card.meta.name), [card.designMD, card.meta.name])
-  const [shot, setShot] = useState<string | null>(null)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el || shot) return
-    let alive = true
-    let requested = false
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting || requested) continue
-        requested = true
-        observer.disconnect()
-        api.styleShot(card.meta.slug).then((url) => { if (alive && url) setShot(url) }).catch(() => {})
-      }
-    }, { rootMargin: '320px' })
-    observer.observe(el)
-    return () => { alive = false; observer.disconnect() }
-  }, [card.meta.slug, shot])
-
-  return (
-    <div ref={ref} className="style-card card hoverable" onClick={onOpen}>
-      <div className="style-cover" style={{ background: tokens.background }}>
-        {shot
-          ? <img className="style-shot" src={shot} alt="" loading="lazy" />
-          : <StyleMock tokens={tokens} />}
-        <div className="style-cover-swatches">
-          {[tokens.primary, tokens.accent, tokens.surface, tokens.border, tokens.text].map((color, i) => (
-            <i key={i} style={{ background: color }} />
-          ))}
-        </div>
-      </div>
-      <div className="style-body">
-        <div className="style-name">{card.meta.name}</div>
-        <div className="style-sub">{card.meta.subtitle || tokens.layout}</div>
-        <div className="style-tags">
-          <PlatformBadge platform={card.meta.platform} />
-          {card.meta.tags.slice(0, 2).map((tag) => <span key={tag} className="tag">{tag}</span>)}
-          {favorite && <span className="tag">已收藏</span>}
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -226,6 +159,56 @@ function insightToMarkdown(item: FeedItem, ins: CaseInsight): string {
   return parts.join('\n\n')
 }
 
+/** 容器宽度，决定瀑布流列数 */
+function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
+  const ref = useRef<T>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver((entries) => setWidth(entries[0]?.contentRect.width ?? 0))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, width]
+}
+
+/** 卡片比例限制在 0.72 到 1.65 之间，太高太扁的图不至于撑坏一列 */
+function cardAspect(item: FeedItem): number {
+  const r = item.aspectW > 0 && item.aspectH > 0 ? item.aspectW / item.aspectH : 1.6
+  return Math.min(Math.max(r, 0.72), 1.65)
+}
+
+/** 贪心分列：每张卡放进当前最矮的一列，和原生版一样 */
+function distributeColumns(items: FeedItem[], count: number): FeedItem[][] {
+  const cols = Math.max(1, count)
+  const buckets: FeedItem[][] = Array.from({ length: cols }, () => [])
+  const heights = new Array(cols).fill(0)
+  for (const item of items) {
+    let idx = 0
+    for (let i = 1; i < cols; i++) if (heights[i] < heights[idx]) idx = i
+    buckets[idx].push(item)
+    heights[idx] += 1 / cardAspect(item) + 0.28
+  }
+  return buckets
+}
+
+function columnCount(width: number): number {
+  if (width >= 1040) return 4
+  if (width >= 740) return 3
+  if (width >= 480) return 2
+  return 1
+}
+
+function CreatorAvatar({ item, size = 18 }: { item: FeedItem; size?: number }) {
+  const [failed, setFailed] = useState(false)
+  const initial = item.creatorName.replace(/^@/, '').slice(0, 1).toUpperCase() || '?'
+  if (item.creatorAvatar && !failed) {
+    return <img className="feed-avatar" style={{ width: size, height: size }} src={item.creatorAvatar} alt="" loading="lazy" onError={() => setFailed(true)} />
+  }
+  return <span className="feed-avatar" style={{ width: size, height: size }}>{initial}</span>
+}
+
 function FeedCardMedia({ item }: { item: FeedItem }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -251,21 +234,15 @@ function FeedCardMedia({ item }: { item: FeedItem }) {
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
-    if (inView) {
-      void v.play().catch(() => {})
-    } else {
-      v.pause()
-    }
+    if (inView) void v.play().catch(() => {})
+    else v.pause()
   }, [inView])
 
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   return (
-    <div
-      ref={wrapRef}
-      className="feed-media"
-      style={{ aspectRatio: `${item.aspectW} / ${item.aspectH}` }}
-    >
+    <div ref={wrapRef} className="feed-media" style={{ aspectRatio: String(cardAspect(item)) }}>
       {item.posterUrl && <img src={item.posterUrl} loading="lazy" alt={item.title} />}
-      {inView && item.isVideo && item.videoUrl && (
+      {inView && !reduceMotion && item.isVideo && item.videoUrl && (
         <video
           ref={videoRef}
           className={'feed-auto-video' + (playing ? ' is-ready' : '')}
@@ -278,6 +255,30 @@ function FeedCardMedia({ item }: { item: FeedItem }) {
           onPlaying={() => setPlaying(true)}
         />
       )}
+    </div>
+  )
+}
+
+function FeedStage({ item, playing, muted }: { item: FeedItem; playing: boolean; muted: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (playing) void v.play().catch(() => {})
+    else v.pause()
+  }, [playing])
+  return (
+    <div className="feed-stage-wrap">
+      <div className="feed-stage">
+        {item.isVideo && item.videoUrl
+          ? <video ref={videoRef} autoPlay loop muted={muted} playsInline poster={item.posterUrl} src={item.videoUrl} />
+          : item.posterUrl && <img src={item.posterUrl} alt={item.title} />}
+      </div>
+      <div className="feed-stage-meta">
+        <CreatorAvatar item={item} size={22} />
+        <span>{item.creatorName}</span>
+        {item.sourceUrl && <><span style={{ color: 'var(--tertiary)' }}>·</span><span className="src">{item.sourceUrl}</span></>}
+      </div>
     </div>
   )
 }
@@ -298,10 +299,16 @@ function InspirationSection({ title, onPaywall, onUsageChanged, onOpenSettings }
   const [insightData, setInsightData] = useState<CaseInsight | null>(null)
   const [insightError, setInsightError] = useState<string | null>(null)
   const [insightEn, setInsightEn] = useState(false)
+  const [playing, setPlaying] = useState(true)
+  const [muted, setMuted] = useState(true)
+  const [gridRef, gridWidth] = useWidth<HTMLDivElement>()
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setLimit(FEED_PAGE_SIZE) }, [tab, search])
 
   useEffect(() => {
+    setPlaying(true)
+    setMuted(true)
     if (!selectedFeed) {
       setInsightOpen(false)
       setInsightData(null)
@@ -341,97 +348,121 @@ function InspirationSection({ title, onPaywall, onUsageChanged, onOpenSettings }
       } else if (msg.includes('NO_API_KEY')) {
         setInsightError('NO_API_KEY')
       } else {
-        setInsightError(msg)
+        setInsightError(msg.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''))
       }
     } finally {
       setInsightLoading(false)
     }
   }
 
+  function tapInsight(item: FeedItem) {
+    if (insightOpen) { setInsightOpen(false); return }
+    if (insightData || insightLoading) { setInsightOpen(true); return }
+    void runInsight(item, false)
+  }
+
   const categories = useMemo(() => {
-    const set = new Set<string>()
-    for (const item of feed) set.add(item.category)
-    return [...set]
+    const extra = [...new Set(feed.map((item) => item.category))].filter((c) => !INSPIRATION_CATEGORIES.includes(c)).sort()
+    return [...INSPIRATION_CATEGORIES, ...extra]
   }, [feed])
 
   const query = search.trim().toLowerCase()
   const cases = useMemo(() => feed.filter((item) => {
     if (tab !== 'all' && item.category !== tab) return false
     if (!query) return true
-    return `${item.title} ${item.creatorName}`.toLowerCase().includes(query)
+    return `${item.title} ${item.creatorName} ${item.category}`.toLowerCase().includes(query)
   }), [feed, tab, query])
 
   const visibleCases = useMemo(() => cases.slice(0, limit), [cases, limit])
+  const columns = useMemo(() => distributeColumns(visibleCases, columnCount(gridWidth || 1040)), [visibleCases, gridWidth])
+
+  // 滚到底自动加载下一批
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || cases.length <= limit) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setLimit((n) => n + FEED_PAGE_SIZE)
+    }, { rootMargin: '600px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [cases.length, limit])
 
   return (
     <>
-      <TopBar title={title} trailing={<Search value={search} onChange={setSearch} placeholder="搜索灵感…" />}>
-        <Tabs items={[{ value: 'all', title: '全部' }, ...categories.map((c) => ({ value: c, title: c }))]} value={tab} onChange={setTab} />
+      <TopBar title={title} trailing={<>
+        {cases.length > 0 && <span className="badge" style={{ fontSize: 11.5, padding: '5px 9px' }}>共 {cases.length} 条</span>}
+        <Search value={search} onChange={setSearch} placeholder="搜索灵感…" />
+      </>}>
+        <Tabs items={[{ value: 'all', title: '全部' }, ...categories.map((c) => ({ value: c, title: categoryTitle(c) }))]} value={tab} onChange={setTab} />
       </TopBar>
       <div className="content">
-        {visibleCases.length > 0 ? (
-          <>
-            <div className="feed-grid">
-              {visibleCases.map((item) => (
-                <div key={item.id} className="feed-card" onClick={() => setSelectedFeed(item)}>
-                  <FeedCardMedia item={item} />
-                  <div className="feed-title">{item.title}</div>
-                  <div className="feed-meta">{item.creatorName} · {item.category}</div>
-                </div>
-              ))}
-            </div>
-            {cases.length > visibleCases.length && (
-              <div className="load-more-row">
-                <Button onClick={() => setLimit((n) => n + FEED_PAGE_SIZE)}>
-                  加载更多（已显示 {visibleCases.length} / {cases.length}）
-                </Button>
+        <div ref={gridRef}>
+          {visibleCases.length > 0 ? (
+            <>
+              <div className="masonry">
+                {columns.map((col, i) => (
+                  <div key={i} className="masonry-col">
+                    {col.map((item) => (
+                      <div key={item.id} className="feed-card" onClick={() => setSelectedFeed(item)}>
+                        <FeedCardMedia item={item} />
+                        <div className="feed-title">{item.title}</div>
+                        <div className="feed-byline">
+                          <CreatorAvatar item={item} />
+                          <span>{item.creatorName}</span>
+                          <span>·</span>
+                          <span>{categoryTitle(item.category)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </div>
-            )}
-          </>
-        ) : (
-          <Empty title="没有匹配的灵感" />
-        )}
+              {cases.length > visibleCases.length && <div ref={sentinelRef} className="feed-sentinel" />}
+            </>
+          ) : (
+            <Empty title={feed.length === 0 ? '正在加载灵感库…' : '没有匹配的灵感'} />
+          )}
+        </div>
       </div>
 
       <Drawer
+        full
+        backLabel="设计案例"
         open={!!selectedFeed}
         onClose={() => setSelectedFeed(null)}
-        title={selectedFeed?.title ?? ''}
+        title={selectedFeed ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{selectedFeed.title}</span>
+            <span className="badge">{categoryTitle(selectedFeed.category)}</span>
+          </div>
+        ) : ''}
         actions={selectedFeed && (
           <>
-            <Button
-              tone={insightOpen ? 'primary' : 'secondary'}
-              disabled={insightLoading}
-              onClick={() => {
-                if (insightOpen && insightData) setInsightOpen(false)
-                else if (insightData) setInsightOpen(true)
-                else void runInsight(selectedFeed, false)
-              }}
-            >
-              <Icon name="sparkles" size={13} /> {insightLoading ? '解读中…' : '设计解读'}
-            </Button>
+            {selectedFeed.isVideo && selectedFeed.videoUrl && (
+              <>
+                <Button tone="ghost" className="icon" title={playing ? '暂停播放' : '继续播放'} onClick={() => setPlaying((p) => !p)}>
+                  <Icon name={playing ? 'pause' : 'play'} size={13} />
+                </Button>
+                <Button tone="ghost" className="icon" title={muted ? '取消静音' : '静音'} onClick={() => setMuted((m) => !m)}>
+                  <Icon name={muted ? 'mute' : 'sound'} size={14} />
+                </Button>
+              </>
+            )}
             {selectedFeed.sourceUrl && (
               <Button tone="ghost" onClick={() => api.openExternal(selectedFeed.sourceUrl)}>
-                查看原帖 <Icon name="external" size={12} />
+                打开 X 原帖 <Icon name="external" size={12} />
               </Button>
             )}
+            <Button tone="secondary" disabled={insightLoading && !insightOpen} onClick={() => tapInsight(selectedFeed)}>
+              <Icon name="sparkles" size={13} /> {insightOpen ? '收起解读' : insightLoading ? '解读中…' : '解读设计'}
+            </Button>
             <CopyButton text={feedPrompt(selectedFeed)} label="复制给 Agent" />
           </>
         )}
       >
         {selectedFeed && (
           <div className={'feed-detail-split' + (insightOpen ? ' has-insight' : '')}>
-            <div className="feed-detail">
-              <div className="feed-detail-stage">
-                {selectedFeed.isVideo && selectedFeed.videoUrl
-                  ? <video controls autoPlay loop muted playsInline poster={selectedFeed.posterUrl} src={selectedFeed.videoUrl} />
-                  : selectedFeed.posterUrl && <img src={selectedFeed.posterUrl} alt={selectedFeed.title} />}
-              </div>
-              <div className="feed-detail-meta">
-                <span>{selectedFeed.creatorName}</span>
-                <span className="badge">{selectedFeed.category}</span>
-              </div>
-            </div>
+            <FeedStage item={selectedFeed} playing={playing} muted={muted} />
 
             {insightOpen && (
               <aside className="insight-pane">
@@ -572,6 +603,55 @@ function useFeed(): FeedItem[] {
 
 const ELEMENT_KINDS: Array<[string, string]> = [['all', '全部'], ['motion', '动效'], ['comp', '组件'], ['icon', '图标'], ['palette', '配色'], ['font', '字体']]
 
+/** 动效、组件：把示例页（元素在 560×420 舞台中间）放大 1.55 倍裁进卡片，进入可视区才加载，动效直接播起来 */
+function ElementLive({ el }: { el: ElementItem }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(false)
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const io = new IntersectionObserver((entries) => setInView(entries.some((e) => e.isIntersecting)), { rootMargin: '200px' })
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0]?.contentRect
+      if (r && r.width > 0) setScale(Math.max(r.width / 560, r.height / 420) * 1.55)
+    })
+    io.observe(node)
+    ro.observe(node)
+    return () => { io.disconnect(); ro.disconnect() }
+  }, [])
+  return (
+    <div ref={ref} className="el-stage">
+      {inView && (
+        <iframe
+          src={el.previewUrl}
+          title={el.name}
+          tabIndex={-1}
+          scrolling="no"
+          style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+        />
+      )}
+    </div>
+  )
+}
+
+function ElementCover({ el }: { el: ElementItem }) {
+  if (el.kind === 'motion' || el.kind === 'comp') return <ElementLive el={el} />
+  return (
+    <div className="el-stage">
+      {el.kind === 'palette' && el.colors.length > 0 ? (
+        <div className="el-swatches">{el.colors.slice(0, 5).map((c, i) => <i key={i} style={{ background: c }} />)}</div>
+      ) : el.kind === 'font' ? (
+        <div className="el-font">Aa<small>永字</small></div>
+      ) : el.kind === 'icon' ? (
+        <ElementLive el={el} />
+      ) : (
+        <div className="el-icon"><Icon name="palette" size={28} /></div>
+      )}
+    </div>
+  )
+}
+
 function ElementSection({ title }: { title: string }) {
   const [search, setSearch] = useState('')
   const [kind, setKind] = useState('all')
@@ -587,6 +667,9 @@ function ElementSection({ title }: { title: string }) {
     if (!query) return true
     return `${el.name} ${el.summary}`.toLowerCase().includes(query)
   })
+  const groups = ELEMENT_KINDS.slice(1)
+    .map(([value, name]) => ({ value, name, list: filtered.filter((el) => el.kind === value) }))
+    .filter((g) => g.list.length > 0)
 
   return (
     <>
@@ -595,27 +678,26 @@ function ElementSection({ title }: { title: string }) {
       </TopBar>
       <div className="content">
         {filtered.length === 0 ? <Empty title="没有匹配的元素" /> : (
-          <div className="grid cards">
-            {filtered.map((el) => (
-              <div key={el.slug} className="element-card card hoverable" onClick={() => { setSelected(el); setDrawerTab('preview') }}>
-                <div className="element-preview">
-                  {el.kind === 'palette' && el.colors.length > 0 ? (
-                    <div className="element-swatches">{el.colors.map((c, i) => <i key={i} style={{ background: c }} />)}</div>
-                  ) : el.kind === 'font' ? (
-                    <div className="element-font">Aa<small>永字</small></div>
-                  ) : (
-                    <Icon name={el.kind === 'motion' ? 'play' : el.kind === 'comp' ? 'stack' : el.kind === 'icon' ? 'star' : 'palette'} size={24} />
-                  )}
+          <div className="el-groups">
+            {groups.map((g) => (
+              <section key={g.value}>
+                {groups.length > 1 && <div className="style-group-title">{g.name}</div>}
+                <div className="el-grid">
+                  {g.list.map((el) => (
+                    <div key={el.slug} className="el-card" title={el.summary} onClick={() => { setSelected(el); setDrawerTab('preview') }}>
+                      <ElementCover el={el} />
+                      <div className="el-name">{el.name}</div>
+                    </div>
+                  ))}
                 </div>
-                <div className="element-name">{el.name}</div>
-                <div className="element-sum">{el.summary}</div>
-                <div className="skill-foot"><span className="tag">{el.kindTitle}</span></div>
-              </div>
+              </section>
             ))}
           </div>
         )}
       </div>
       <Drawer
+        full
+        backLabel="全部元素"
         open={!!selected}
         onClose={() => setSelected(null)}
         title={selected ? (
@@ -653,31 +735,18 @@ function SkillSection({ title }: { title: string }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [counts, setCounts] = useState<Record<string, number>>({})
-  const [updatedAt, setUpdatedAt] = useState<string | undefined>()
-  const [refreshing, setRefreshing] = useState(false)
 
+  // 星标数过期就在后台安静更新，没有手动按钮
   useEffect(() => {
+    let alive = true
     api.stars().then((cache) => {
+      if (!alive) return
       setCounts(cache.counts)
-      setUpdatedAt(cache.updatedAt)
       const stale = !cache.updatedAt || Date.now() - new Date(cache.updatedAt).getTime() > 6 * 3600 * 1000
-      if (stale) void refresh()
+      if (stale) api.refreshStars().then((next) => { if (alive) setCounts(next.counts) }).catch(() => {})
     }).catch(() => {})
+    return () => { alive = false }
   }, [])
-
-  async function refresh() {
-    if (refreshing) return
-    setRefreshing(true)
-    try {
-      const cache = await api.refreshStars()
-      setCounts(cache.counts)
-      setUpdatedAt(cache.updatedAt)
-    } catch {
-      toast('星标没能更新，检查网络后再试')
-    } finally {
-      setRefreshing(false)
-    }
-  }
 
   const query = search.trim().toLowerCase()
   const list = skills.filter((s) => {
@@ -692,12 +761,7 @@ function SkillSection({ title }: { title: string }) {
   return (
     <>
       <TopBar title={title}
-        trailing={<>
-          <Button tone="ghost" onClick={refresh} disabled={refreshing}>
-            <Icon name="refresh" size={13} /> {refreshing ? '更新中' : updatedAt ? `星标 ${relativeTime(updatedAt)}` : '更新星标'}
-          </Button>
-          <Search value={search} onChange={setSearch} placeholder="搜索 Skill 或作者…" />
-        </>}>
+        trailing={<Search value={search} onChange={setSearch} placeholder="搜索 Skill 或作者…" />}>
         <Tabs items={[{ value: 'all', title: '全部', count: skills.length }, ...(Object.keys(skillCategories) as Array<keyof typeof skillCategories>).map((key) => ({ value: key, title: skillCategories[key].title }))]} value={category} onChange={setCategory} />
       </TopBar>
       <div className="content">
@@ -757,11 +821,6 @@ function Avatar({ owner, fallback }: { owner: string; fallback: string }) {
 
 /* ---------------- 工具库 ---------------- */
 
-function toolPrompt(tool: ToolItem): string {
-  const catTitle = toolCategories[tool.category]?.title ?? tool.category
-  return `# 设计工具：${tool.name}\n\n网址：${tool.url}\n分类：${catTitle}\n\n${tool.summary}`
-}
-
 function ToolSection({ title }: { title: string }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
@@ -793,17 +852,6 @@ function ToolSection({ title }: { title: string }) {
                       <div className="tool-name">{tool.name}</div>
                       <div className="tool-host">{hostOf(tool.url)}</div>
                     </div>
-                    <button
-                      type="button"
-                      className="card-mini-action"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        void api.copy(toolPrompt(tool))
-                        toast(`已复制 ${tool.name}`)
-                      }}
-                    >
-                      <Icon name="copy" size={11} /> 复制
-                    </button>
                   </div>
                   <div className="tool-sum">{tool.summary}</div>
                 </div>

@@ -28,6 +28,9 @@ const ICONS: Record<string, string[]> = {
   chevronDown: ['M6 9l6 6 6-6'],
   back: ['M9 6l-6 6 6 6'],
   play: ['M8 5l11 7-11 7z'],
+  pause: ['M8 5v14', 'M16 5v14'],
+  mute: ['M4 9v6h4l5 4V5l-5 4z', 'M17 9l4 6', 'M21 9l-4 6'],
+  bookmark: ['M6 3h12v18l-6-4-6 4z'],
   cube: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
   wave: ['M2 12h3l2-6 3 12 3-9 3 6 2-3h3'],
   code: ['M8 8L3 12l5 4', 'M16 8l5 4-5 4'],
@@ -45,7 +48,8 @@ const ICONS: Record<string, string[]> = {
   arrowDown: ['M12 5v14', 'M6 13l6 6 6-6'],
   crown: ['M3 18h18', 'M4 15l2-9 6 5 6-5 2 9z'],
   sidebar: ['M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', 'M9 5v14'],
-  dot: ['M12 12h.01']
+  dot: ['M12 12h.01'],
+  more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01']
 }
 
 export function Icon({ name, size = 16 }: { name: string; size?: number }) {
@@ -92,15 +96,16 @@ export function Search({ value, onChange, placeholder }: { value: string; onChan
   )
 }
 
-export function Button({ children, tone = 'secondary', onClick, disabled, className = '' }: {
+export function Button({ children, tone = 'secondary', onClick, disabled, className = '', title }: {
   children: React.ReactNode
   tone?: 'primary' | 'secondary' | 'ghost' | 'danger'
   onClick?: () => void
   disabled?: boolean
   className?: string
+  title?: string
 }) {
   return (
-    <button className={`btn ${tone} ${className}`} onClick={onClick} disabled={disabled}>{children}</button>
+    <button className={`btn ${tone} ${className}`} onClick={onClick} disabled={disabled} title={title} aria-label={title}>{children}</button>
   )
 }
 
@@ -128,25 +133,49 @@ export function Empty({ title, hint }: { title: string; hint?: string }) {
   )
 }
 
-let toastHandler: ((message: string) => void) | null = null
+export interface ToastAction { label: string; run: () => void | Promise<void> }
+interface ToastMsg { id: number; message: string; action?: ToastAction }
 
-export function toast(message: string) {
-  toastHandler?.(message)
+let toastHandler: ((msg: ToastMsg) => void) | null = null
+let toastSeq = 0
+
+/** 提示条；带 action 时显示按钮（如「撤销」），停留时间更长 */
+export function toast(message: string, action?: ToastAction) {
+  toastHandler?.({ id: ++toastSeq, message, action })
+}
+
+/** 删除后的提示条：带「撤销」，撤销失败也会提示 */
+export function toastUndoDelete(message: string, token: string | null | undefined, onRestored: () => void) {
+  if (!token) { toast(message); return }
+  toast(message, {
+    label: '撤销',
+    run: async () => {
+      const ok = await window.sd.undoDelete(token)
+      if (ok) { onRestored(); toast('已恢复') } else toast('没能恢复，可以去' + (navigator.platform.includes('Mac') ? '废纸篓' : '回收站') + '找回')
+    }
+  })
 }
 
 export function ToastView() {
-  const [message, setMessage] = useState<string | null>(null)
+  const [msg, setMsg] = useState<ToastMsg | null>(null)
   useEffect(() => {
-    toastHandler = setMessage
+    toastHandler = setMsg
     return () => { toastHandler = null }
   }, [])
   useEffect(() => {
-    if (!message) return
-    const timer = setTimeout(() => setMessage(null), 2200)
+    if (!msg) return
+    const timer = setTimeout(() => setMsg((m) => (m?.id === msg.id ? null : m)), msg.action ? 8000 : 2200)
     return () => clearTimeout(timer)
-  }, [message])
-  if (!message) return null
-  return <div className="toast">{message}</div>
+  }, [msg])
+  if (!msg) return null
+  return (
+    <div className="toast" key={msg.id}>
+      <span>{msg.message}</span>
+      {msg.action && (
+        <button className="toast-action" onClick={() => { const a = msg.action!; setMsg(null); void a.run() }}>{msg.action.label}</button>
+      )}
+    </div>
+  )
 }
 
 export function SectionTitle({ title, note, count }: { title: string; note?: string; count?: number }) {
