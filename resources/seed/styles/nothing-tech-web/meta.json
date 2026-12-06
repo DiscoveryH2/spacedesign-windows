@@ -1,0 +1,24 @@
+{
+  "slug": "nothing-tech-web",
+  "name": "Nothing 点阵科技官网",
+  "subtitle": "透明工业灰白底配点阵大字标题、信号红录制圆点与科技静物实拍，支持 Phone/Ear/OS 多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Nothing Tech 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#D71921",
+    "#F5F5F5",
+    "#FFFFFF",
+    "#0B0B0B"
+  ],
+  "tags": [
+    "点阵美学",
+    "透明工业",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:57:00Z",
+  "sourceURL": "https://nothing.tech"
+}

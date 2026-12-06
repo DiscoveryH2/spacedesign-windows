@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Apple Fitness+ 健身三环 APP</title><style>
+:root{--primary:#A6FF00;--on-primary:#091200;--accent:#FA114F;--bg:#000000;--surface:#15171A;--surface-2:#22252A;--text:#FFFFFF;--sub:#A1A7B3;--line:#2C3038;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#050608}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(255,255,255,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{padding:18px 18px 10px;display:flex;justify-content:space-between;align-items:flex-end}
+.hd small{display:block;font-size:11.5px;color:var(--sub);letter-spacing:.04em}
+.hd h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:2px}
+.av-ring{width:36px;height:36px;border-radius:50%;background:conic-gradient(#FA114F,#92E82A,#00D5FF,#FA114F);padding:2.5px}
+.av-ring i{display:block;width:100%;height:100%;border-radius:50%;background:url(https://picsum.photos/seed/fit-av/120/120) center/cover}
+.card{margin:10px 16px 0;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.rings-box{display:grid;grid-template-columns:152px 1fr;gap:14px;align-items:center}
+.rings-svg{width:152px;height:152px;transform:rotate(-90deg)}
+.rings-svg circle{fill:none;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.32,.72,0,1)}
+.r-move{stroke:#FA114F;filter:drop-shadow(0 0 6px rgba(250,17,79,.55));animation:rIn1 1.2s cubic-bezier(.32,.72,0,1) both}
+.r-ex{stroke:#92E82A;filter:drop-shadow(0 0 6px rgba(146,232,42,.5));animation:rIn2 1.35s cubic-bezier(.32,.72,0,1) both}
+.r-st{stroke:#00D5FF;filter:drop-shadow(0 0 6px rgba(0,213,255,.5));animation:rIn3 1.5s cubic-bezier(.32,.72,0,1) both}
+@keyframes rIn1{from{stroke-dashoffset:390}to{stroke-dashoffset:54}}
+@keyframes rIn2{from{stroke-dashoffset:289}to{stroke-dashoffset:38}}
+@keyframes rIn3{from{stroke-dashoffset:188}to{stroke-dashoffset:24}}
+.stat-col{display:grid;gap:10px}
+.st-item small{display:block;font-size:11px;color:var(--sub)}
+.st-item b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.boost-btn{margin-top:14px;width:100%;height:42px;border-radius:99px;border:0;background:rgba(166,255,0,.14);color:#A6FF00;border:1px solid rgba(166,255,0,.35);font-size:13px;font-weight:700;cursor:pointer;transition:transform .2s var(--ios-bounce),background .25s ease}
+.boost-btn:active{transform:scale(.96)}
+.boost-btn.closed{background:#A6FF00;color:#091200}
+.ecg-hd{display:flex;justify-content:space-between;align-items:center}
+.heart-beat{display:inline-block;color:#FA114F;animation:hbeat 1.05s cubic-bezier(.34,1.5,.64,1) infinite}
+@keyframes hbeat{0%,100%{transform:scale(1)}22%{transform:scale(1.28)}42%{transform:scale(.96)}60%{transform:scale(1.16)}}
+.ecg-wrap{height:58px;margin-top:10px;overflow:hidden;position:relative}
+.ecg-track{display:flex;width:200%;height:100%;animation:ecgMove 3.2s linear infinite}
+@keyframes ecgMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.wcard{margin:12px 16px 0;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.wimg{height:158px;background-size:cover;background-position:center;position:relative}
+.wbadge{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.74);backdrop-filter:blur(8px);color:#A6FF00;font-size:11px;font-weight:700}
+.wb{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chips{display:flex;gap:8px;padding:8px 16px 4px;overflow-x:auto}
+.ch{padding:6px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--sub);white-space:nowrap}
+.ch.on{background:#A6FF00;color:#091200;border-color:#A6FF00;font-weight:700}
+.medals{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+.medal{padding:18px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.hex{width:76px;height:76px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;font-size:24px;font-weight:800;position:relative;overflow:hidden;animation:mFloat 4s ease-in-out infinite}
+.hex::after{content:"";position:absolute;inset:-40%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%);animation:mSheen 3.2s ease-in-out infinite}
+@keyframes mFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes mSheen{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:74px;padding:10px 16px 18px;background:rgba(14,15,18,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#A6FF00;font-weight:700}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><div><small>12 月 03 日 · 周四</small><h1>健身摘要</h1></div><div class="av-ring" data-sheet-open data-sheet-title="快速开启体能训练" data-sheet-items="户外跑步 · 目标 5 公里|高强度 HIIT · 20 分钟|核心力量训练 · 30 分钟|恢复拉伸 · 10 分钟"><i></i></div></header>
+<div id="p1" class="apg active">
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:15px">健身记录三环</b><span id="ringPct" class="mono" style="font-size:12px;color:#A6FF00;font-weight:700">完成 91%</span></div>
+    <div class="rings-box">
+      <svg class="rings-svg" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="62" stroke="rgba(250,17,79,.2)" stroke-width="14"/>
+        <circle id="ringMove" class="r-move" cx="80" cy="80" r="62" stroke-width="14" stroke-dasharray="390" stroke-dashoffset="54"/>
+        <circle cx="80" cy="80" r="46" stroke="rgba(146,232,42,.2)" stroke-width="14"/>
+        <circle id="ringEx" class="r-ex" cx="80" cy="80" r="46" stroke-width="14" stroke-dasharray="289" stroke-dashoffset="38"/>
+        <circle cx="80" cy="80" r="30" stroke="rgba(0,213,255,.2)" stroke-width="14"/>
+        <circle id="ringSt" class="r-st" cx="80" cy="80" r="30" stroke-width="14" stroke-dasharray="188" stroke-dashoffset="24"/>
+      </svg>
+      <div class="stat-col mono">
+        <div class="st-item"><small>活动 · MOVE</small><b id="valMove" style="color:#FA114F">548<span style="font-size:12px;opacity:.75">/600 千卡</span></b></div>
+        <div class="st-item"><small>锻炼 · EXERCISE</small><b id="valEx" style="color:#92E82A">39<span style="font-size:12px;opacity:.75">/45 分钟</span></b></div>
+        <div class="st-item"><small>站立 · STAND</small><b id="valSt" style="color:#00D5FF">11<span style="font-size:12px;opacity:.75">/12 小时</span></b></div>
+      </div>
+    </div>
+    <button id="closeRingsBtn" class="boost-btn">+ 补录 10 分钟燃脂 · 闭合今日三环</button>
+  </section>
+  <section class="card" data-push data-nav="实时心率" data-kicker="HEART RATE · ZONE 3" data-title="实时心率与有氧区间" data-sub="当前 148 BPM · 燃脂黄金区间" data-stats="148:当前BPM|52:静息心率|68ms:HRV" data-desc="过去 30 分钟稳定维持在最大心率的 74%，心肺耐力表现处于近 14 天高位。" data-cta="导出今日心率区间图">
+    <div class="ecg-hd"><div><small style="color:var(--sub);display:block;font-size:11px">实时心率监测</small><b class="mono" style="font-size:24px"><span class="heart-beat">♥</span> 148 <span style="font-size:12px;color:var(--sub)">BPM</span></b></div><span class="mono" style="font-size:11.5px;color:#FA114F;padding:4px 9px;border-radius:99px;background:rgba(250,17,79,.16)">有氧燃脂区</span></div>
+    <div class="ecg-wrap">
+      <div class="ecg-track">
+        <svg viewBox="0 0 360 58" width="50%" height="58" fill="none"><path d="M0 34 H58 L68 24 L76 34 H96 L104 8 L112 50 L120 26 L128 34 H185 L195 25 L203 34 H228 L236 10 L244 48 L252 28 L260 34 H360" stroke="#FA114F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 360 58" width="50%" height="58" fill="none"><path d="M0 34 H58 L68 24 L76 34 H96 L104 8 L112 50 L120 26 L128 34 H185 L195 25 L203 34 H228 L236 10 L244 48 L252 28 L260 34 H360" stroke="#FA114F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+  <div class="wcard" data-push data-nav="训练课程" data-kicker="FITNESS+ · HIIT" data-title="20 分钟全身间歇燃脂" data-sub="教练 Bakari · 电子节拍歌单" data-stats="20m:时长|260kcal:预计消耗|中等:强度" data-desc="4 组 45 秒冲刺间歇配合核心稳定动作，无需器械，客厅两平米即可直接开练。" data-img="https://picsum.photos/seed/fit-hiit/720/400" data-cta="立即开始跟练">
+    <div class="wimg" style="background-image:url(https://picsum.photos/seed/fit-hiit/720/400)"><span class="wbadge">HIIT · 20 MIN</span></div>
+    <div class="wb"><div><b>全身间歇燃脂 · 20 分钟</b><div style="font-size:12px;color:var(--sub);margin-top:2px">教练 Bakari · 预计消耗 260 千卡</div></div><button style="padding:7px 13px;border-radius:99px;border:0;background:#A6FF00;color:#091200;font-size:12px;font-weight:700" data-play-toggle data-label-off="▶ 开练" data-label-on="训练中">▶ 开练</button></div>
+  </div>
+</div>
+<div id="p2" class="apg">
+  <div class="chips"><span class="ch on" data-filter-group="fit" data-filter-chip="all">全部课程</span><span class="ch" data-filter-group="fit" data-filter-chip="hiit">HIIT 燃脂</span><span class="ch" data-filter-group="fit" data-filter-chip="strength">力量塑形</span><span class="ch" data-filter-group="fit" data-filter-chip="yoga">舒缓瑜伽</span></div>
+  <div class="wcard" data-filter-card="fit" data-cat="hiit" data-push data-nav="训练课程" data-kicker="HIIT · 20 MIN" data-title="爆发力间歇燃脂" data-sub="无器械自重训练" data-stats="20m:时长|260kcal:消耗|4.9★:评分" data-desc="精准配乐卡点，快速拉升心肺耐力。" data-img="https://picsum.photos/seed/fit-hiit/720/400" data-cta="开始课程"><div class="wimg" style="background-image:url(https://picsum.photos/seed/fit-hiit/720/400)"><span class="wbadge">HIIT · 20 MIN</span></div><div class="wb"><div><b>爆发力间歇燃脂</b><div style="font-size:12px;color:var(--sub)">无器械 · 260 千卡</div></div><span style="color:#A6FF00;font-weight:700">→</span></div></div>
+  <div class="wcard" data-filter-card="fit" data-cat="strength" data-push data-nav="训练课程" data-kicker="STRENGTH · 30 MIN" data-title="哑铃上肢与背部雕塑" data-sub="一对中等重量哑铃" data-stats="30m:时长|310kcal:消耗|4.8★:评分" data-desc="专注推举、划船与核心抗旋，建立挺拔体态。" data-img="https://picsum.photos/seed/fit-str/720/400" data-cta="开始课程"><div class="wimg" style="background-image:url(https://picsum.photos/seed/fit-str/720/400)"><span class="wbadge">力量 · 30 MIN</span></div><div class="wb"><div><b>哑铃上肢与背部雕塑</b><div style="font-size:12px;color:var(--sub)">哑铃 · 310 千卡</div></div><span style="color:#A6FF00;font-weight:700">→</span></div></div>
+  <div class="wcard" data-filter-card="fit" data-cat="yoga" data-push data-nav="训练课程" data-kicker="YOGA · 15 MIN" data-title="久坐肩颈释放流瑜伽" data-sub="下班后恢复推荐" data-stats="15m:时长|85kcal:消耗|5.0★:评分" data-desc="针对长时间面对屏幕人群设计的胸椎打开与髋部放松序列。" data-img="https://picsum.photos/seed/fit-yoga/720/400" data-cta="开始课程"><div class="wimg" style="background-image:url(https://picsum.photos/seed/fit-yoga/720/400)"><span class="wbadge">瑜伽 · 15 MIN</span></div><div class="wb"><div><b>久坐肩颈释放流瑜伽</b><div style="font-size:12px;color:var(--sub)">恢复 · 85 千卡</div></div><span style="color:#A6FF00;font-weight:700">→</span></div></div>
+</div>
+<div id="p3" class="apg">
+  <div style="padding:4px 18px"><b style="font-size:17px">金属奖章陈列柜</b><div style="font-size:12px;color:var(--sub);margin-top:2px">已连续合环 18 天 · 2026 达成 12 枚</div></div>
+  <div class="medals">
+    <div class="medal" data-ios-toast="完美一周：连续 7 天闭合全部三环"><div class="hex" style="background:linear-gradient(135deg,#F59E0B,#B45309);color:#FFF">7D</div><b>完美一周</b><div style="font-size:11px;color:var(--sub);margin-top:3px">12 月已达成</div></div>
+    <div class="medal" data-ios-toast="单日 200% 活动目标达成"><div class="hex" style="background:linear-gradient(135deg,#FA114F,#881337);color:#FFF">200%</div><b>双倍燃脂</b><div style="font-size:11px;color:var(--sub);margin-top:3px">1,240 千卡纪录</div></div>
+    <div class="medal" data-ios-toast="11 月累计跑步 100 公里"><div class="hex" style="background:linear-gradient(135deg,#92E82A,#15803D);color:#061A09">100K</div><b>百公里跑者</b><div style="font-size:11px;color:var(--sub);margin-top:3px">月度限定奖章</div></div>
+    <div class="medal" data-ios-toast="清晨 6 点前完成 5 次训练"><div class="hex" style="background:linear-gradient(135deg,#38BDF8,#1D4ED8);color:#FFF">AM</div><b>晨练早鸟</b><div style="font-size:11px;color:var(--sub);margin-top:3px">连续 5 次达成</div></div>
+  </div>
+</div></div><nav class="bar"><a class="on" data-tab="p1">◎<br>健身摘要</a><a data-tab="p2">⚡<br>体能训练</a><a data-tab="p3">✦<br>奖章成就</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  var btn=document.getElementById('closeRingsBtn');
+  if(!btn)return;
+  var closed=false;
+  btn.addEventListener('click',function(){
+    closed=!closed;
+    var rm=document.getElementById('ringMove'), re=document.getElementById('ringEx'), rs=document.getElementById('ringSt');
+    rm.style.animation='none'; re.style.animation='none'; rs.style.animation='none';
+    rm.style.strokeDashoffset=closed?'0':'54';
+    re.style.strokeDashoffset=closed?'0':'38';
+    rs.style.strokeDashoffset=closed?'0':'24';
+    document.getElementById('valMove').innerHTML=(closed?'668':'548')+'<span style="font-size:12px;opacity:.75">/600 千卡</span>';
+    document.getElementById('valEx').innerHTML=(closed?'49':'39')+'<span style="font-size:12px;opacity:.75">/45 分钟</span>';
+    document.getElementById('valSt').innerHTML=(closed?'12':'11')+'<span style="font-size:12px;opacity:.75">/12 小时</span>';
+    document.getElementById('ringPct').textContent=closed?'全部闭合 111% ✓':'完成 91%';
+    btn.classList.toggle('closed',closed);
+    btn.textContent=closed?'✓ 今日三环已全部闭合（点击重置演示）':'+ 补录 10 分钟燃脂 · 闭合今日三环';
+    window.iosToast(closed?'恭喜闭合今日全部健身三环！':'已重置三环进度演示');
+  });
+})();
+</script></body></html>

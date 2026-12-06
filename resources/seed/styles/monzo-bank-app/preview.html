@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Monzo 现代珊瑚金融 APP</title><style>
+:root{--primary:#112231;--on-primary:#FFFFFF;--accent:#FF4F40;--bg:#F6F7F9;--surface:#FFFFFF;--surface-2:#EBEEF3;--text:#112231;--sub:#52606D;--line:#DFE4EC;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:88px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+.mcard{margin:4px 18px 16px;height:192px;border-radius:18px;padding:20px;background:linear-gradient(135deg,#FF5A4E 0%,#FF3B30 62%,#E02D24 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 36px -18px rgba(255,59,48,.58)}
+.bal{font-size:32px;font-weight:800;letter-spacing:-.03em}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 18px 16px}
+.act{padding:10px 4px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center;font-size:11.5px;font-weight:600;white-space:nowrap}
+.list{margin:0 18px;background:#fff;border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.pot{margin:0 18px 12px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:11px}
+.pot .pi{width:68px;height:68px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.pbar{height:5px;border-radius:99px;background:#EBEEF3;overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%;border-radius:99px;background:#FF4F40}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:72px;padding:10px 16px 18px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#112231;font-weight:700}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><b style="font-size:19px;letter-spacing:-.02em">monzo</b><span style="font-size:12px;padding:5px 11px;border-radius:99px;background:#112231;color:#fff;font-weight:600" data-ios-toast="Monzo Plus 会员 · 4.1% 活期年化">Plus</span></header>
+<div id="p1" class="apg active">
+  <div class="mcard" data-push data-nav="实体卡管理" data-kicker="HOT CORAL DEBIT" data-title="Monzo 活期主卡 •••• 4829" data-sub="Apple Pay 已绑定 · 境外消费零手续费" data-stats="£4,286:可用余额|4.1%:储蓄利率|0%:汇兑加价" data-desc="支持即时消费推送、自动零钱凑整存入存钱罐，以及一键临时锁卡与虚拟卡号生成。" data-cta="复制银行卡 IBAN">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:800;letter-spacing:.06em">monzo</span><span class="mono" style="font-size:12px;opacity:.9">•••• 4829</span></div>
+    <div><div style="font-size:12px;opacity:.88">活期可用余额</div><div class="bal mono">£4,286.50</div></div>
+  </div>
+  <div class="acts">
+    <div class="act" data-sheet-open data-sheet-title="存入资金" data-sheet-items="通过 Apple Pay 存入 £200|从绑定储蓄卡转入 £500|复制账户收款链接">+ 存入资金</div>
+    <div class="act" data-sheet-open data-sheet-title="快速转账" data-sheet-items="转账给 Alex · 上次 £45|发起朋友聚餐 AA 分账|国际汇款（Wise 汇率）">⇄ 转账汇款</div>
+    <div class="act" data-ios-toast="实体卡已临时冻结，再次点击可恢复">❄ 冻结卡片</div>
+  </div>
+  <div class="list">
+    <div class="row" data-push data-nav="交易明细" data-kicker="DINING · 今日 10:24" data-title="Blue Bottle Coffee" data-sub="London Shoreditch · Apple Pay 支付" data-stats="-£4.80:本次支出|餐饮:消费分类|+£0.20:凑整存钱" data-desc="已自动触发零钱凑整规则，向「新镜头预算」存钱罐转入 £0.20。支持一键拆分账单或添加报销发票。" data-cta="与同行好友 AA 分账"><span class="ico" style="background:#16A34A">B</span><div style="flex:1"><b>Blue Bottle Coffee</b><div style="font-size:11.5px;color:var(--sub)">餐饮 · 10:24</div></div><b class="mono">-£4.80</b></div>
+    <div class="row" data-push data-nav="交易明细" data-kicker="TRANSPORT · 今日 09:05" data-title="TfL 伦敦地铁" data-sub="Elizabeth Line · 感应刷卡" data-stats="-£2.90:本次支出|交通:消费分类|Zone 1-2:区间" data-desc="已计入今日伦敦交通封顶额度，本周交通总支出 £14.50。" data-cta="标记为差旅报销"><span class="ico" style="background:#2563EB">T</span><div style="flex:1"><b>TfL 伦敦地铁</b><div style="font-size:11.5px;color:var(--sub)">交通 · 09:05</div></div><b class="mono">-£2.90</b></div>
+    <div class="row" data-push data-nav="入账详情" data-kicker="INCOME · 昨天" data-title="Stripe Payout" data-sub="独立产品订阅结算 · 自动入账" data-stats="+£1,240:入账金额|已结算:状态|0%:手续费" data-desc="SpaceDesign Pro 订阅周期结算款项，已按预设规则自动划拨 20% 至税务预留罐。" data-cta="导出入账凭证 PDF"><span class="ico" style="background:#112231">S</span><div style="flex:1"><b>Stripe Payout</b><div style="font-size:11.5px;color:var(--sub)">入账 · 昨天</div></div><b class="mono" style="color:#16A34A">+£1,240.00</b></div>
+  </div>
+</div>
+<div id="p2" class="apg">
+  <div style="padding:0 18px 12px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">存钱罐 Pots</b><span style="font-size:12px;color:#FF4F40;font-weight:700" data-sheet-open data-sheet-title="新建存钱罐" data-sheet-items="旅行目标罐（年化 4.1%）|零钱自动凑整罐|季度税务预留罐">+ 新建</span></div>
+  <div class="pot" data-push data-nav="存钱罐详情" data-kicker="SAVINGS POT · 72%" data-title="北海道滑雪基金" data-sub="目标 £3,000 · 年化 4.10% AER" data-stats="£2,150:当前余额|72%:达成度|+£8.40:本月利息" data-desc="距离二世谷冬季行程还差 £850，每周一自动定投 £120，预计明年 1 月中旬达标。" data-img="https://picsum.photos/seed/monzo-ski/720/420" data-cta="快捷存入 +£100"><div class="pi" style="background-image:url(https://picsum.photos/seed/monzo-ski/200/200)"></div><div style="flex:1"><b>北海道滑雪基金</b><div style="font-size:12px;color:var(--sub)">目标 £3,000 · 年化 4.1%</div><div class="pbar"><i style="width:72%"></i></div></div><b class="mono">£2,150</b></div>
+  <div class="pot" data-push data-nav="存钱罐详情" data-kicker="ROUND-UP POT · 68%" data-title="新镜头预算" data-sub="开启消费零钱凑整 · 目标 £1,250" data-stats="£860:当前余额|68%:达成度|142次:凑整次数" data-desc="每次刷卡消费自动向上取整存入零头，无痛攒下 35mm 定焦镜头预算。" data-img="https://picsum.photos/seed/monzo-cam/720/420" data-cta="快捷存入 +£50"><div class="pi" style="background-image:url(https://picsum.photos/seed/monzo-cam/200/200)"></div><div style="flex:1"><b>新镜头预算</b><div style="font-size:12px;color:var(--sub)">自动零钱凑整存入</div><div class="pbar"><i style="width:68%;background:#2563EB"></i></div></div><b class="mono">£860</b></div>
+  <div class="pot" data-push data-nav="存钱罐详情" data-kicker="EMERGENCY FUND · 100%" data-title="6 个月应急备用金" data-sub="随时可取 · 每日计息" data-stats="£9,000:当前余额|100%:达成度|4.1%:年化" data-desc="安全垫储备已满额，每月利息自动转入活期账户。" data-img="https://picsum.photos/seed/monzo-safe/720/420" data-cta="查看月度收益明细"><div class="pi" style="background-image:url(https://picsum.photos/seed/monzo-safe/200/200)"></div><div style="flex:1"><b>6 个月应急备用金</b><div style="font-size:12px;color:var(--sub)">已达成 100% 目标</div><div class="pbar"><i style="width:100%;background:#16A34A"></i></div></div><b class="mono">£9,000</b></div>
+</div>
+<div id="p3" class="apg">
+  <div style="margin:0 18px 12px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)"><small style="color:var(--sub)">12 月累计支出 · 低于预算 18%</small><b class="mono" style="display:block;font-size:28px;margin:6px 0 14px">£1,142.30</b><div style="height:10px;border-radius:99px;background:#EBEEF3;overflow:hidden;display:flex"><span style="width:44%;background:#FF4F40"></span><span style="width:28%;background:#2563EB"></span><span style="width:28%;background:#16A34A"></span></div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:10px"><span>餐饮 44%</span><span>旅行 28%</span><span>日常 28%</span></div></div>
+  <div class="list">
+    <div class="row" data-push data-nav="分类账单" data-kicker="CATEGORY · 44%" data-title="餐饮与咖啡" data-sub="本月 19 笔交易 · 环比下降 6%" data-stats="£502.60:总额|19笔:频次|£26.4:单均" data-desc="主要集中在独立咖啡馆与工作午餐，保持在 £600 月度预算内。" data-cta="调整餐饮月度预算"><span class="ico" style="background:#FF4F40">♨</span><div style="flex:1"><b>餐饮与咖啡</b><div style="font-size:11.5px;color:var(--sub)">19 笔交易</div></div><b class="mono">£502.60</b></div>
+    <div class="row" data-push data-nav="分类账单" data-kicker="CATEGORY · 28%" data-title="城市交通与出行" data-sub="本月 11 笔交易" data-stats="£319.80:总额|11笔:频次|£29.1:单均" data-desc="包含伦敦地铁通勤与周末短途火车票。" data-cta="导出差旅报表"><span class="ico" style="background:#2563EB">✈</span><div style="flex:1"><b>城市交通与出行</b><div style="font-size:11.5px;color:var(--sub)">11 笔交易</div></div><b class="mono">£319.80</b></div>
+  </div>
+</div></div><nav class="bar"><a class="on" data-tab="p1">▤<br>总览</a><a data-tab="p2">◎<br>存钱罐</a><a data-tab="p3">◔<br>月度账单</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script></body></html>

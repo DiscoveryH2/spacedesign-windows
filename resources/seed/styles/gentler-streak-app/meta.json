@@ -1,0 +1,24 @@
+{
+  "slug": "gentler-streak-app",
+  "name": "Gentler Streak 柔和健康 APP",
+  "subtitle": "Apple Design Award 标杆：暖纸白底配有机液态体能波浪带、呼吸状态光球与三态体能切换，支持 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Gentler Streak iOS（Apple Design Award）",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0E6B4E",
+    "#FBF9F5",
+    "#FFFFFF",
+    "#1B1E1C"
+  ],
+  "tags": [
+    "柔和健身",
+    "液态波浪",
+    "ADA 标杆"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://gentler.app"
+}

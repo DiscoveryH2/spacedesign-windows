@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Notion 暖白协作官网",
-  "palette" : [
+  "slug": "notion-site-web",
+  "name": "Notion 暖白协作官网",
+  "subtitle": "温润白纸配手绘插画气质与模块化积木卡片，适合知识库、笔记协作与个人效率产品官网",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Notion Site",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#0F6CBD",
     "#FFFFFF",
     "#FFFFFF",
     "#191919"
   ],
-  "platform" : "web",
-  "slug" : "notion-site-web",
-  "sourceName" : "参考 Mobbin 热门 · Notion Site",
-  "sourceURL" : "https://www.notion.so",
-  "subtitle" : "温润白纸配手绘插画气质与模块化积木卡片，适合知识库、笔记协作与个人效率产品官网",
-  "tags" : [
+  "tags": [
     "暖白积木",
     "协作官网",
     "卡片动效"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:30:00Z",
+  "sourceURL": "https://www.notion.so"
 }

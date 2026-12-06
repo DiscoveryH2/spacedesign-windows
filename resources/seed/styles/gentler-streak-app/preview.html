@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Gentler Streak 柔和健康 APP</title><style>
+:root{--primary:#0E6B4E;--on-primary:#FFFFFF;--accent:#F97316;--bg:#FBF9F5;--surface:#FFFFFF;--surface-2:#F2EFE9;--text:#1B1E1C;--sub:#555C58;--line:#E5E0D6;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{padding:18px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+.orb-card{margin:4px 16px 0;padding:18px;border-radius:26px;background:linear-gradient(145deg,#E7F6EE,#F5FBF7);border:1px solid #D3EBDE;transition:background .45s ease,border-color .45s ease}
+.orb-top{display:flex;align-items:center;gap:14px}
+.yorhart{width:64px;height:64px;border-radius:24px;background:radial-gradient(circle at 35% 30%,#34D399,#0E6B4E);display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800;box-shadow:0 12px 24px -10px rgba(14,107,78,.55);animation:yBreath 4.2s ease-in-out infinite;transition:background .45s ease}
+@keyframes yBreath{0%,100%{transform:scale(.95) rotate(-2deg)}50%{transform:scale(1.06) rotate(2deg)}}
+.path-svg{width:100%;height:86px;margin-top:14px}
+.dot-glide{animation:glideX 5s ease-in-out infinite alternate}
+@keyframes glideX{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.md-btn{padding:9px 6px;border-radius:99px;border:1px solid rgba(14,107,78,.2);background:rgba(255,255,255,.85);font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:all .24s var(--ios-spring)}
+.md-btn.on{background:#0E6B4E;color:#fff;border-color:#0E6B4E}
+.acard{margin:12px 16px 0;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.acard .ai{width:76px;height:76px;border-radius:14px;background-size:cover;background-position:center;flex:none}
+.zones{display:flex;height:6px;border-radius:99px;overflow:hidden;gap:2px;margin-top:8px}
+.bars-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;margin-top:14px}
+.bc{border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#34D399,#0E6B4E);transform-origin:bottom;animation:barRise 1s cubic-bezier(.32,.72,0,1) both}
+@keyframes barRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:72px;padding:10px 16px 18px;background:rgba(251,249,245,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#0E6B4E;font-weight:700}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><div><small style="color:var(--sub)">12 月 03 日 · 连胜第 24 天</small><h1 style="font-size:25px;font-weight:800;letter-spacing:-.03em">今日状态刚好</h1></div><span style="padding:6px 12px;border-radius:99px;background:#E7F6EE;color:#0E6B4E;font-size:12px;font-weight:700" data-sheet-open data-sheet-title="记录身心状态" data-sheet-items="今天精力充沛|温和散步与拉伸|设置为主动休息日">状态设置</span></header>
+<div id="p1" class="apg active">
+  <section id="gsCard" class="orb-card">
+    <div class="orb-top">
+      <div id="gsOrb" class="yorhart">^◡^</div>
+      <div>
+        <small id="gsKicker" style="color:#0E6B4E;font-weight:800;font-size:11px">IN THE SWEET SPOT · 最佳区间</small>
+        <b id="gsTitle" style="display:block;font-size:18px;margin-top:2px">适合 30 分钟轻松有氧</b>
+        <span id="gsSub" style="font-size:12px;color:var(--sub)">心率维持在 125–142 BPM 最舒适</span>
+      </div>
+    </div>
+    <svg class="path-svg" viewBox="0 0 340 86" fill="none">
+      <path d="M0 56 Q85 16 170 42 T340 30 L340 62 Q255 78 170 68 T0 82 Z" fill="rgba(16,185,129,.18)"/>
+      <path d="M0 68 Q85 28 170 54 T340 42" stroke="#0E6B4E" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="dot-glide"><circle cx="235" cy="48" r="11" fill="rgba(14,107,78,.2)"/><circle cx="235" cy="48" r="6" fill="#0E6B4E" stroke="#fff" stroke-width="2.5"/></g>
+    </svg>
+    <div class="moods">
+      <div class="md-btn on" data-gs-mode="green">充沛推进</div>
+      <div class="md-btn" data-gs-mode="amber">温和保持</div>
+      <div class="md-btn" data-gs-mode="blue">安心休息</div>
+    </div>
+  </section>
+  <div class="acard" data-push data-nav="Go Gentler 推荐" data-kicker="RECOMMENDED · 30 MIN" data-title="海滨慢跑 · Zone 2 舒适有氧" data-sub="预计运动负荷 +14 · 不透支明天精力" data-stats="30m:建议时长|132:目标心率|轻松:体感" data-desc="根据昨晚 7 小时 45 分钟优质睡眠与 64ms HRV，今天做一次可轻松聊天的 Zone 2 慢跑最能巩固耐力。" data-img="https://picsum.photos/seed/gs-run/720/420" data-cta="同步到 Apple Watch 开始">
+    <div class="ai" style="background-image:url(https://picsum.photos/seed/gs-run/300/300)"></div>
+    <div style="flex:1"><b>海滨慢跑 · Zone 2 轻松跑</b><div style="font-size:12px;color:var(--sub);margin-top:2px">30 分钟 · 预计负荷 +14</div><div class="zones"><span style="width:25%;background:#38BDF8"></span><span style="width:55%;background:#10B981"></span><span style="width:20%;background:#F59E0B"></span></div></div>
+  </div>
+  <div class="acard" data-push data-nav="Go Gentler 推荐" data-kicker="MOBILITY · 15 MIN" data-title="晚间髋部与背部舒展" data-sub="促进恢复 · 提升深睡比例" data-stats="15m:时长|低负荷:强度|恢复:目标" data-desc="轻柔拉伸久坐僵硬肌群，让副交感神经平稳接管。" data-img="https://picsum.photos/seed/gs-stretch/720/420" data-cta="立即开始 15 分钟跟练">
+    <div class="ai" style="background-image:url(https://picsum.photos/seed/gs-stretch/300/300)"></div>
+    <div style="flex:1"><b>晚间髋部与背部舒展</b><div style="font-size:12px;color:var(--sub);margin-top:2px">15 分钟 · 轻松恢复</div><div class="zones"><span style="width:70%;background:#38BDF8"></span><span style="width:30%;background:#10B981"></span></div></div>
+  </div>
+</div>
+<div id="p2" class="apg">
+  <div style="padding:10px 18px 2px"><b style="font-size:18px">本周运动日志</b></div>
+  <div class="acard" data-push data-nav="运动详情" data-kicker="昨天 · 户外骑行" data-title="深圳湾绿道 18 公里骑行" data-sub="平均心率 134 BPM · 体感极佳" data-stats="18.2km:距离|48m:用时|410kcal:消耗" data-desc="晚风凉爽，82% 时间保持在高效有氧区。" data-img="https://picsum.photos/seed/gs-bike/720/420" data-cta="分享运动状态贴纸"><div class="ai" style="background-image:url(https://picsum.photos/seed/gs-bike/300/300)"></div><div style="flex:1"><b>深圳湾绿道骑行 · 18.2 km</b><div style="font-size:12px;color:var(--sub)">昨天 18:10 · 48 分钟</div></div></div>
+  <div class="acard" data-push data-nav="运动详情" data-kicker="周二 · 室内力量" data-title="核心与哑铃循环训练" data-sub="平均心率 122 BPM · 稳步进阶" data-stats="35m:用时|245kcal:消耗|Zone 2:主区间" data-desc="完成 4 轮标准循环，动作质量稳定。" data-img="https://picsum.photos/seed/gs-gym/720/420" data-cta="分享运动状态贴纸"><div class="ai" style="background-image:url(https://picsum.photos/seed/gs-gym/300/300)"></div><div style="flex:1"><b>核心与哑铃循环训练</b><div style="font-size:12px;color:var(--sub)">周二 20:00 · 35 分钟</div></div></div>
+</div>
+<div id="p3" class="apg">
+  <div style="margin:10px 16px;padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)">
+    <small style="color:#0E6B4E;font-weight:700">7 日活动负荷趋势</small>
+    <b style="display:block;font-size:22px;margin-top:4px">节奏稳健 · 无过劳风险</b>
+    <div class="bars-chart">
+      <div class="bc" style="height:48%"></div><div class="bc" style="height:72%;animation-delay:.06s"></div><div class="bc" style="height:60%;animation-delay:.12s"></div><div class="bc" style="height:88%;animation-delay:.18s"></div><div class="bc" style="height:42%;animation-delay:.24s"></div><div class="bc" style="height:78%;animation-delay:.3s"></div><div class="bc" style="height:68%;animation-delay:.36s"></div>
+    </div>
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:8px"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+  </div>
+</div></div><nav class="bar"><a class="on" data-tab="p1">♡<br>今日状态</a><a data-tab="p2">▤<br>运动记录</a><a data-tab="p3">∿<br>健康趋势</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  var cfg={
+    green:{bg:'linear-gradient(145deg,#E7F6EE,#F5FBF7)',bd:'#D3EBDE',orb:'radial-gradient(circle at 35% 30%,#34D399,#0E6B4E)',face:'^◡^',k:'IN THE SWEET SPOT · 最佳区间',t:'适合 30 分钟轻松有氧',s:'心率维持在 125–142 BPM 最舒适'},
+    amber:{bg:'linear-gradient(145deg,#FFF4E6,#FFFBF5)',bd:'#FDE2C2',orb:'radial-gradient(circle at 35% 30%,#FB923C,#EA580C)',face:'•ᴗ•',k:'STEADY PACE · 温和保持',t:'建议 20 分钟快走或拉伸',s:'昨天消耗较高，今天轻盈活动即可'},
+    blue:{bg:'linear-gradient(145deg,#EBF5FF,#F7FBFF)',bd:'#CFE4FA',orb:'radial-gradient(circle at 35% 30%,#60A5FA,#2563EB)',face:'˘◡˘',k:'REST DAY · 主动恢复',t:'今天安心休息也是训练的一部分',s:'已保护你的 24 天连胜记录不受影响'}
+  };
+  document.querySelectorAll('[data-gs-mode]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var m=cfg[b.getAttribute('data-gs-mode')];
+      document.querySelectorAll('[data-gs-mode]').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var c=document.getElementById('gsCard'); c.style.background=m.bg; c.style.borderColor=m.bd;
+      var o=document.getElementById('gsOrb'); o.style.background=m.orb; o.textContent=m.face;
+      document.getElementById('gsKicker').textContent=m.k;
+      document.getElementById('gsTitle').textContent=m.t;
+      document.getElementById('gsSub').textContent=m.s;
+      window.iosToast('已切换状态：'+b.textContent);
+    });
+  });
+})();
+</script></body></html>

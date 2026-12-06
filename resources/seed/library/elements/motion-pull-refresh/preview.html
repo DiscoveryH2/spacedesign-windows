@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.pr-box { position: relative; width: 244px; height: 152px; border-radius: 18px; background: var(--surface-muted); border: 1px solid var(--border); overflow: hidden; padding: 10px; }
+.pr-spin { position: absolute; left: 50%; top: 14px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--primary) 22%, transparent); border-top-color: var(--primary); animation: pr-ic 3.2s linear infinite; }
+.pr-list { display: grid; gap: 8px; animation: pr-y 3.2s cubic-bezier(.34,1.28,.64,1) infinite; }
+.pr-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.pr-av { width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--primary) 18%, var(--surface-muted)); flex: none; }
+.pr-ln { height: 8px; border-radius: 4px; background: var(--surface-muted); }
+@keyframes pr-y { 0%, 14%, 86%, 100% { transform: translateY(0); } 30%, 66% { transform: translateY(38px); } }
+@keyframes pr-ic { 0%, 14% { opacity: 0; transform: scale(.4) rotate(0deg); } 28% { opacity: 1; transform: scale(1) rotate(120deg); } 68% { opacity: 1; transform: scale(1) rotate(540deg); } 84%, 100% { opacity: 0; transform: scale(.4) rotate(660deg); } }</style><div class="pr-box">
+  <div class="pr-spin"></div>
+  <div class="pr-list">
+    <div class="pr-card"><span class="pr-av"></span><div style="flex:1;display:grid;gap:6px"><div class="pr-ln" style="width:65%;background:var(--text);opacity:.18"></div><div class="pr-ln" style="width:90%"></div></div></div>
+    <div class="pr-card"><span class="pr-av" style="background:color-mix(in srgb,var(--secondary) 22%,var(--surface-muted))"></span><div style="flex:1;display:grid;gap:6px"><div class="pr-ln" style="width:52%;background:var(--text);opacity:.18"></div><div class="pr-ln" style="width:82%"></div></div></div>
+  </div>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

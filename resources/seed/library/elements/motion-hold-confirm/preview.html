@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.hc-btn { position: relative; width: 224px; height: 48px; border-radius: 14px; background: #18181b; color: #fff; overflow: hidden; display: grid; place-items: center; font-size: 13.5px; font-weight: 600; box-shadow: 0 14px 28px -14px rgba(0,0,0,.45); animation: hc-press 3.8s ease infinite; }
+.hc-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--primary); animation: hc-bar 3.8s linear infinite; }
+.hc-t1, .hc-t2 { position: relative; z-index: 2; grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; }
+.hc-t1 { animation: hc-a 3.8s ease infinite; }
+.hc-t2 { opacity: 0; animation: hc-b 3.8s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes hc-bar { 0%, 14% { width: 0%; background: var(--primary); } 56% { width: 100%; background: var(--primary); } 60%, 88% { width: 100%; background: #16a34a; } 100% { width: 0%; background: var(--primary); } }
+@keyframes hc-press { 0%, 12%, 100% { transform: scale(1); } 18%, 55% { transform: scale(.96); } 62% { transform: scale(1.04); } 72%, 90% { transform: scale(1); } }
+@keyframes hc-a { 0%, 54% { opacity: 1; } 60%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hc-b { 0%, 56% { opacity: 0; transform: scale(.7); } 64%, 88% { opacity: 1; transform: scale(1); } 98%, 100% { opacity: 0; } }</style><div class="hc-btn">
+  <div class="hc-fill"></div>
+  <span class="hc-t1">长按确认发布到线上</span>
+  <span class="hc-t2">✓ 已触发发布</span>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

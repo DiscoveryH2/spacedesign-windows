@@ -1,0 +1,24 @@
+{
+  "slug": "flighty-radar-app",
+  "name": "Flighty 航空雷达 APP",
+  "subtitle": "深空夜航底配实时大圆航线雷达图、翡翠绿准点胶囊与高密度登机口时刻仪表盘",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Flighty iOS（Apple Design Award）",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#22C55E",
+    "#080A0F",
+    "#131722",
+    "#F8FAFC"
+  ],
+  "tags": [
+    "航空雷达",
+    "暗色仪表盘",
+    "ADA 标杆"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://flighty.com"
+}

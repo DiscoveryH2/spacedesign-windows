@@ -1,0 +1,24 @@
+{
+  "slug": "anthropic-editorial-web",
+  "name": "Anthropic 研究官网",
+  "subtitle": "1:1 复刻暖米纸底配陶土/鼠尾草/燕麦色非对称研究卡片、优雅衬线大标题与论文清单，支持研究/安全/论文多页",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Anthropic 官网与 Uizze 实测规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#B84B2A",
+    "#FAF9F5",
+    "#F0EDE4",
+    "#141413"
+  ],
+  "tags": [
+    "人文研究",
+    "暖纸色块",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:56:00Z",
+  "sourceURL": "https://www.anthropic.com"
+}

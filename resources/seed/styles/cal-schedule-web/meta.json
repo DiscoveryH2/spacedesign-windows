@@ -1,0 +1,24 @@
+{
+  "slug": "cal-schedule-web",
+  "name": "Cal.com 开源预约官网",
+  "subtitle": "纯净浅灰白底配高对比纯黑按钮，首屏右侧直接嵌入可点日期与时段切换的真实预约组件",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Cal.com 官网与预约组件规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#111111",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#111111"
+  ],
+  "tags": [
+    "开源极简",
+    "预约组件",
+    "纯黑白"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T12:58:00Z",
+  "sourceURL": "https://cal.com"
+}

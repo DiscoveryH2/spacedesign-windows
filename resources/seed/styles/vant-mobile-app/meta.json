@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Vant 轻量移动应用",
-  "palette" : [
+  "slug": "vant-mobile-app",
+  "name": "Vant 轻量移动应用",
+  "subtitle": "清透天蓝主色、柔影圆角卡与轻快底部 TabBar，适合城市探店与生活方式 APP",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "Vant 4 Mobile",
+  "license": "MIT",
+  "palette": [
     "#1989FA",
     "#F7F8FA",
     "#FFFFFF",
     "#323233"
   ],
-  "platform" : "app",
-  "slug" : "vant-mobile-app",
-  "sourceName" : "Vant 4 Mobile",
-  "sourceURL" : "https://vant-ui.github.io/vant",
-  "subtitle" : "清透天蓝主色、柔影圆角卡与轻快底部 TabBar，适合城市探店与生活方式 APP",
-  "tags" : [
+  "tags": [
     "轻快C端",
     "探店社区",
     "柔和阴影"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:18:00Z",
+  "sourceURL": "https://vant-ui.github.io/vant"
 }

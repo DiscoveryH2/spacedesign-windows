@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cal.com 开源预约官网</title>
+<style>
+:root{--primary:#111111;--on-primary:#FFFFFF;--accent:#2563EB;--bg:#FFFFFF;--surface:#FFFFFF;--muted:#F4F4F5;--text:#111111;--text2:#52525B;--line:#E4E4E7;--r-sm:8px;--r-md:12px;--r-lg:18px;--r-btn:10px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+body{background:#F6F6F7}
+.nav{height:58px;padding:0 36px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.04em;cursor:pointer}
+.links{display:flex;gap:26px;font-size:13.5px;color:var(--text2);font-weight:500}
+.links span{cursor:pointer}.links span.on{color:#111;font-weight:700}
+.nav-r{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:600}
+.pill-btn{height:34px;padding:0 15px;border-radius:10px;background:#111;color:#fff;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.hero{max-width:1120px;margin:22px auto 0;padding:0 24px 32px;display:grid;grid-template-columns:minmax(220px,.85fr) minmax(380px,1.35fr);gap:24px;align-items:center}
+@media (max-width:680px){.hero{grid-template-columns:1fr}}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text2)}
+.badge b{color:#111}
+.left h1{font-size:clamp(30px,3.6vw,46px);line-height:1.06;letter-spacing:-.04em;font-weight:800;margin-top:14px}
+.left p{font-size:15.5px;line-height:1.65;color:var(--text2);margin-top:14px;max-width:410px}
+.ctas{display:flex;gap:10px;margin-top:22px}
+.b1{height:42px;padding:0 20px;border-radius:10px;background:#111;color:#fff;display:inline-flex;align-items:center;font-size:13.5px;font-weight:600;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.b2{height:42px;padding:0 18px;border-radius:10px;background:#fff;color:#111;border:1px solid var(--line);display:inline-flex;align-items:center;font-size:13.5px;font-weight:600}
+.trust{display:flex;gap:18px;margin-top:24px;font-size:12px;color:var(--text2);align-items:center}
+.stars{color:#111;letter-spacing:1px}
+.widget{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px -28px rgba(17,17,17,.18);display:grid;grid-template-columns:138px 1fr 100px;overflow:hidden}
+.w-info{padding:20px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#18181b,#52525b);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.w-host{font-size:12px;color:var(--text2);font-weight:500}
+.w-title{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.w-meta{display:grid;gap:7px;margin-top:6px;font-size:12px;color:var(--text2)}
+.w-meta span{display:flex;align-items:center;gap:6px}
+.w-cal{padding:18px 16px;border-right:1px solid var(--line)}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:12px}
+.cal-wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;color:#71717a;margin-bottom:6px;font-weight:600}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.d{height:32px;border-radius:8px;display:grid;place-items:center;color:#a1a1aa}
+.d.avb{background:#f4f4f5;color:#111;font-weight:600;cursor:pointer}
+.d.avb:hover{background:#e4e4e7}
+.d.avb.on{background:#111;color:#fff;font-weight:700;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.w-slots{padding:16px 12px;display:flex;flex-direction:column;gap:7px}
+.sl-hd{font-size:12px;font-weight:700;margin-bottom:4px}
+.slot{height:34px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;color:#111;cursor:pointer;transition:.15s}
+.slot:hover{border-color:#111}
+.slot.on{background:#111;color:#fff;border-color:#111}
+.logos{max-width:1120px;margin:4px auto 0;padding:18px 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:#71717a;font-size:13px;font-weight:700;letter-spacing:.04em}
+.pgrid3{max-width:1040px;margin:32px auto;padding:0 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav">
+  <div class="brand" data-go="p1">Cal.com</div>
+  <div class="links"><span class="on" data-go="p1">产品体验</span><span data-go="p2">定价方案</span><span data-go="p3">开发者文档</span></div>
+  <div class="nav-r"><span style="color:var(--text2);cursor:pointer" data-toast="欢迎回来 · 已支持 Passkey 登录">登录</span><a class="pill-btn" data-go="p2">免费开始 →</a></div>
+</nav>
+<div id="p1" class="pg active">
+  <section class="hero">
+    <div class="left">
+      <span class="badge up"><b>Cal.com v5.0</b> · 点击右侧日历可实时体验预约 →</span>
+      <h1 class="up d1">更优雅的<br>开源日程预约方式</h1>
+      <p class="up d2">把你的可用时段变成一条干净链接。自动匹配时区、同步日历并嵌入任意产品工作流。</p>
+      <div class="ctas up d3">
+        <a class="b1" data-go="p2">免费创建预约页</a>
+        <a class="b2" data-open-detail data-kicker="CAL.COM LIVE DEMO" data-title="预约 30 分钟产品演示" data-price="免费 · 支持中文" data-desc="演示团队轮询排班、Webhook 自动触发与私有化 Docker 部署方案。" data-opts="10:00|14:30|16:00" data-cta="确认预约">预约产品演示</a>
+      </div>
+      <div class="trust up d4 mono">
+        <span><b class="stars">★★★★★</b> 4.9 G2</span>
+        <span>35k+ GitHub Stars</span>
+        <span>100% 开源可自托管</span>
+      </div>
+    </div>
+    <div class="widget up d2">
+      <div class="w-info">
+        <div class="av">林</div>
+        <div class="w-host">林夏 · 产品负责人</div>
+        <div class="w-title">30 分钟产品演示</div>
+        <div class="w-meta mono">
+          <span>◷ 30 min</span>
+          <span>◈ Cal Video</span>
+          <span>◎ Asia/Shanghai</span>
+        </div>
+      </div>
+      <div class="w-cal">
+        <div class="cal-hd"><span>2026 年 12 月</span><span style="color:#71717a">‹ &nbsp; ›</span></div>
+        <div class="cal-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="cal-days mono">
+          <span class="d"></span><span class="d"></span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span>
+          <span class="d">6</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周一 07 日">7</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周二 08 日">8</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周三 09 日">9</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周四 10 日">10</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周五 11 日">11</span><span class="d">12</span>
+          <span class="d">13</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周一 14 日">14</span><span class="d avb on" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周二 15 日">15</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周三 16 日">16</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周四 17 日">17</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周五 18 日">18</span><span class="d">19</span>
+          <span class="d">20</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周一 21 日">21</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周二 22 日">22</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周三 23 日">23</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周四 24 日">24</span><span class="d avb" data-pick="calday" data-pick-target="calDayLbl" data-pick-val="周五 25 日">25</span><span class="d">26</span>
+        </div>
+      </div>
+      <div class="w-slots mono">
+        <div id="calDayLbl" class="sl-hd">周二 15 日</div>
+        <div class="slot" data-pick="calslot" data-toast="已选 09:30 预约时段">09:30</div>
+        <div class="slot on" data-pick="calslot" data-toast="已选 10:00 预约时段">10:00</div>
+        <div class="slot" data-pick="calslot" data-toast="已选 11:00 预约时段">11:00</div>
+        <div class="slot" data-pick="calslot" data-toast="已选 14:30 预约时段">14:30</div>
+        <div class="slot" data-pick="calslot" data-toast="已选 16:00 预约时段">16:00</div>
+      </div>
+    </div>
+  </section>
+  <div class="logos mono">
+    <span>TRUSTED BY MODERN TEAMS</span>
+    <span>VERCEL</span><span>SUPABASE</span><span>FRAMER</span><span>RAYCAST</span><span>LINEAR</span>
+  </div>
+</div>
+<div id="p2" class="pg">
+  <div class="pgrid3">
+    <div class="pcard"><b>Individuals 个人版</b><div class="mono" style="font-size:32px;font-weight:800;margin:10px 0">$0</div><p style="font-size:13px;color:var(--text2)">无限日程类型、无限预约次数、Google / iCloud 日历双向同步。</p><button class="pill-btn" style="margin-top:16px;width:100%;justify-content:center" data-toast="已创建免费个人预约空间">立即免费使用</button></div>
+    <div class="pcard" style="border-color:#111;border-width:2px"><b>Teams 团队协作</b><div class="mono" style="font-size:32px;font-weight:800;margin:10px 0">$15<small style="font-size:13px;color:var(--text2)">/人/月</small></div><p style="font-size:13px;color:var(--text2)">智能轮询分配、团队合并空闲时段、CRM 自动回写与自定义域名。</p><button class="pill-btn" style="margin-top:16px;width:100%;justify-content:center" data-toast="已开启 14 天团队版免费试用">开启 14 天试用</button></div>
+    <div class="pcard"><b>Self-Host 自托管</b><div class="mono" style="font-size:32px;font-weight:800;margin:10px 0">MIT</div><p style="font-size:13px;color:var(--text2)">一条 Docker 命令私有化部署，数据 100% 留在你自己的基础设施。</p><button class="b2" style="margin-top:16px;width:100%;justify-content:center" data-go="p3">查看部署文档</button></div>
+  </div>
+</div>
+<div id="p3" class="pg">
+  <div style="max-width:860px;margin:32px auto;padding:0 28px">
+    <div class="pcard">
+      <span class="badge">REST API v2 &amp; React Embed</span>
+      <h2 style="font-size:28px;margin-top:12px">三行代码把预约器嵌入任意应用</h2>
+      <pre class="mono" style="margin-top:14px;padding:16px;border-radius:12px;background:#111;color:#E4E4E7;font-size:12.5px;overflow-x:auto">import Cal from "@calcom/embed-react";
+export default function Book() {
+  return &lt;Cal calLink="space/demo" config={{ theme: "light" }} /&gt;;
+}</pre>
+    </div>
+  </div>
+</div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 Cal.com 官网与预约组件规范，示例页面为重新绘制 -->
+</body></html>

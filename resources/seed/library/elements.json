@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04T02:59:31Z",
+  "elements": [
+    {
+      "slug": "motion-liquid-glass-orb",
+      "kind": "motion",
+      "name": "液态玻璃球按钮",
+      "summary": "流光折射边缘加内部焦散高光，循环轻压回弹，适合 AI 语音入口、主悬浮创建按钮与移动端高光操作。",
+      "updatedAt": "2026-12-03T14:00:00Z"
+    },
+    {
+      "slug": "comp-navbar",
+      "kind": "component",
+      "name": "悬浮导航 + 展开菜单",
+      "summary": "现代旗舰产品官网的标志性顶栏结构：毛玻璃悬浮胶囊导航，下方锚定双栏 Mega-Menu（左侧带图标功能项，右侧新品动态预览卡）。",
+      "updatedAt": "2026-12-03T14:00:00Z"
+    },
+    {
+      "slug": "motion-step-check-strike",
+      "kind": "motion",
+      "name": "步骤勾选删除线",
+      "summary": "任务完成时数字徽章平滑变成绿色对勾，同时删除线从左向右划过文案并柔化降权，适合清单与引导流程。",
+      "updatedAt": "2026-12-03T13:59:00Z"
+    },
+    {
+      "slug": "motion-card-split",
+      "kind": "motion",
+      "name": "卡片扇形展开",
+      "summary": "三张叠放的权益卡或照片弹性扇形散开，带景深旋转与阴影拉开层次，停留后收拢，适合礼包与专题入口。",
+      "updatedAt": "2026-12-03T13:58:00Z"
+    },
+    {
+      "slug": "motion-card-flip-3d",
+      "kind": "motion",
+      "name": "3D 翻卡数据揭晓",
+      "summary": "带真实透视和表面流光的 180 度翻转卡片，从封面徽章翻到核心数据面，适合年度总结、会员卡与闪卡学习。",
+      "updatedAt": "2026-12-03T13:57:00Z"
+    },
+    {
+      "slug": "motion-voice-orb",
+      "kind": "motion",
+      "name": "AI 语音聆听光球",
+      "summary": "多圈扩散声波配流体渐变核心与实时律动声条，清晰传达 AI 正在聆听或思考的状态，适合语音对话入口。",
+      "updatedAt": "2026-12-03T13:56:00Z"
+    },
+    {
+      "slug": "motion-slider-ticket-pop",
+      "kind": "motion",
+      "name": "滑动票券弹出",
+      "summary": "拖动滑块时上方悬浮票券卡片随速度微微倾斜并弹性跃起，实时反馈金额或档位，适合定价与额度调节。",
+      "updatedAt": "2026-12-03T13:55:00Z"
+    },
+    {
+      "slug": "motion-confetti-burst",
+      "kind": "motion",
+      "name": "礼花粒子庆祝",
+      "summary": "核心成功徽章弹性跃起瞬间，10 颗彩色几何纸屑沿抛物线向外爆散并淡出，适合支付成功、打卡连胜与任务达成。",
+      "updatedAt": "2026-12-03T13:54:00Z"
+    },
+    {
+      "slug": "motion-plan-checks",
+      "kind": "motion",
+      "name": "权益清单逐项打勾",
+      "summary": "套餐升级卡片里的每条权益依次亮起对勾并轻扫高光，引导视线自上而下读完核心卖点，提升付费页转化。",
+      "updatedAt": "2026-12-03T13:53:00Z"
+    },
+    {
+      "slug": "motion-hold-confirm",
+      "kind": "motion",
+      "name": "长按蓄力确认",
+      "summary": "高风险或关键发布动作的防误触按钮：按住时进度条从左向右注满并伴随微震提示，满格后切为绿色已确认态。",
+      "updatedAt": "2026-12-03T13:52:00Z"
+    },
+    {
+      "slug": "motion-pull-refresh",
+      "kind": "motion",
+      "name": "下拉弹性刷新",
+      "summary": "顶部列表带阻尼下移露出渐显圆环指示器，进入旋转加载后柔和回弹，是移动端信息流最核心的手势反馈。",
+      "updatedAt": "2026-12-03T13:51:00Z"
+    },
+    {
+      "slug": "motion-magnetic-dock",
+      "kind": "motion",
+      "name": "磁吸图标波浪放大",
+      "summary": "底部悬浮工具坞图标依次呈波浪状抬起并弹性放大，还原桌面 Dock 扫过时的物理跟随手感。",
+      "updatedAt": "2026-12-03T13:50:00Z"
+    },
+    {
+      "slug": "motion-badge-counter-pop",
+      "kind": "motion",
+      "name": "通知铃铛角标弹跳",
+      "summary": "新消息到达时铃铛做自然阻尼摆动，红色角标同步弹性跳动并把数字从 2 滚成 3，比静态红点更有生命力。",
+      "updatedAt": "2026-12-03T13:49:00Z"
+    },
+    {
+      "slug": "motion-theme-toggle",
+      "kind": "motion",
+      "name": "昼夜主题丝滑切换",
+      "summary": "浅色日光晴空与深色星夜月牙在胶囊开关内平滑变形过渡，云朵退场、星光亮起，让深浅模式切换成为记忆点。",
+      "updatedAt": "2026-12-03T13:48:00Z"
+    },
+    {
+      "slug": "motion-island-expand",
+      "kind": "motion",
+      "name": "灵动岛展开",
+      "summary": "黑色胶囊弹性展开成通知卡片，停留后收回。适合来电、计时、下载完成这类实时状态。",
+      "updatedAt": "2026-11-28T11:47:00Z"
+    },
+    {
+      "slug": "motion-number-roll",
+      "kind": "motion",
+      "name": "数字滚动",
+      "summary": "每一位数字像老式计数器一样纵向滚到目标值，适合余额、销量、计数类的大数字。",
+      "updatedAt": "2026-11-28T11:46:00Z"
+    },
+    {
+      "slug": "motion-notify-stack",
+      "kind": "motion",
+      "name": "通知堆叠",
+      "summary": "新通知从上方滑入，旧通知依次缩小后退形成一叠。适合消息中心、操作结果和多条提醒。",
+      "updatedAt": "2026-11-28T11:45:00Z"
+    },
+    {
+      "slug": "motion-like-burst",
+      "kind": "motion",
+      "name": "点赞爆开",
+      "summary": "心形按下后放大回弹，周围一圈小圆点向外散开。适合收藏、点赞、完成打卡这类情绪反馈。",
+      "updatedAt": "2026-11-28T11:44:00Z"
+    },
+    {
+      "slug": "motion-skeleton-reveal",
+      "kind": "motion",
+      "name": "骨架屏换内容",
+      "summary": "加载时先显示带流光的灰色骨架，数据到了再淡入真实内容，位置一一对应不跳动。",
+      "updatedAt": "2026-11-28T11:43:00Z"
+    },
+    {
+      "slug": "motion-ring-check",
+      "kind": "motion",
+      "name": "进度环完成打勾",
+      "summary": "圆环从 0 走到 100%，满了以后变成主色并画出对勾。适合上传、导出、支付成功。",
+      "updatedAt": "2026-11-28T11:42:00Z"
+    },
+    {
+      "slug": "motion-swipe-delete",
+      "kind": "motion",
+      "name": "左滑删除",
+      "summary": "列表行向左滑出，露出红色删除区，确认后整行收起，下面的行顺势补上。",
+      "updatedAt": "2026-11-28T11:41:00Z"
+    },
+    {
+      "slug": "motion-liquid-toggle",
+      "kind": "motion",
+      "name": "弹性开关",
+      "summary": "圆点滑动时先被拉长再回弹成圆形，底色同步过渡。比普通开关多一点手感。",
+      "updatedAt": "2026-11-28T11:40:00Z"
+    },
+    {
+      "slug": "motion-subtle",
+      "kind": "motion",
+      "name": "克制过渡",
+      "summary": "只给颜色和背景加很短的过渡，几乎察觉不到但让界面不生硬，适合 B 端和效率工具。",
+      "updatedAt": "2026-11-28T11:39:00Z"
+    },
+    {
+      "slug": "motion-press",
+      "kind": "motion",
+      "name": "按压回弹",
+      "summary": "按下时轻微缩小、松开回弹，让点击有手感，适合移动端和消费类产品。",
+      "updatedAt": "2026-11-28T11:38:00Z"
+    },
+    {
+      "slug": "motion-stagger",
+      "kind": "motion",
+      "name": "列表依次浮现",
+      "summary": "列表或卡片进入时依次上浮淡入，适合首屏、搜索结果和数据加载完成。",
+      "updatedAt": "2026-11-28T11:37:00Z"
+    },
+    {
+      "slug": "motion-shimmer",
+      "kind": "motion",
+      "name": "骨架屏流光",
+      "summary": "加载时用骨架占位并扫过一道光，告诉用户内容正在来的路上。",
+      "updatedAt": "2026-11-28T11:36:00Z"
+    },
+    {
+      "slug": "motion-blur-text",
+      "kind": "motion",
+      "name": "文字模糊浮现",
+      "summary": "标题逐字从模糊到清晰，适合落地页首屏和品牌时刻，参考 React Bits 的 Blur Text 思路用纯 CSS 实现。",
+      "updatedAt": "2026-11-28T11:35:00Z"
+    },
+    {
+      "slug": "motion-modal",
+      "kind": "motion",
+      "name": "弹窗缩放进入",
+      "summary": "弹窗从 96% 缩放淡入，遮罩同步变暗，比直接出现更自然。",
+      "updatedAt": "2026-11-28T11:34:00Z"
+    },
+    {
+      "slug": "motion-tab-pill",
+      "kind": "motion",
+      "name": "分段滑块切换",
+      "summary": "顶部导航或分段筛选的选中底块平滑滑动，还原 macOS / iOS 原生分段控件质感。",
+      "updatedAt": "2026-11-28T11:33:00Z"
+    },
+    {
+      "slug": "motion-card-lift",
+      "kind": "motion",
+      "name": "卡片轻浮聚焦",
+      "summary": "悬停卡片时轻微上浮 2px 并点亮边框与柔影，让画廊与商品流更有触感。",
+      "updatedAt": "2026-11-28T11:32:00Z"
+    },
+    {
+      "slug": "motion-toast-rise",
+      "kind": "motion",
+      "name": "提示条底部浮起",
+      "summary": "操作完成后底部胶囊提示条轻盈上浮，短暂停留后收起，不打断用户当前视线。",
+      "updatedAt": "2026-11-28T11:31:00Z"
+    },
+    {
+      "slug": "motion-aurora-border",
+      "kind": "motion",
+      "name": "流光渐变描边",
+      "summary": "卡片边缘平滑流动的极光渐变边框，参考 React Bits 与 Linear，适合 Pro 买断卡与核心特性突出。",
+      "updatedAt": "2026-11-28T11:30:00Z"
+    },
+    {
+      "slug": "motion-shiny-text",
+      "kind": "motion",
+      "name": "高光文字扫过",
+      "summary": "一道细腻的金属高光沿文字缓慢扫过，参考 React Bits Shiny Text，适合首屏徽章与品牌标语。",
+      "updatedAt": "2026-11-28T11:29:00Z"
+    },
+    {
+      "slug": "motion-spotlight-card",
+      "kind": "motion",
+      "name": "鼠标聚光灯卡片",
+      "summary": "鼠标滑过时在卡片表面跟随柔和径向聚光灯晕，参考 Linear 与 Dark Design，让深浅卡片都更有触感。",
+      "updatedAt": "2026-11-28T11:28:00Z"
+    },
+    {
+      "slug": "motion-marquee-strip",
+      "kind": "motion",
+      "name": "无缝滚动标识墙",
+      "summary": "品牌 Logo、Agent 徽章或客户评价无缝横向循环滚动，悬停自动暂停，参考 Stripe 与 Vercel。",
+      "updatedAt": "2026-11-28T11:27:00Z"
+    },
+    {
+      "slug": "motion-copy-morph",
+      "kind": "motion",
+      "name": "复制成功图标变形",
+      "summary": "点击复制后按钮文字与图标原地切换为绿色对勾并轻微弹跳，1.6 秒后复原，参考 Design Spells。",
+      "updatedAt": "2026-11-28T11:26:00Z"
+    },
+    {
+      "slug": "motion-status-pulse",
+      "kind": "motion",
+      "name": "实时在线脉冲指示",
+      "summary": "实心状态点搭配向外扩散的呼吸光环，直观传达实时连接、运行中或新版本就绪。",
+      "updatedAt": "2026-11-28T11:25:00Z"
+    },
+    {
+      "slug": "comp-bottom-sheet",
+      "kind": "component",
+      "name": "底部弹出面板",
+      "summary": "移动端最常用的操作面板：顶部拖拽条、标题、选项列表和取消按钮，背后页面压暗。",
+      "updatedAt": "2026-11-28T11:23:00Z"
+    },
+    {
+      "slug": "comp-onboarding",
+      "kind": "component",
+      "name": "引导页轮播",
+      "summary": "首次打开的引导页：大插画区、标题、一句说明、页码点和主按钮，右上角可跳过。",
+      "updatedAt": "2026-11-28T11:22:00Z"
+    },
+    {
+      "slug": "comp-mini-player",
+      "kind": "component",
+      "name": "迷你播放器",
+      "summary": "悬浮在底部导航上方的播放条：封面、标题、进度细线和播放按钮，点开进入全屏播放。",
+      "updatedAt": "2026-11-28T11:21:00Z"
+    },
+    {
+      "slug": "comp-otp",
+      "kind": "component",
+      "name": "验证码输入",
+      "summary": "6 位验证码分格输入：当前格高亮带光标，下面是倒计时和重新发送。",
+      "updatedAt": "2026-11-28T11:20:00Z"
+    },
+    {
+      "slug": "comp-avatar-stack",
+      "kind": "component",
+      "name": "协作者头像组",
+      "summary": "重叠的头像加在线状态和「+N」，旁边写谁正在编辑。适合协作文档、原型和看板的顶栏。",
+      "updatedAt": "2026-11-28T11:19:00Z"
+    },
+    {
+      "slug": "comp-upload-drop",
+      "kind": "component",
+      "name": "文件拖放上传",
+      "summary": "虚线拖放区加上传队列：每个文件显示进度、大小和状态，失败可以重试。",
+      "updatedAt": "2026-11-28T11:18:00Z"
+    },
+    {
+      "slug": "comp-order-summary",
+      "kind": "component",
+      "name": "订单确认卡",
+      "summary": "下单前的确认卡：商品、优惠、合计和支付方式，主按钮写清楚金额。",
+      "updatedAt": "2026-11-28T11:17:00Z"
+    },
+    {
+      "slug": "comp-chat-typing",
+      "kind": "component",
+      "name": "对话与输入中",
+      "summary": "聊天界面的气泡列表：左右区分、连续消息合并圆角、对方正在输入的三点动画。",
+      "updatedAt": "2026-11-28T11:16:00Z"
+    },
+    {
+      "slug": "comp-cta",
+      "kind": "component",
+      "name": "首屏 CTA",
+      "summary": "落地页首屏的主次按钮组合：主按钮强调收益，次按钮降低尝试成本，下面一行打消顾虑。",
+      "updatedAt": "2026-11-28T11:15:00Z"
+    },
+    {
+      "slug": "comp-empty",
+      "kind": "component",
+      "name": "空状态",
+      "summary": "列表没有内容时告诉用户为什么空、下一步做什么，而不是只显示「暂无数据」。",
+      "updatedAt": "2026-11-28T11:14:00Z"
+    },
+    {
+      "slug": "comp-ai-input",
+      "kind": "component",
+      "name": "AI 输入框",
+      "summary": "AI 产品的主输入区：可附加上下文、显示当前模型、给出示例提示，降低不知道问什么的门槛。",
+      "updatedAt": "2026-11-28T11:13:00Z"
+    },
+    {
+      "slug": "comp-ai-result",
+      "kind": "component",
+      "name": "AI 结果卡",
+      "summary": "展示 AI 回答时让用户能追溯来源、重新生成、给反馈，建立信任和控制感。",
+      "updatedAt": "2026-11-28T11:12:00Z"
+    },
+    {
+      "slug": "comp-agent-steps",
+      "kind": "component",
+      "name": "Agent 执行步骤",
+      "summary": "AI 代替用户执行多步任务时，展示每一步的进度，关键操作停下来等用户确认。",
+      "updatedAt": "2026-11-28T11:11:00Z"
+    },
+    {
+      "slug": "comp-pricing",
+      "kind": "component",
+      "name": "定价卡",
+      "summary": "三档定价并排，中间一档推荐，用户一眼看出差别和该选哪个。",
+      "updatedAt": "2026-11-28T11:10:00Z"
+    },
+    {
+      "slug": "comp-stats",
+      "kind": "component",
+      "name": "数据指标卡",
+      "summary": "后台首页最常见的一排 KPI：数值、趋势和对比周期一眼读完。",
+      "updatedAt": "2026-11-28T11:09:00Z"
+    },
+    {
+      "slug": "comp-cmd-palette",
+      "kind": "component",
+      "name": "命令面板（⌘K）",
+      "summary": "现代效率工具标配的快捷指令与全局搜索面板：键盘优先、分组清晰、右侧等宽快捷键。",
+      "updatedAt": "2026-11-28T11:08:00Z"
+    },
+    {
+      "slug": "comp-toast-undo",
+      "kind": "component",
+      "name": "可撤销提示条",
+      "summary": "会丢东西的操作（删除、移除、清空）先温柔反馈并给「撤销」退路，而不是每次弹确认框打断。",
+      "updatedAt": "2026-11-28T11:07:00Z"
+    },
+    {
+      "slug": "comp-bento-grid",
+      "kind": "component",
+      "name": "Bento 特性网格",
+      "summary": "落地页与产品介绍最常用的不对称网格卡片，用大中小比例建立视觉节奏，一屏讲清核心卖点。",
+      "updatedAt": "2026-11-28T11:06:00Z"
+    },
+    {
+      "slug": "comp-filter-bar",
+      "kind": "component",
+      "name": "筛选工具栏",
+      "summary": "列表和表格上方最常用的组合栏：左侧状态分段切换，右侧搜索框与主操作按钮，紧凑有序。",
+      "updatedAt": "2026-11-28T11:05:00Z"
+    },
+    {
+      "slug": "comp-ai-thinking",
+      "kind": "component",
+      "name": "AI 思考链折叠卡",
+      "summary": "AI 生成前展示可展开的推理耗时与步骤摘要，参考 The Shape of AI，降低等待焦虑同时不占主屏空间。",
+      "updatedAt": "2026-11-28T11:04:00Z"
+    },
+    {
+      "slug": "comp-context-chips",
+      "kind": "component",
+      "name": "上下文引用胶囊条",
+      "summary": "在输入框上方清晰列出已挂载的风格卡、文档或截图，支持一键移除，参考 The Shape of AI。",
+      "updatedAt": "2026-11-28T11:03:00Z"
+    },
+    {
+      "slug": "comp-floating-dock",
+      "kind": "component",
+      "name": "悬浮灵动工具坞",
+      "summary": "底部居中悬浮的毛玻璃快捷工具栏，适合画布编辑、原型预览或批量选择后的高频动作。",
+      "updatedAt": "2026-11-28T11:02:00Z"
+    },
+    {
+      "slug": "comp-changelog-card",
+      "kind": "component",
+      "name": "版本更新日志卡",
+      "summary": "左日期时间轴 + 右侧版本徽章与结构化改动列表，参考 Linear 与 Vercel，建立产品持续进化的信任感。",
+      "updatedAt": "2026-11-28T11:01:00Z"
+    },
+    {
+      "slug": "comp-diff-toggle",
+      "kind": "component",
+      "name": "改版前后对比卡",
+      "summary": "一键切换优化前后的文案或界面卡片，直观展示改进价值，参考 Best Designs on X 与 CTA Gallery。",
+      "updatedAt": "2026-11-28T11:00:00Z"
+    },
+    {
+      "slug": "icon-lucide",
+      "kind": "icon",
+      "name": "Lucide",
+      "summary": "线条干净统一的开源图标库，1500 多个图标，是 shadcn/ui 的默认图标。",
+      "updatedAt": "2026-11-28T10:59:00Z"
+    },
+    {
+      "slug": "icon-phosphor",
+      "kind": "icon",
+      "name": "Phosphor",
+      "summary": "同一个图标有细、常规、粗、填充、双色等 6 种粗细，适合需要层次变化的界面。",
+      "updatedAt": "2026-11-28T10:58:00Z"
+    },
+    {
+      "slug": "icon-tabler",
+      "kind": "icon",
+      "name": "Tabler Icons",
+      "summary": "5000 多个线性图标，覆盖面最广，B 端后台里冷门的业务图标也基本能找到。",
+      "updatedAt": "2026-11-28T10:57:00Z"
+    },
+    {
+      "slug": "icon-remix",
+      "kind": "icon",
+      "name": "Remix Icon",
+      "summary": "线性和面性两套成对的图标，风格中性，国内产品用得很多，适合 APP 和小程序。",
+      "updatedAt": "2026-11-28T10:56:00Z"
+    },
+    {
+      "slug": "icon-heroicons",
+      "kind": "icon",
+      "name": "Heroicons",
+      "summary": "Tailwind CSS 官方团队打造的 24px 线性与面性图标，线条匀称克制，适合简洁现代的 Web 界面。",
+      "updatedAt": "2026-11-28T10:55:00Z"
+    },
+    {
+      "slug": "icon-solar",
+      "kind": "icon",
+      "name": "Solar 轻圆图标",
+      "summary": "圆角饱满的双色/线性现代图标风格，视觉友好柔和，适合消费级 APP 与小程序 TabBar。",
+      "updatedAt": "2026-11-28T10:54:00Z"
+    },
+    {
+      "slug": "icon-radix",
+      "kind": "icon",
+      "name": "Radix Icons 精密工具",
+      "summary": "专为高密度工具与桌面端打造的 15px 精密锐利图标，与 Linear、Vercel 的极简工程气质天然契合。",
+      "updatedAt": "2026-11-28T10:53:00Z"
+    },
+    {
+      "slug": "icon-iconoir",
+      "kind": "icon",
+      "name": "Iconoir 轻盈几何",
+      "summary": "1600+ 极简几何线性图标，线条轻巧均匀、留白感强，适合极简官网、设计工具与现代 SaaS。",
+      "updatedAt": "2026-11-28T10:52:00Z"
+    },
+    {
+      "slug": "icon-mingcute",
+      "kind": "icon",
+      "name": "MingCute 圆润双态",
+      "summary": "2800+ 线面成对的精致圆角图标库，细节圆润饱满，与中文产品、小程序与移动端 APP 高度契合。",
+      "updatedAt": "2026-11-28T10:51:00Z"
+    },
+    {
+      "slug": "palette-indigo",
+      "kind": "palette",
+      "name": "靛蓝科技",
+      "summary": "冷静的靛蓝主色配天蓝辅助，SaaS 和效率工具最稳妥的选择。",
+      "updatedAt": "2026-11-28T10:50:00Z"
+    },
+    {
+      "slug": "palette-teal",
+      "kind": "palette",
+      "name": "青绿清新",
+      "summary": "青绿主色配钴蓝，适合健康、教育、协作类产品，干净不冷硬。",
+      "updatedAt": "2026-11-28T10:49:00Z"
+    },
+    {
+      "slug": "palette-nord",
+      "kind": "palette",
+      "name": "Nord 北欧",
+      "summary": "低饱和的雾蓝与雪白，安静克制，适合开发者工具和内容阅读。",
+      "updatedAt": "2026-11-28T10:48:00Z"
+    },
+    {
+      "slug": "palette-latte",
+      "kind": "palette",
+      "name": "Catppuccin 拿铁",
+      "summary": "柔和的紫与蓝搭配奶咖底色，亲和、有个性，适合创作者和社区产品。",
+      "updatedAt": "2026-11-28T10:47:00Z"
+    },
+    {
+      "slug": "palette-warm-paper",
+      "kind": "palette",
+      "name": "暖纸编辑",
+      "summary": "米白纸感底色配赭橙主色和墨绿点缀，适合知识、阅读、编辑型产品。",
+      "updatedAt": "2026-11-28T10:46:00Z"
+    },
+    {
+      "slug": "palette-mono",
+      "kind": "palette",
+      "name": "黑白极简",
+      "summary": "几乎只有黑白灰，靠排版和留白建立层级，适合高端品牌和作品集。",
+      "updatedAt": "2026-11-28T10:45:00Z"
+    },
+    {
+      "slug": "palette-forest",
+      "kind": "palette",
+      "name": "森林绿",
+      "summary": "沉稳的祖母绿配琥珀黄，适合金融、环保、农业和户外类产品。",
+      "updatedAt": "2026-11-28T10:44:00Z"
+    },
+    {
+      "slug": "palette-graphite",
+      "kind": "palette",
+      "name": "石墨暗色",
+      "summary": "深石墨底配紫罗兰主色，适合开发工具、数据平台和夜间场景。",
+      "updatedAt": "2026-11-28T10:43:00Z"
+    },
+    {
+      "slug": "palette-rose",
+      "kind": "palette",
+      "name": "玫瑰珊瑚",
+      "summary": "温暖克制的珊瑚玫红配浅粉白表面，适合消费品牌、民宿旅行与生活方式产品。",
+      "updatedAt": "2026-11-28T10:42:00Z"
+    },
+    {
+      "slug": "palette-espresso",
+      "kind": "palette",
+      "name": "焦糖暖咖",
+      "summary": "奶油纸白配深烘咖啡棕与抹茶绿点缀，适合茶饮咖啡、烘焙零售与家居品牌。",
+      "updatedAt": "2026-11-28T10:41:00Z"
+    },
+    {
+      "slug": "palette-midnight-emerald",
+      "kind": "palette",
+      "name": "暗夜翡翠",
+      "summary": "深曜石表面配单一翡翠绿焦点，适合开发者工具、云数据库与专业数据平台。",
+      "updatedAt": "2026-11-28T10:40:00Z"
+    },
+    {
+      "slug": "palette-ocean-slate",
+      "kind": "palette",
+      "name": "深海石板",
+      "summary": "科技深蓝配冰白画布与深海墨蓝正文，适合支付金融、SaaS 计费与企业专业台。",
+      "updatedAt": "2026-11-28T10:39:00Z"
+    },
+    {
+      "slug": "font-system",
+      "kind": "font",
+      "name": "系统苹方",
+      "summary": "直接用系统字体，零加载、最稳定，中文显示苹方，Windows 回退微软雅黑。",
+      "updatedAt": "2026-11-28T10:38:00Z"
+    },
+    {
+      "slug": "font-noto-sans",
+      "kind": "font",
+      "name": "思源黑体",
+      "summary": "开源的思源黑体，跨平台显示一致，适合需要在 Windows 和安卓上也统一观感的产品。",
+      "updatedAt": "2026-11-28T10:37:00Z"
+    },
+    {
+      "slug": "font-serif-title",
+      "kind": "font",
+      "name": "宋体标题 + 黑体正文",
+      "summary": "思源宋体做标题、系统黑体做正文，编辑感强，适合内容、知识、品牌官网。",
+      "updatedAt": "2026-11-28T10:36:00Z"
+    },
+    {
+      "slug": "font-inter",
+      "kind": "font",
+      "name": "Inter + 苹方",
+      "summary": "英文和数字用 Inter，中文自动回落苹方，适合中英混排的 SaaS 产品。",
+      "updatedAt": "2026-11-28T10:35:00Z"
+    },
+    {
+      "slug": "font-geist",
+      "kind": "font",
+      "name": "Geist + 苹方",
+      "summary": "Vercel 开源的 Geist，几何感强、现代利落，适合开发者工具和科技产品。",
+      "updatedAt": "2026-11-28T10:34:00Z"
+    },
+    {
+      "slug": "font-satoshi",
+      "kind": "font",
+      "name": "Satoshi + 苹方",
+      "summary": "Fontshare 免费商用的 Satoshi，圆润有亲和力，适合消费类产品和落地页。",
+      "updatedAt": "2026-11-28T10:33:00Z"
+    },
+    {
+      "slug": "font-wenkai",
+      "kind": "font",
+      "name": "霞鹜文楷标题",
+      "summary": "开源霞鹜文楷做标题，温和有书卷气，适合阅读、教育、生活方式类产品。",
+      "updatedAt": "2026-11-28T10:32:00Z"
+    },
+    {
+      "slug": "font-mono-data",
+      "kind": "font",
+      "name": "数据等宽",
+      "summary": "正文用系统字体，数字、编号、代码用 JetBrains Mono，适合数据后台和开发工具。",
+      "updatedAt": "2026-11-28T10:31:00Z"
+    },
+    {
+      "slug": "font-jakarta",
+      "kind": "font",
+      "name": "Plus Jakarta + 苹方",
+      "summary": "几何现代的开源无衬线字体，英文和数字饱满圆润，适合现代 SaaS 与消费级移动产品。",
+      "updatedAt": "2026-11-28T10:30:00Z"
+    },
+    {
+      "slug": "font-playfair",
+      "kind": "font",
+      "name": "Playfair 杂志衬线",
+      "summary": "高对比度的编辑衬线英文配宋体中文标题，极具画册与高级品牌官网气质。",
+      "updatedAt": "2026-11-28T10:29:00Z"
+    }
+  ]
+}

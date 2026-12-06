@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Figma 撞色积木官网",
-  "palette" : [
+  "slug": "figma-blocks-web",
+  "name": "Figma 撞色积木官网",
+  "subtitle": "严格黑白的编辑框架里，插入大块手切粉彩色块和多人协作光标，胶囊按钮",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "getdesign.md · VoltAgent/awesome-design-md",
+  "license": "MIT",
+  "palette": [
     "#000000",
     "#FFFFFF",
     "#F7F7F5",
     "#000000"
   ],
-  "platform" : "web",
-  "slug" : "figma-blocks-web",
-  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
-  "sourceURL" : "https://www.figma.com",
-  "subtitle" : "严格黑白的编辑框架里，插入大块手切粉彩色块和多人协作光标，胶囊按钮",
-  "tags" : [
+  "tags": [
     "撞色块",
     "协作",
     "黑白"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:37:00Z",
+  "sourceURL": "https://www.figma.com"
 }

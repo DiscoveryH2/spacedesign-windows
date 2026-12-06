@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Superhuman 靛紫极速官网",
-  "palette" : [
+  "slug": "superhuman-indigo-web",
+  "name": "Superhuman 靛紫极速官网",
+  "subtitle": "深靛夜空配紫色大气光的首屏，下方切到安静的暖白内容区，键盘快捷键是主角",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "getdesign.md · VoltAgent/awesome-design-md",
+  "license": "MIT",
+  "palette": [
     "#1B1938",
     "#FFFFFF",
     "#FAFAF8",
     "#292827"
   ],
-  "platform" : "web",
-  "slug" : "superhuman-indigo-web",
-  "sourceName" : "getdesign.md · VoltAgent/awesome-design-md",
-  "sourceURL" : "https://superhuman.com",
-  "subtitle" : "深靛夜空配紫色大气光的首屏，下方切到安静的暖白内容区，键盘快捷键是主角",
-  "tags" : [
+  "tags": [
     "靛紫",
     "效率工具",
     "快捷键"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:39:00Z",
+  "sourceURL": "https://superhuman.com"
 }

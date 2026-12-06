@@ -1,0 +1,24 @@
+{
+  "slug": "monocle-magazine-web",
+  "name": "Monocle 全球杂志官网",
+  "subtitle": "国际纸媒编辑部多栏网格、标志性暖黄电台栏、衬线头条实景新闻摄影，支持报道/城市指南/电台多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Monocle 杂志官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#1A1A1A",
+    "#FFFFFF",
+    "#F7F6F2",
+    "#1A1A1A"
+  ],
+  "tags": [
+    "纸媒报刊",
+    "暖黄电台",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:59:00Z",
+  "sourceURL": "https://monocle.com"
+}

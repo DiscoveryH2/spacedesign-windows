@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-text: #FFFFFF;
+  --secondary: #0EA5E9;
+  --bg: #FFFFFF;
+  --surface: #F7F7F8;
+  --surface-muted: #F6F6F6;
+  --text: #0A0A0A;
+  --muted: #717171;
+  --border: #E4E4E4;
+}
+:root { --radius: 10px; --font-heading: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.6; }
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px; }
+h1, h2, h3 { font-family: var(--font-heading); }
+</style></head>
+<body><div class="stage"><style>.dk-bar { display: inline-flex; align-items: flex-end; gap: 10px; padding: 10px 14px; border-radius: 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--border); box-shadow: 0 18px 40px -18px rgba(0,0,0,.28); backdrop-filter: blur(12px); }
+.dk-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; transform-origin: bottom center; animation: dk-wave 3s cubic-bezier(.34,1.56,.64,1) infinite; animation-delay: var(--d); box-shadow: 0 8px 16px -8px rgba(0,0,0,.35); }
+@keyframes dk-wave { 0%, 38%, 100% { transform: translateY(0) scale(1); } 16% { transform: translateY(-9px) scale(1.28); } }</style><div class="dk-bar">
+  <span class="dk-ic" style="--d:0s;background:linear-gradient(135deg,#6366f1,#4f46e5)">S</span>
+  <span class="dk-ic" style="--d:.16s;background:linear-gradient(135deg,#0ea5e9,#2563eb)">P</span>
+  <span class="dk-ic" style="--d:.32s;background:linear-gradient(135deg,#f97316,#e11d48)">A</span>
+  <span class="dk-ic" style="--d:.48s;background:linear-gradient(135deg,#10b981,#059669)">C</span>
+  <span class="dk-ic" style="--d:.64s;background:linear-gradient(135deg,#18181b,#3f3f46)">E</span>
+</div><script>document.querySelectorAll('[data-replay]').forEach(function(el){setInterval(function(){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');},2600);});</script></div></body></html>

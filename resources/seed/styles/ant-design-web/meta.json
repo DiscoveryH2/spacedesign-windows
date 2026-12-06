@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "MIT",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Ant Design 企业中台",
-  "palette" : [
+  "slug": "ant-design-web",
+  "name": "Ant Design 企业中台",
+  "subtitle": "深海蓝暗侧栏配拂晓蓝主色，高密度标准表格与表单，经典 B 端后台骨架",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "Ant Design 5.x",
+  "license": "MIT",
+  "palette": [
     "#1677FF",
     "#F5F5F5",
     "#FFFFFF",
     "#1F1F1F"
   ],
-  "platform" : "web",
-  "slug" : "ant-design-web",
-  "sourceName" : "Ant Design 5.x",
-  "sourceURL" : "https://ant.design",
-  "subtitle" : "深海蓝暗侧栏配拂晓蓝主色，高密度标准表格与表单，经典 B 端后台骨架",
-  "tags" : [
+  "tags": [
     "深色侧栏",
     "高密度表格",
     "B端后台"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:27:00Z",
+  "sourceURL": "https://ant.design"
 }

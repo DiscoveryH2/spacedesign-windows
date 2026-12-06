@@ -1,0 +1,24 @@
+{
+  "slug": "aesop-botanical-web",
+  "name": "Aesop 植物护肤官网",
+  "subtitle": "暖米亚麻纸底配炭褐衬线与极细无衬线排版、实景静物大片与琥珀瓶横排货架，支持护肤/香氛/门店多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Aesop 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#333333",
+    "#FFFEF2",
+    "#F6F5E8",
+    "#333333"
+  ],
+  "tags": [
+    "暖米亚麻",
+    "静物摄影",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T14:00:00Z",
+  "sourceURL": "https://www.aesop.com"
+}

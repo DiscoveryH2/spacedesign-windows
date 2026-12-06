@@ -1,0 +1,24 @@
+{
+  "slug": "a24-cinema-web",
+  "name": "A24 独立电影画廊官网",
+  "subtitle": "纯黑银幕画布配 2.39:1 全幅剧照舞台、零圆角极细导航与 2:3 独立电影海报索引墙",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 A24 Films 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#FFFFFF",
+    "#0A0A0A",
+    "#121212",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "电影画廊",
+    "暗黑极简",
+    "零圆角"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T12:59:00Z",
+  "sourceURL": "https://a24films.com"
+}

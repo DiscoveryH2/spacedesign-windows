@@ -1,0 +1,24 @@
+{
+  "slug": "waterllama-habit-app",
+  "name": "Waterllama 饮水习惯 APP",
+  "subtitle": "Apple Design Award 标杆：60fps 双层晃动液面水杯动效，点击不同饮品实时抬升水位、冒气泡并变色，支持 3 页",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Waterllama iOS（Apple Design Award）",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0369A1",
+    "#F4F9FC",
+    "#FFFFFF",
+    "#0F172A"
+  ],
+  "tags": [
+    "液面动效",
+    "生活习惯",
+    "ADA 标杆"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://waterllama.com"
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teenage 工业器械官网</title>
+<style>
+:root{--primary:#C8380B;--on-primary:#FFFFFF;--accent:#141413;--bg:#F2F1EC;--surface:#FFFFFF;--muted:#E7E5DE;--text:#141413;--text2:#52514D;--line:#CFCBC2;--r-sm:0px;--r-md:2px;--r-lg:4px;--r-btn:0px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', sans-serif;font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.nav{height:44px;display:flex;align-items:stretch;border-bottom:1px solid #141413;background:var(--bg);font-size:11.5px;letter-spacing:.04em}
+.nav .brand{display:flex;align-items:center;padding:0 22px;font-weight:800;font-size:14px;letter-spacing:-.02em;border-right:1px solid var(--line)}
+.nav .links{display:flex;flex:1}
+.nav .links span{display:flex;align-items:center;padding:0 18px;border-right:1px solid var(--line);color:var(--text2);text-transform:uppercase}
+.nav .links span.on{color:var(--text);font-weight:700;background:rgba(20,20,19,.04)}
+.nav .store{display:flex;align-items:center;padding:0 24px;background:var(--primary);color:#fff;font-weight:700;letter-spacing:.08em}
+.split{display:grid;grid-template-columns:360px 1fr;min-height:500px;border-bottom:1px solid #141413}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.left{padding:32px 28px;border-right:1px solid #141413;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg)}
+.stamp{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;color:var(--text2);text-transform:uppercase}
+.stamp i{width:7px;height:7px;border-radius:50%;background:var(--primary);display:inline-block;animation:blink 2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.left h1{font-size:66px;line-height:.94;letter-spacing:-.045em;font-weight:800;margin-top:22px}
+.left h1 em{font-style:normal;font-size:28px;font-weight:600;color:var(--primary);letter-spacing:-.02em;margin-left:8px;vertical-align:top}
+.desc{margin-top:16px;font-size:14px;line-height:1.65;color:var(--text2);max-width:290px}
+.acts{display:flex;gap:8px;margin-top:26px}
+.btn-te{height:40px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:.03em;border:1px solid #141413;cursor:pointer}
+.btn-te.solid{background:#141413;color:#fff}
+.btn-te.line{background:transparent;color:#141413}
+.specs-mini{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:16px;margin-top:28px;gap:8px}
+.specs-mini b{display:block;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.specs-mini span{font-size:10.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.stage{position:relative;display:grid;place-items:center;padding:34px 28px;background-color:#E7E5DD;background-image:radial-gradient(#B5B1A6 1px,transparent 1px);background-size:16px 16px;overflow:hidden}
+.coord{position:absolute;font-size:10px;color:#6E6B63;letter-spacing:.08em}
+.coord.tl{left:16px;top:14px}.coord.br{right:16px;bottom:14px}
+.unit{position:relative;width:min(560px,100%);padding:18px 20px 20px;border-radius:14px;background:linear-gradient(180deg,#F9F8F5 0%,#E9E7DF 100%);border:1px solid #B8B4AA;box-shadow:0 30px 55px -24px rgba(20,20,19,.34),inset 0 1px 0 #fff,inset 0 -2px 0 #C8C4BA}
+.screw{position:absolute;width:6px;height:6px;border-radius:50%;background:#C5C1B7;box-shadow:inset 0 1px 1px rgba(0,0,0,.35)}
+.screw.a{left:8px;top:8px}.screw.b{right:8px;top:8px}.screw.c{left:8px;bottom:8px}.screw.d{right:8px;bottom:8px}
+.deck-top{display:grid;grid-template-columns:64px 1fr 196px;gap:14px;align-items:center}
+.speaker{width:62px;height:62px;border-radius:50%;background-color:#E2DFD7;background-image:radial-gradient(#5E5C56 1.2px,transparent 1.3px);background-size:6px 6px;border:1px solid #C6C2B8;box-shadow:inset 0 2px 5px rgba(0,0,0,.12)}
+.oled{height:70px;border-radius:6px;background:#0C0D10;border:2px solid #2A2B2F;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.8)}
+.oled-hd{display:flex;justify-content:space-between;font-size:9px;color:#8E94A0;letter-spacing:.06em}
+.oled-hd em{font-style:normal;color:#FF5A26;font-weight:700}
+.oled svg{width:100%;height:34px;display:block}
+.wave-path{stroke-dasharray:260;stroke-dashoffset:0;animation:wave 3.6s linear infinite}
+@keyframes wave{0%{stroke-dashoffset:260}100%{stroke-dashoffset:0}}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.knob-col{display:flex;flex-direction:column;align-items:center;gap:5px}
+.knob-col span{font-size:8.5px;color:#66645E;letter-spacing:.05em}
+.knob{width:40px;height:40px;border-radius:50%;position:relative;box-shadow:0 6px 10px -4px rgba(0,0,0,.32),inset 0 2px 2px rgba(255,255,255,.35),0 0 0 3px #DFDDD5}
+.knob::after{content:"";position:absolute;left:50%;top:5px;width:2.5px;height:12px;margin-left:-1.25px;border-radius:2px;background:#fff}
+.k1{background:#2D6CDF;animation:r1 7s ease-in-out infinite}
+.k2{background:#D69E2E;animation:r2 8s ease-in-out infinite}
+.k3{background:#8A8984;animation:r3 6s ease-in-out infinite}
+.k4{background:#C8380B;animation:r4 5.5s ease-in-out infinite}
+@keyframes r1{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(45deg)}}
+@keyframes r2{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-70deg)}}
+@keyframes r3{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(95deg)}}
+@keyframes r4{0%,100%{transform:rotate(50deg)}50%{transform:rotate(-40deg)}}
+.fn-row{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:16px}
+.fkey{height:28px;border-radius:4px;background:#DFDDD5;border:1px solid #C4C0B6;box-shadow:0 2px 0 #B6B2A8;display:grid;place-items:center;font-size:9.5px;font-weight:700;color:#42413D;position:relative}
+.fkey.rec{color:#C8380B;font-size:13px}
+.fkey.led::before{content:"";position:absolute;top:-7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#C2BEB4}
+.fkey.l1::before{animation:seq 2.4s steps(1) infinite}
+.fkey.l2::before{animation:seq 2.4s steps(1) .6s infinite}
+.fkey.l3::before{animation:seq 2.4s steps(1) 1.2s infinite}
+.fkey.l4::before{animation:seq 2.4s steps(1) 1.8s infinite}
+@keyframes seq{0%,24%{background:#C8380B;box-shadow:0 0 6px #C8380B}25%,100%{background:#C2BEB4;box-shadow:none}}
+.keys{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:12px}
+.key{height:62px;border-radius:4px;background:linear-gradient(180deg,#FFFFFF 0%,#F3F2EE 100%);border:1px solid #C6C2B8;box-shadow:0 3px 0 #B8B4AA;position:relative}
+.key::after{content:"";position:absolute;bottom:7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#D5D1C8}
+.key.blk{background:linear-gradient(180deg,#3C3B38 0%,#262523 100%);border-color:#181817;box-shadow:0 3px 0 #141413;height:48px}
+.key.blk::after{background:#5C5A55}
+.key.hit1{animation:kpress 2.4s ease-in-out infinite}
+.key.hit2{animation:kpress 2.4s ease-in-out .8s infinite}
+.key.hit3{animation:kpress 2.4s ease-in-out 1.6s infinite}
+@keyframes kpress{0%,18%,100%{transform:none;box-shadow:0 3px 0 #B8B4AA}8%{transform:translateY(2px);box-shadow:0 1px 0 #B8B4AA}}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg)}
+.cell{padding:16px 20px;border-right:1px solid var(--line)}
+.cell:last-child{border-right:0}
+.cell small{display:block;font-size:10px;color:var(--text2);letter-spacing:.08em;text-transform:uppercase}
+.cell b{display:block;font-size:13.5px;margin-top:4px;font-weight:700}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<nav class="nav">
+  <div class="brand">teenage.lab</div>
+  <div class="links mono"><span class="on">01 field</span><span>02 pocket</span><span>03 audio</span><span>04 manual</span></div>
+  <div class="store mono">STORE ↗</div>
+</nav>
+<section class="split">
+  <div class="left">
+    <div>
+      <div class="stamp mono"><i></i>FIELD SYSTEM / REF.04</div>
+      <h1 class="up">OP–1<em>field</em></h1>
+      <p class="desc up d1">全 CNC 阳极氧化铝机身。集四轨磁带录音、声学合成引擎与立体声采样于一体。</p>
+      <div class="acts up d2">
+        <a class="btn-te solid mono">立即订购 ¥12,999</a>
+        <a class="btn-te line mono">参数手册 ↘</a>
+      </div>
+    </div>
+    <div class="specs-mini mono up d3">
+      <div><b>580g</b><span>整机重量</span></div>
+      <div><b>24h</b><span>电池续航</span></div>
+      <div><b>16mm</b><span>机身厚度</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <span class="coord tl mono">SCALE 1:1 · CNC 6061-T6</span>
+    <span class="coord br mono">32-BIT FLOAT · 96KHZ</span>
+    <div class="unit up d2">
+      <i class="screw a"></i><i class="screw b"></i><i class="screw c"></i><i class="screw d"></i>
+      <div class="deck-top">
+        <div class="speaker"></div>
+        <div class="oled mono">
+          <div class="oled-hd"><span>SYNTH · DIMENSION</span><em>● 128 BPM</em></div>
+          <svg viewBox="0 0 220 34" fill="none">
+            <path d="M0 17 H220" stroke="#23262E" stroke-width="1"/>
+            <path class="wave-path" d="M2 17 Q18 2 34 17 T66 17 T98 17 Q114 3 130 17 T162 17 T194 17 L218 17" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M2 22 Q24 10 46 22 T90 22 T134 22 T178 22 L218 19" stroke="#FF5A26" stroke-width="1.4" opacity=".85"/>
+          </svg>
+        </div>
+        <div class="knobs mono">
+          <div class="knob-col"><div class="knob k1"></div><span>FREQ</span></div>
+          <div class="knob-col"><div class="knob k2"></div><span>RES</span></div>
+          <div class="knob-col"><div class="knob k3"></div><span>ENV</span></div>
+          <div class="knob-col"><div class="knob k4"></div><span>TAPE</span></div>
+        </div>
+      </div>
+      <div class="fn-row mono">
+        <div class="fkey rec">●</div>
+        <div class="fkey">▶</div>
+        <div class="fkey">■</div>
+        <div class="fkey">T1</div>
+        <div class="fkey led l1">1</div>
+        <div class="fkey led l2">2</div>
+        <div class="fkey led l3">3</div>
+        <div class="fkey led l4">4</div>
+      </div>
+      <div class="keys">
+        <div class="key hit1"></div><div class="key blk"></div><div class="key"></div><div class="key blk"></div>
+        <div class="key hit2"></div><div class="key"></div><div class="key blk"></div><div class="key"></div>
+        <div class="key blk"></div><div class="key hit3"></div><div class="key blk"></div><div class="key"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="strip">
+  <div class="cell"><small class="mono">01 / 声学引擎</small><b>32-bit 立体声信号链</b></div>
+  <div class="cell"><small class="mono">02 / 机身工艺</small><b>CNC 阳极氧化铝框</b></div>
+  <div class="cell"><small class="mono">03 / 无线互联</small><b>USB-C · BLE MIDI</b></div>
+  <div class="cell"><small class="mono">04 / 出厂批次</small><b class="mono">STOCKHOLM · REV 2.4</b></div>
+</section>
+<!-- 风格来源：参考 Teenage Engineering · Dieter Rams 工业美学，示例页面为重新绘制 -->
+</body></html>

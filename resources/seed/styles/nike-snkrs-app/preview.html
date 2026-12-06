@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- spacedesign-builtin-rev:14 -->
+<title>Nike SNKRS 球鞋发售 APP</title><style>
+:root{--primary:#111111;--on-primary:#FFFFFF;--accent:#D91B24;--bg:#F5F5F5;--surface:#FFFFFF;--surface-2:#EAEAEA;--text:#111111;--sub:#525252;--line:#E0E0E0;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEEEF}
+body{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+.app-root{min-height:100vh;padding-bottom:92px;background:var(--bg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.home-ind{position:fixed;bottom:7px;left:50%;transform:translateX(-50%);width:130px;height:4.5px;border-radius:3px;background:rgba(10,10,10,.82);z-index:85;pointer-events:none}
+:root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-bounce:cubic-bezier(.34,1.5,.64,1)}
+.app-root{transition:transform .42s var(--ios-spring),filter .42s var(--ios-spring);transform-origin:center top}
+.app-root.pushed{transform:translateX(-18%) scale(.955);filter:brightness(.72)}
+.apg{display:none}
+.apg.active{display:block;animation:apIn .34s var(--ios-spring)}
+@keyframes apIn{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+[data-push],[data-like],[data-filter-chip],[data-play-toggle],[data-sheet-open],[data-ios-toast]{cursor:pointer;transition:transform .2s var(--ios-spring),opacity .2s ease}
+[data-push]:active,[data-like]:active,[data-play-toggle]:active,[data-sheet-open]:active{transform:scale(.955)}
+.ios-detail{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:60;background:var(--bg);color:var(--text);transform:translateX(102%);transition:transform .42s var(--ios-spring),box-shadow .42s ease;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
+.ios-detail.open{transform:translateX(0);box-shadow:-18px 0 42px rgba(0,0,0,.35)}
+.ios-dbar{height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);background:var(--bg);flex:none}
+.ios-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--primary);border:0;background:transparent;cursor:pointer;padding:6px 4px}
+.ios-dbody{flex:1;overflow-y:auto;padding-bottom:36px}
+.ios-dhero{width:100%;height:270px;background-size:cover;background-position:center;background-color:var(--surface-2)}
+.ios-dpad{padding:18px}
+.ios-dkicker{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.ios-dtitle{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.02em}
+.ios-dsub{font-size:13px;color:var(--sub);margin-top:6px}
+.ios-ddesc{font-size:14px;line-height:1.7;margin-top:14px;color:var(--text)}
+.ios-dstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ios-dstat{padding:11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.ios-dstat b{display:block;font:700 15px ui-monospace,monospace}
+.ios-dstat small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+.ios-dcta{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:700;cursor:pointer}
+.ios-mask{position:fixed;inset:0;max-width:430px;margin:0 auto;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:70}
+.ios-mask.open{opacity:1;pointer-events:auto}
+.ios-sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;z-index:75;background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;padding:10px 18px 28px;transform:translateY(104%);transition:transform .4s var(--ios-spring);border-top:.5px solid var(--line)}
+.ios-sheet.open{transform:translateY(0)}
+.ios-grab{width:38px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.ios-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-28px) scale(.92);opacity:0;pointer-events:none;z-index:100;padding:9px 16px;border-radius:999px;background:rgba(16,18,24,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(12px);transition:transform .34s var(--ios-bounce),opacity .24s ease;white-space:nowrap}
+.ios-toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+.like-on{color:#F43F5E!important;transform:scale(1.18)}
+.playing-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;vertical-align:middle}
+.playing-eq i{width:2.5px;height:100%;border-radius:2px;background:currentColor;animation:peq .85s ease-in-out infinite}
+.playing-eq i:nth-child(2){animation-delay:.18s}.playing-eq i:nth-child(3){animation-delay:.36s}
+@keyframes peq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hd{height:50px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.snkrs-mark{font-weight:900;font-size:17px;letter-spacing:.12em}
+.drop-stage{margin:14px 16px 0;border-radius:22px;background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 16px 34px -20px rgba(0,0,0,.22)}
+.shoe-hero{position:relative;height:248px;background:radial-gradient(circle at 50% 42%,#FFFFFF 0%,#ECEEEF 68%,#E1E4E8 100%);overflow:hidden;display:grid;place-items:center}
+.shoe-svg{width:84%;max-width:300px;filter:drop-shadow(0 24px 18px rgba(0,0,0,.22));animation:shoeFloat 4.6s ease-in-out infinite;transition:transform .4s var(--ios-spring)}
+.shoe-svg path,.shoe-svg rect{transition:fill .45s cubic-bezier(.32,.72,0,1)}
+.shoe-pedestal{position:absolute;bottom:26px;width:190px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.24),transparent 70%);animation:pedPulse 4.6s ease-in-out infinite}
+@keyframes pedPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(.84);opacity:.45}}
+@keyframes shoeFloat{0%,100%{transform:translateY(4px) rotate(-6deg)}50%{transform:translateY(-10px) rotate(-2deg)}}
+.shoe-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.32) 48%,transparent 64%);animation:snkSheen 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes snkSheen{from{transform:translateX(-120%)}to{transform:translateX(140%)}}
+.timer-pill{position:absolute;left:14px;top:14px;z-index:3;padding:5px 11px;border-radius:99px;background:rgba(17,17,17,.88);backdrop-filter:blur(8px);color:#fff;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.timer-pill i{width:7px;height:7px;border-radius:50%;background:#EF4444;animation:tBlink 1.2s infinite}
+@keyframes tBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.drop-body{padding:16px}
+.cw-row{display:flex;gap:8px;margin-top:12px}
+.cw{flex:1;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:#FAFAFA;font-size:11.5px;font-weight:700;text-align:center;cursor:pointer;transition:all .22s var(--ios-spring)}
+.cw.on{border-color:#111;background:#111;color:#fff}
+.sz-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.szb{height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;cursor:pointer;transition:all .2s var(--ios-bounce)}
+.szb.on{background:#111;color:#fff;border-color:#111;transform:scale(1.06)}
+.draw-btn{margin-top:14px;width:100%;height:46px;border-radius:99px;border:0;background:#111;color:#fff;font-size:14px;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:all .36s var(--ios-bounce)}
+.draw-btn.entered{background:#15803D;transform:scale(1.02)}
+.up-card{margin:12px 16px 0;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;gap:12px;padding:10px;align-items:center}
+.up-img{width:88px;height:88px;border-radius:12px;background-size:cover;background-position:center;flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:72px;padding:10px 16px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--sub);z-index:25}
+.bar a{cursor:pointer}.bar a.on{color:#111;font-weight:800}
+</style></head><body><div id="appRoot" class="app-root"><header class="hd"><span class="snkrs-mark">SNKRS</span><span style="font-size:12px;font-weight:700;color:#D91B24" data-ios-toast="SNKRS PASS 已开启：优先抽签提醒">● LIVE DROP</span></header>
+<div id="p1" class="apg active">
+  <article class="drop-stage">
+    <div class="shoe-hero" data-push data-nav="发售详情" data-kicker="EXCLUSIVE DROP · FZ5808" data-title="Air Jordan 1 Low OG SP" data-sub="¥ 1,299 · 限量抽签发售" data-stats="¥1,299:发售价|15m:抽签窗口|40-46:尺码" data-desc="采用头层粒面皮革配做旧奶油中底，附赠三色可替换鞋带与专属联名鞋盒。" data-cta="设置中签短信提醒">
+      <div class="shoe-pedestal"></div>
+      <svg class="shoe-svg" viewBox="0 0 320 170" fill="none">
+        <path id="sMidsole" d="M36 126 Q140 132 288 124 L292 138 Q160 148 34 140 Z" fill="#F5F1E6" stroke="#18181B" stroke-width="2"/>
+        <path id="sOutsole" d="M34 140 Q160 148 292 138 L290 148 Q160 157 36 148 Z" fill="#C81E2B"/>
+        <path id="sBase" d="M46 126 L56 64 Q80 48 112 52 L148 76 Q198 84 268 96 Q292 102 288 124 Q162 130 46 126 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+        <path id="sOverlay" d="M46 126 L54 70 Q76 62 104 68 L98 126 Z M196 86 Q254 92 286 104 Q292 114 288 124 L214 127 Q212 106 196 86 Z" fill="#C81E2B"/>
+        <path id="sCollar" d="M62 56 Q86 44 114 52 L144 74 L112 82 L68 68 Z" fill="#18181B"/>
+        <path id="sSwoosh" d="M112 96 Q158 116 248 88 Q176 128 110 112 Q96 106 112 96 Z" fill="#18181B"/>
+        <path d="M126 60 L144 70 M138 66 L156 76 M152 72 L170 81" stroke="#18181B" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <span class="timer-pill mono"><i></i> 距抽签结束 <b id="snkTimer">00:14:52</b></span>
+    </div>
+    <div class="drop-body">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div><small style="color:#D91B24;font-weight:800;letter-spacing:.06em">LIMITED EDITION</small><h2 id="snkTitle" style="font-size:20px;font-weight:800;margin-top:2px">Air Jordan 1 Low · 芝加哥红黑</h2></div>
+        <b class="mono" style="font-size:18px">¥1,299</b>
+      </div>
+      <div class="cw-row">
+        <div class="cw on" data-cw-title="Air Jordan 1 Low · 芝加哥红黑" data-c1="#C81E2B" data-c2="#18181B" data-c3="#C81E2B">芝加哥红黑</div>
+        <div class="cw" data-cw-title="Air Jordan 1 Low · 反转摩卡" data-c1="#6B4F3B" data-c2="#18181B" data-c3="#4A3628">反转摩卡</div>
+        <div class="cw" data-cw-title="Air Jordan 1 Low · 橄榄倒钩" data-c1="#4B5943" data-c2="#18181B" data-c3="#2F392A">橄榄倒钩</div>
+      </div>
+      <div class="sz-grid mono" id="snkSizes">
+        <div class="szb">40</div><div class="szb">41</div><div class="szb on">42</div><div class="szb">42.5</div><div class="szb">43</div><div class="szb">44</div>
+      </div>
+      <button id="snkDrawBtn" class="draw-btn">立即参与抽签 · ¥1,299</button>
+    </div>
+  </article>
+</div>
+<div id="p2" class="apg">
+  <div style="padding:14px 16px 4px"><b style="font-size:18px">即将发售日历</b></div>
+  <div class="up-card" data-push data-nav="发售预告" data-kicker="12 月 06 日 · 09:00" data-title="Nike Vomero 5 · 液态银" data-sub="复古千禧跑鞋 · ¥1,099" data-stats="¥1,099:发售价|12.06:日期|18.4k:预约" data-desc="双密度 Cushlon 缓震配金属银透气网面，日常通勤与街拍百搭。" data-img="https://picsum.photos/seed/snkrs-u1/400/400" data-cta="开启开售前 15 分钟推送"><div class="up-img" style="background-image:url(https://picsum.photos/seed/snkrs-u1/400/400)"></div><div style="flex:1"><small class="mono" style="color:#D91B24;font-weight:700">12 月 06 日 · 09:00</small><b style="display:block;font-size:15px;margin-top:2px">Vomero 5 液态银</b><div style="font-size:12px;color:var(--sub);margin-top:2px">¥ 1,099 · 18,400 人已预约</div></div><span style="padding:5px 10px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:700" data-like data-like-msg="已开启发售提醒"><span data-heart data-on="已约" data-off="提醒">提醒</span></span></div>
+  <div class="up-card" data-push data-nav="发售预告" data-kicker="12 月 10 日 · 10:00" data-title="Dunk Low Pro SB · 松石青" data-sub="联名滑板系列 · ¥899" data-stats="¥899:发售价|12.10:日期|9.2k:预约" data-desc="翻毛皮质感鞋面搭配加厚鞋舌与 Zoom Air 气垫鞋垫。" data-img="https://picsum.photos/seed/snkrs-u2/400/400" data-cta="开启开售前 15 分钟推送"><div class="up-img" style="background-image:url(https://picsum.photos/seed/snkrs-u2/400/400)"></div><div style="flex:1"><small class="mono" style="color:#111;font-weight:700">12 月 10 日 · 10:00</small><b style="display:block;font-size:15px;margin-top:2px">Dunk Low Pro SB</b><div style="font-size:12px;color:var(--sub);margin-top:2px">¥ 899 · 9,200 人已预约</div></div><span style="padding:5px 10px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:700" data-like data-like-msg="已开启发售提醒"><span data-heart data-on="已约" data-off="提醒">提醒</span></span></div>
+</div>
+<div id="p3" class="apg">
+  <div style="padding:16px"><b style="font-size:18px">我的数字鞋柜 · 6 双</b><div style="font-size:12px;color:var(--sub);margin-top:3px">2026 中签率 38% · 默认码 EU 42</div></div>
+  <div class="up-card" data-push data-nav="鞋柜藏品" data-kicker="GOT 'EM · 2026.10" data-title="Air Max 95 · 霓虹灰" data-sub="EU 42 · 已穿 12 次" data-stats="EU 42:尺码|¥1,299:入手价|正品:已验证" data-desc="经典渐变灰翻毛皮叠层与荧光黄可视气垫，SNKRS 官方直发。" data-img="https://picsum.photos/seed/snkrs-c1/400/400" data-cta="生成 GOT 'EM 分享卡片"><div class="up-img" style="background-image:url(https://picsum.photos/seed/snkrs-c1/400/400)"></div><div><small style="color:#15803D;font-weight:800">GOT 'EM ✓</small><b style="display:block;font-size:15px">Air Max 95 霓虹灰</b><span style="font-size:12px;color:var(--sub)">EU 42 · 2026 年 10 月中签</span></div></div>
+</div></div><nav class="bar"><a class="on" data-tab="p1">⚡<br>精选发售</a><a data-tab="p2">◷<br>即将上架</a><a data-tab="p3">◈<br>我的鞋柜</a></nav><div class="home-ind"></div><div id="iosDetail" class="ios-detail" aria-hidden="true">
+  <div class="ios-dbar">
+    <button id="iosBack" class="ios-back">‹ 返回</button>
+    <b id="iosDNavTitle" style="font-size:14px">详情</b>
+    <button id="iosDShare" style="border:0;background:transparent;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer">分享</button>
+  </div>
+  <div class="ios-dbody">
+    <div id="iosDHero" class="ios-dhero"></div>
+    <div class="ios-dpad">
+      <div id="iosDKicker" class="ios-dkicker"></div>
+      <h2 id="iosDTitle" class="ios-dtitle"></h2>
+      <div id="iosDSub" class="ios-dsub"></div>
+      <div id="iosDStats" class="ios-dstats"></div>
+      <p id="iosDDesc" class="ios-ddesc"></p>
+      <button id="iosDCta" class="ios-dcta">立即体验</button>
+    </div>
+  </div>
+</div>
+<div id="iosMask" class="ios-mask"></div>
+<div id="iosSheet" class="ios-sheet">
+  <div class="ios-grab"></div>
+  <b id="iosSheetTitle" style="font-size:16px;display:block;margin-bottom:10px">快捷操作</b>
+  <div id="iosSheetBody" style="display:grid;gap:8px"></div>
+</div>
+<div id="iosToast" class="ios-toast"></div>
+<script>
+(function(){
+  var tt=null;
+  function toast(m){
+    var e=document.getElementById('iosToast');
+    if(!e)return;
+    e.textContent=m; e.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){e.classList.remove('show');},1900);
+  }
+  window.iosToast=toast;
+
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-tab');
+      document.querySelectorAll('.apg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id);});
+      closeDetail();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  var root=document.getElementById('appRoot'), detail=document.getElementById('iosDetail');
+  function closeDetail(){
+    if(root) root.classList.remove('pushed');
+    if(detail) detail.classList.remove('open');
+  }
+  document.getElementById('iosBack').addEventListener('click',closeDetail);
+  document.getElementById('iosDShare').addEventListener('click',function(){toast('已复制当前页面链接');});
+
+  document.querySelectorAll('[data-push]').forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('[data-like]')) return;
+      document.getElementById('iosDNavTitle').textContent=card.getAttribute('data-nav')||'详情';
+      document.getElementById('iosDKicker').textContent=card.getAttribute('data-kicker')||'';
+      document.getElementById('iosDTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('iosDSub').textContent=card.getAttribute('data-sub')||'';
+      document.getElementById('iosDDesc').textContent=card.getAttribute('data-desc')||'';
+      var hero=document.getElementById('iosDHero');
+      var img=card.getAttribute('data-img')||'';
+      hero.style.display=img?'block':'none';
+      if(img) hero.style.backgroundImage='url('+img+')';
+      var statsRaw=card.getAttribute('data-stats')||'';
+      var statsEl=document.getElementById('iosDStats');
+      statsEl.innerHTML='';
+      if(statsRaw){
+        statsEl.style.display='grid';
+        statsRaw.split('|').forEach(function(pair){
+          var parts=pair.split(':');
+          var d=document.createElement('div');
+          d.className='ios-dstat';
+          d.innerHTML='<b>'+(parts[0]||'')+'</b><small>'+(parts[1]||'')+'</small>';
+          statsEl.appendChild(d);
+        });
+      } else {
+        statsEl.style.display='none';
+      }
+      var cta=document.getElementById('iosDCta');
+      cta.textContent=card.getAttribute('data-cta')||'收藏到清单';
+      cta.onclick=function(){toast('已执行：'+cta.textContent); closeDetail();};
+      if(root) root.classList.add('pushed');
+      detail.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-like]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var liked=el.classList.toggle('like-on');
+      var cnt=el.querySelector('[data-cnt]');
+      if(cnt){
+        var n=parseInt(cnt.getAttribute('data-n')||cnt.textContent.replace(/[^0-9]/g,'')||'0',10);
+        var next=liked?n+1:Math.max(0,n-1);
+        cnt.setAttribute('data-n',String(next));
+        cnt.textContent=next.toLocaleString();
+      }
+      var heart=el.querySelector('[data-heart]');
+      if(heart) heart.textContent=liked?(heart.getAttribute('data-on')||'♥'):(heart.getAttribute('data-off')||'♡');
+      if(liked) toast(el.getAttribute('data-like-msg')||'已点赞收藏');
+    });
+  });
+
+  document.querySelectorAll('[data-filter-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var grp=chip.getAttribute('data-filter-group')||'f';
+      var val=chip.getAttribute('data-filter-chip');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      chip.classList.add('on');
+      document.querySelectorAll('[data-filter-card="'+grp+'"]').forEach(function(c){
+        var cat=c.getAttribute('data-cat')||'';
+        c.style.display=(val==='all'||cat===val)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-play-toggle]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=btn.classList.toggle('is-playing');
+      var label=btn.getAttribute(on?'data-label-on':'data-label-off');
+      if(label) btn.innerHTML=on?'<span class="playing-eq"><i></i><i></i><i></i></span> '+label:label;
+      toast(on?'正在播放 60fps 音频体验':'已暂停播放');
+    });
+  });
+
+  var mask=document.getElementById('iosMask'), sheet=document.getElementById('iosSheet');
+  function closeSheet(){mask.classList.remove('open');sheet.classList.remove('open');}
+  mask.addEventListener('click',closeSheet);
+  document.querySelectorAll('[data-sheet-open]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      document.getElementById('iosSheetTitle').textContent=btn.getAttribute('data-sheet-title')||'操作菜单';
+      var items=(btn.getAttribute('data-sheet-items')||'快速发布图文|上传实景视频|从相册选择').split('|');
+      var body=document.getElementById('iosSheetBody');
+      body.innerHTML='';
+      items.forEach(function(it){
+        var b=document.createElement('button');
+        b.style.cssText='height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:600;cursor:pointer';
+        b.textContent=it;
+        b.onclick=function(){closeSheet(); toast('已选择：'+it);};
+        body.appendChild(b);
+      });
+      mask.classList.add('open');
+      sheet.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-ios-toast]').forEach(function(el){
+    el.addEventListener('click',function(){toast(el.getAttribute('data-ios-toast'));});
+  });
+})();
+</script><script>
+(function(){
+  var sec=14*60+52, tEl=document.getElementById('snkTimer');
+  setInterval(function(){
+    if(sec>0)sec--;
+    var m=String(Math.floor(sec/60)).padStart(2,'0'), s=String(sec%60).padStart(2,'0');
+    if(tEl)tEl.textContent='00:'+m+':'+s;
+  },1000);
+  document.querySelectorAll('.cw').forEach(function(el){
+    el.addEventListener('click',function(){
+      document.querySelectorAll('.cw').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      document.getElementById('snkTitle').textContent=el.getAttribute('data-cw-title');
+      document.getElementById('sOverlay').setAttribute('fill',el.getAttribute('data-c1'));
+      document.getElementById('sSwoosh').setAttribute('fill',el.getAttribute('data-c2'));
+      document.getElementById('sOutsole').setAttribute('fill',el.getAttribute('data-c3'));
+      window.iosToast('已切换配色：'+el.textContent);
+    });
+  });
+  document.querySelectorAll('#snkSizes .szb').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#snkSizes .szb').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+    });
+  });
+  var draw=document.getElementById('snkDrawBtn');
+  if(draw){
+    var ok=false;
+    draw.addEventListener('click',function(){
+      ok=!ok;
+      draw.classList.toggle('entered',ok);
+      draw.textContent=ok?'✓ 已进入抽签队列 · 编号 #0482':'立即参与抽签 · ¥1,299';
+      window.iosToast(ok?'抽签登记成功！将在 10:15 公布结果':'已取消本次抽签登记');
+    });
+  }
+})();
+</script></body></html>

@@ -1,0 +1,24 @@
+{
+  "slug": "apple-fitness-app",
+  "name": "Apple Fitness+ 健身三环 APP",
+  "subtitle": "纯黑曜石底配动态描边霓虹健身三环、实时心率 ECG 脉搏波与体能课程流，支持三环闭合动画与 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Apple Fitness+ iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#A6FF00",
+    "#000000",
+    "#15171A",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "健身三环",
+    "实时心率",
+    "60fps 动效"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.apple.com/apple-fitness-plus"
+}

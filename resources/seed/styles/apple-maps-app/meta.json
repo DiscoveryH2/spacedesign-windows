@@ -1,0 +1,24 @@
+{
+  "slug": "apple-maps-app",
+  "name": "Apple 地图城市探索 APP",
+  "subtitle": "精致浅色城市街区绿地底图配毛玻璃悬浮抽屉与城市实景指南卡，支持地图/指南/导航 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Apple Maps iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0066CC",
+    "#F2F4F7",
+    "#FFFFFF",
+    "#111827"
+  ],
+  "tags": [
+    "地图探索",
+    "毛玻璃抽屉",
+    "多页 APP"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.apple.com/maps"
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "teenage-hardware-web",
+  "name": "Teenage 工业器械官网",
+  "subtitle": "瑞士 1px 工程分栏网格配实体阳极铝合成器舞台，零圆角按钮、等宽参数表与信号橙功能点睛",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "参考 Teenage Engineering · Dieter Rams 工业美学",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#C8380B",
+    "#F2F1EC",
+    "#FFFFFF",
+    "#141413"
+  ],
+  "tags": [
+    "工业器械",
+    "瑞士网格",
+    "硬件美学"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:00:00Z",
+  "sourceURL": "https://teenage.engineering"
+}

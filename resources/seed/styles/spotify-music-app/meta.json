@@ -1,24 +1,24 @@
 {
-  "isBuiltIn" : true,
-  "license" : "CC0 / 自有提炼",
-  "lintErrors" : 0,
-  "lintWarnings" : 0,
-  "name" : "Spotify 暗夜流媒体音乐 APP",
-  "palette" : [
+  "slug": "spotify-music-app",
+  "name": "Spotify 暗夜流媒体音乐 APP",
+  "subtitle": "深炭黑底配经典霓虹绿与 2×2 快捷播放网格，底部悬浮迷你播放条，适合音乐、播客与有声内容",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "参考 Mobbin 热门 · Spotify iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
     "#1DB954",
     "#121212",
     "#1E1E1E",
     "#FFFFFF"
   ],
-  "platform" : "app",
-  "slug" : "spotify-music-app",
-  "sourceName" : "参考 Mobbin 热门 · Spotify iOS",
-  "sourceURL" : "https://open.spotify.com",
-  "subtitle" : "深炭黑底配经典霓虹绿与 2×2 快捷播放网格，底部悬浮迷你播放条，适合音乐、播客与有声内容",
-  "tags" : [
+  "tags": [
     "暗夜黑绿",
     "音频播放",
     "沉浸封面"
   ],
-  "updated" : "2026-12-01T10:03:40Z"
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-11-28T11:03:00Z",
+  "sourceURL": "https://open.spotify.com"
 }

@@ -1,0 +1,24 @@
+{
+  "slug": "zara-fashion-app",
+  "name": "ZARA 时尚画报电商 APP",
+  "subtitle": "极简纯白全幅时装画报流配经典高对比衬线大字标、零圆角尺码矩阵与纯文字底部栏",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 ZARA iOS 购物 App",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#0A0A0A",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#0A0A0A"
+  ],
+  "tags": [
+    "高冷画报",
+    "零圆角电商",
+    "极简排版"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.zara.com"
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "nike-snkrs-app",
+  "name": "Nike SNKRS 球鞋发售 APP",
+  "subtitle": "极简画廊白配悬浮球鞋舞台、实时倒计时、配色切换器、EU 尺码矩阵与形变抽签按钮，支持 3 页切换",
+  "platform": "app",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Nike SNKRS iOS",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#111111",
+    "#F5F5F5",
+    "#FFFFFF",
+    "#111111"
+  ],
+  "tags": [
+    "球鞋购物",
+    "限量抽签",
+    "60fps 动效"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T20:00:00Z",
+  "sourceURL": "https://www.nike.com/launch"
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "leica-camera-web",
+  "name": "Leica 徕卡光学官网",
+  "subtitle": "深炭黑摄影画廊配唯一徕卡红点、全幅人文纪实摄影与精密光学参数表，支持 M 系列/镜头/影廊多页切换",
+  "platform": "web",
+  "isBuiltIn": true,
+  "sourceName": "1:1 参考 Leica Camera 官网视觉规范",
+  "license": "CC0 / 自有提炼",
+  "palette": [
+    "#E20613",
+    "#0E0E0F",
+    "#17171A",
+    "#FFFFFF"
+  ],
+  "tags": [
+    "徕卡红点",
+    "暗黑画廊",
+    "多页官网"
+  ],
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "updated": "2026-12-03T13:58:00Z",
+  "sourceURL": "https://leica-camera.com"
+}

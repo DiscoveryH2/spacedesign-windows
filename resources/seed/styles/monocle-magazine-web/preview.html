@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<!-- spacedesign-builtin-rev:14 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monocle 全球杂志官网</title>
+<style>
+:root{--primary:#1A1A1A;--on-primary:#FFFFFF;--accent:#F5C400;--bg:#FFFFFF;--surface:#F7F6F2;--muted:#EFECE4;--text:#1A1A1A;--text2:#57554E;--line:#DCD8CE;--r-sm:0px;--r-md:0px;--r-lg:0px;--r-btn:0px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:Georgia, 'Songti SC', 'PingFang SC', serif;font-size:14.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.up{opacity:0;animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+:root{--sd-spring:cubic-bezier(.32,.72,0,1);--sd-bounce:cubic-bezier(.34,1.45,.64,1)}
+.pg{display:none;opacity:0;transform:translateY(10px)}
+.pg.active{display:block;animation:sdPgIn .42s var(--sd-spring) forwards}
+@keyframes sdPgIn{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+[data-open-detail],[data-go],[data-toast],[data-like],[data-pick],[data-filter-btn],[data-bag-add]{cursor:pointer;transition:transform .22s var(--sd-spring),opacity .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .25s ease}
+[data-open-detail]:hover{transform:translateY(-3px)}
+[data-open-detail]:active,[data-bag-add]:active,[data-like]:active{transform:scale(.965)}
+.sd-badge-pop{display:inline-block;transition:transform .28s var(--sd-bounce)}
+.sd-badge-pop.bump{transform:scale(1.38)}
+.sd-liked{color:#E11D48!important;transform:scale(1.12)}
+.sd-mask{position:fixed;inset:0;background:rgba(10,10,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .32s var(--sd-spring);z-index:90}
+.sd-mask.open{opacity:1;pointer-events:auto}
+.sd-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:#fff;color:#141414;box-shadow:-24px 0 60px rgba(0,0,0,.22);transform:translateX(104%);transition:transform .44s var(--sd-spring);z-index:95;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.sd-drawer.dark{background:#121316;color:#F8FAFC;border-left:1px solid rgba(255,255,255,.12)}
+.sd-drawer.open{transform:translateX(0)}
+.sd-dr-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(128,128,128,.18)}
+.sd-dr-close{width:32px;height:32px;border-radius:99px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.sd-dr-body{flex:1;overflow-y:auto;padding:20px}
+.sd-dr-img{width:100%;height:230px;background-size:cover;background-position:center;border-radius:6px;margin-bottom:16px;background-color:#222}
+.sd-dr-kicker{font:600 11px ui-monospace,monospace;letter-spacing:.1em;opacity:.65;text-transform:uppercase}
+.sd-dr-title{font-size:22px;font-weight:700;line-height:1.25;margin-top:6px}
+.sd-dr-price{font:700 18px ui-monospace,monospace;margin-top:8px}
+.sd-dr-desc{font-size:13.5px;line-height:1.7;opacity:.78;margin-top:12px}
+.sd-dr-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.sd-dr-tag{padding:6px 12px;border:1px solid rgba(128,128,128,.3);font-size:12px;cursor:pointer}
+.sd-dr-tag.on{background:currentColor}
+.sd-dr-tag.on span{color:#fff;mix-blend-mode:difference}
+.sd-dr-ft{padding:16px 20px;border-top:1px solid rgba(128,128,128,.18);display:flex;gap:10px}
+.sd-dr-cta{flex:1;height:44px;border:0;background:#141414;color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.sd-drawer.dark .sd-dr-cta{background:#fff;color:#111}
+.sd-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.94);opacity:0;pointer-events:none;z-index:120;padding:10px 18px;border-radius:999px;background:rgba(18,18,22,.92);color:#fff;font:600 12.5px -apple-system,"PingFang SC",sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);transition:transform .34s var(--sd-bounce),opacity .26s ease;white-space:nowrap}
+.sd-toast.show{transform:translate(-50%,0) scale(1);opacity:1}.radio{height:34px;background:#F5C400;color:#1A1A1A;padding:0 28px;display:flex;align-items:center;justify-content:space-between;font:700 11px -apple-system,sans-serif;letter-spacing:.08em}
+.mast{padding:18px 28px 12px;border-bottom:2px solid #1A1A1A;display:flex;align-items:baseline;justify-content:space-between;background:#fff}
+.mast h1{font:700 34px/1 Georgia,serif;letter-spacing:.12em}
+.mast-nav{display:flex;gap:22px;font:600 11.5px -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mast-nav a{color:var(--text2);padding-bottom:4px;border-bottom:2px solid transparent}
+.mast-nav a.on{color:#1A1A1A;border-color:#1A1A1A}
+.cols{display:grid;grid-template-columns:1.55fr 1fr 0.85fr;border-bottom:1px solid var(--line)}
+.col{padding:22px 24px;border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.kicker{font:700 10.5px -apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A6D00;margin-bottom:8px}
+.lead-img{height:270px;background:url(https://picsum.photos/seed/monocle-tokyo/920/600) center/cover no-repeat,#222;margin-bottom:14px}
+.col h2{font-size:26px;line-height:1.22;font-weight:700}
+.col p{font:13.5px/1.65 -apple-system,'PingFang SC',sans-serif;color:var(--text2);margin-top:10px}
+.story{padding:14px 0;border-bottom:1px solid var(--line)}
+.story:first-child{padding-top:0}
+.story:last-child{border-bottom:0}
+.story b{display:block;font-size:16px;line-height:1.35}
+.story small{display:block;font:600 10px -apple-system,sans-serif;color:var(--text2);letter-spacing:.08em;margin-top:5px}
+.m24{background:#1A1A1A;color:#fff;padding:18px;margin-bottom:16px}
+.m24 span{display:inline-block;background:#F5C400;color:#1A1A1A;font:800 10px -apple-system,sans-serif;padding:2px 6px;letter-spacing:.08em}
+.m24 b{display:block;font-size:17px;margin-top:10px}
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:26px 28px}
+.gcard{border:1px solid var(--line);background:var(--surface)}
+.gcard .gi{height:210px;background-size:cover;background-position:center}
+.gcard .gb{padding:16px}
+.rgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:32px 28px;background:#1A1A1A;color:#fff;min-height:460px}
+.ep{padding:14px 16px;border:1px solid #333;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sd-still .up,.sd-still .still{opacity:1!important;animation:none!important;transform:none!important}
+.sd-still svg.hex polygon{stroke-dashoffset:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style></head>
+<body>
+<div class="radio"><span data-go="p3">● M24 RADIO LIVE · THE URBANIST: 哥本哈根如何重塑滨海步道</span><span>ISSUE 189 · 2026 DEC</span></div>
+<header class="mast">
+  <h1 data-go="p1">MONOCLE</h1>
+  <nav class="mast-nav">
+    <a class="on" data-go="p1">封面报道</a>
+    <a data-go="p2">城市指南</a>
+    <a data-go="p3">24H 电台</a>
+  </nav>
+</header>
+<div id="p1" class="pg active">
+  <section class="cols">
+    <article class="col" data-open-detail data-kicker="DESIGN & URBANISM · TOKYO" data-title="重塑街角书店：独立出版如何在东京小巷复兴" data-price="ISSUE 189 · 6 MIN READ" data-desc="过去三年，东京清澄白河与代官山涌现了超过 40 家结合烘焙咖啡、黑胶试听与建筑杂志的小型独立书店，成为高密度都市里新的社区客厅。" data-img="https://picsum.photos/seed/monocle-tokyo/920/600" data-opts="收藏长文|下载 PDF 别册|加入稍后阅读" data-cta="收藏本文">
+      <div class="kicker">DESIGN &amp; URBANISM · 东京特稿</div>
+      <div class="lead-img"></div>
+      <h2>重塑街角书店：独立出版如何在东京小巷复兴</h2>
+      <p>从代官山到清澄白河，一批建筑师与独立编辑正在用咖啡、黑胶与纸质月刊重新连接社区生活。</p>
+    </article>
+    <div class="col">
+      <div class="kicker">GLOBAL BRIEFING</div>
+      <div class="story" data-open-detail data-kicker="ARCHITECTURE · ZURICH" data-title="苏黎世轻轨与木构车站的百年秩序" data-price="6 MIN READ" data-desc="瑞士如何通过严苛的步行尺度与木结构候车亭，把公共交通做成城市美学标杆。" data-img="https://picsum.photos/seed/monocle-zurich/600/320" data-opts="收藏报道|收听音频版" data-cta="加入稍后阅读"><div style="height:120px;background:url(https://picsum.photos/seed/monocle-zurich/600/320) center/cover;margin-bottom:10px"></div><b>苏黎世轻轨与木构车站的百年秩序</b><small>ARCHITECTURE · 6 MIN READ</small></div>
+      <div class="story" data-open-detail data-kicker="BUSINESS · NORDIC" data-title="北欧小众工业设计工坊为何拒绝盲目扩张" data-price="4 MIN READ" data-desc="采访斯德哥尔摩与哥本哈根五位独立器物创始人，拆解小团队高利润的长期主义策略。" data-img="https://picsum.photos/seed/monocle-nordic/600/320" data-opts="收藏报道|订阅月刊" data-cta="加入稍后阅读"><b>北欧小众工业设计工坊为何拒绝盲目扩张</b><small>BUSINESS · 4 MIN READ</small></div>
+      <div class="story" data-open-detail data-kicker="CULTURE · MILAN" data-title="米兰设计周前瞻：可修复家具成新主流" data-price="5 MIN READ" data-desc="模块化榫卯、终身备件与二手翻新计划正在取代一次性快时尚家居。" data-img="https://picsum.photos/seed/monocle-milan/600/320" data-opts="收藏报道" data-cta="加入稍后阅读"><b>米兰设计周前瞻：可修复家具成新主流</b><small>CULTURE · 5 MIN READ</small></div>
+    </div>
+    <aside class="col">
+      <div class="m24" data-go="p3"><span>ON AIR</span><b>The Globalist</b><p style="color:#d4d4d8;margin-top:6px;font-size:12px">点击进入 24 小时演播室直播页 →</p></div>
+      <div class="kicker">EDITION 189</div>
+      <p>纸质杂志已在全球 42 个城市同步上架，附赠 64 页冬季建筑别册。</p>
+    </aside>
+  </section>
+</div>
+<div id="p2" class="pg">
+  <section class="guides">
+    <div class="gcard" data-open-detail data-kicker="CITY GUIDE · KYOTO" data-title="京都 · 24 小时建筑与喫茶店地图" data-price="38 处精选坐标" data-desc="收录京都鸭川沿岸独立书廊、老派法式吐司喫茶店与当代木构茶室，附步行路线。" data-img="https://picsum.photos/seed/city-kyoto/600/420" data-opts="离线地图|实体口袋书" data-cta="保存城市指南"><div class="gi" style="background-image:url(https://picsum.photos/seed/city-kyoto/600/420)"></div><div class="gb"><div class="kicker">TRAVEL GUIDE</div><b>京都 · 24 小时建筑与喫茶店地图</b></div></div>
+    <div class="gcard" data-open-detail data-kicker="CITY GUIDE · COPENHAGEN" data-title="哥本哈根 · 港口桑拿与设计买手店" data-price="42 处精选坐标" data-desc="从冬泳港口木屋到北欧家具买手店，体验最松弛的哥本哈根周末。" data-img="https://picsum.photos/seed/city-cph/600/420" data-opts="离线地图|实体口袋书" data-cta="保存城市指南"><div class="gi" style="background-image:url(https://picsum.photos/seed/city-cph/600/420)"></div><div class="gb"><div class="kicker">TRAVEL GUIDE</div><b>哥本哈根 · 港口桑拿与设计买手店</b></div></div>
+    <div class="gcard" data-open-detail data-kicker="CITY GUIDE · ZURICH" data-title="苏黎世 · 湖畔书廊与精密制表工坊" data-price="31 处精选坐标" data-desc="深入苏黎世老城艺术画廊、百年机械表工坊与湖畔早午餐清单。" data-img="https://picsum.photos/seed/city-zrh/600/420" data-opts="离线地图|实体口袋书" data-cta="保存城市指南"><div class="gi" style="background-image:url(https://picsum.photos/seed/city-zrh/600/420)"></div><div class="gb"><div class="kicker">TRAVEL GUIDE</div><b>苏黎世 · 湖畔书廊与精密制表工坊</b></div></div>
+  </section>
+</div>
+<div id="p3" class="pg">
+  <section class="rgrid">
+    <div>
+      <span style="background:#F5C400;color:#1A1A1A;padding:4px 10px;font:800 11px -apple-system,sans-serif">MONOCLE RADIO 24/7</span>
+      <h2 style="font-size:34px;margin-top:16px">正在直播：The Urbanist 第 412 期</h2>
+      <p style="color:#a1a1aa;margin-top:12px;font:14px/1.7 -apple-system,sans-serif">伦敦演播室连线北欧规划师，探讨宜居城市的步行尺度、独立零售与公共图书馆更新。</p>
+      <button style="margin-top:22px;height:44px;padding:0 24px;border:0;background:#F5C400;color:#1A1A1A;font:700 13px -apple-system,sans-serif" data-toast="已开始直播收听 · M24 Radio">▶ 立即收听直播</button>
+    </div>
+    <div>
+      <div style="font:700 11px -apple-system,sans-serif;color:#F5C400;letter-spacing:.1em;margin-bottom:12px">RECENT EPISODES</div>
+      <div class="ep" data-toast="已切换播放：The Entrepreneurs #618"><div><b>The Entrepreneurs #618</b><div style="font-size:12px;color:#a1a1aa">独立硬件品牌如何做全球直营</div></div><span>32m ▶</span></div>
+      <div class="ep" data-toast="已切换播放：Section D #504"><div><b>Section D #504</b><div style="font-size:12px;color:#a1a1aa">威茨拉尔光学工坊幕后专访</div></div><span>28m ▶</span></div>
+      <div class="ep" data-toast="已切换播放：The Foreign Desk"><div><b>The Foreign Desk</b><div style="font-size:12px;color:#a1a1aa">2027 亚洲设计消费趋势观察</div></div><span>40m ▶</span></div>
+    </div>
+  </section>
+</div>
+<div id="sdMask" class="sd-mask"></div>
+<aside id="sdDrawer" class="sd-drawer" aria-hidden="true">
+  <div class="sd-dr-hd">
+    <span id="sdDrKicker" class="sd-dr-kicker">DETAIL</span>
+    <button id="sdDrClose" class="sd-dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="sd-dr-body">
+    <div id="sdDrImg" class="sd-dr-img"></div>
+    <h2 id="sdDrTitle" class="sd-dr-title"></h2>
+    <div id="sdDrPrice" class="sd-dr-price"></div>
+    <p id="sdDrDesc" class="sd-dr-desc"></p>
+    <div id="sdDrOpts" class="sd-dr-tags"></div>
+  </div>
+  <div class="sd-dr-ft">
+    <button id="sdDrAction" class="sd-dr-cta">加入清单</button>
+  </div>
+</aside>
+<div id="sdToast" class="sd-toast"></div>
+<script>
+(function(){
+  var toastTimer=null, bagCount=1;
+  function showToast(msg){
+    var el=document.getElementById('sdToast');
+    if(!el)return;
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
+  }
+  window.sdToast=showToast;
+
+  function goPage(id){
+    var target=document.getElementById(id);
+    if(!target)return;
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('active',p.id===id);});
+    document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===id);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.preventDefault();goPage(btn.getAttribute('data-go'));});
+  });
+
+  var mask=document.getElementById('sdMask'), drawer=document.getElementById('sdDrawer');
+  function closeDrawer(){mask.classList.remove('open');drawer.classList.remove('open');}
+  document.getElementById('sdDrClose').addEventListener('click',closeDrawer);
+  mask.addEventListener('click',closeDrawer);
+
+  document.querySelectorAll('[data-open-detail]').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.getElementById('sdDrKicker').textContent=card.getAttribute('data-kicker')||'FEATURED';
+      document.getElementById('sdDrTitle').textContent=card.getAttribute('data-title')||'';
+      document.getElementById('sdDrPrice').textContent=card.getAttribute('data-price')||'';
+      document.getElementById('sdDrDesc').textContent=card.getAttribute('data-desc')||'';
+      var img=card.getAttribute('data-img')||'';
+      var imgEl=document.getElementById('sdDrImg');
+      imgEl.style.display=img?'block':'none';
+      if(img) imgEl.style.backgroundImage='url('+img+')';
+      var opts=(card.getAttribute('data-opts')||'标准版|限量版|礼盒装').split('|');
+      var optsEl=document.getElementById('sdDrOpts');
+      optsEl.innerHTML='';
+      opts.forEach(function(o,idx){
+        var b=document.createElement('button');
+        b.className='sd-dr-tag'+(idx===0?' on':'');
+        b.innerHTML='<span>'+o+'</span>';
+        b.addEventListener('click',function(){
+          optsEl.querySelectorAll('.sd-dr-tag').forEach(function(x){x.classList.remove('on');});
+          b.classList.add('on');
+        });
+        optsEl.appendChild(b);
+      });
+      var act=card.getAttribute('data-cta')||'加入购物袋';
+      var actBtn=document.getElementById('sdDrAction');
+      actBtn.textContent=act;
+      actBtn.onclick=function(){
+        bagCount++;
+        document.querySelectorAll('[data-bag-count]').forEach(function(n){
+          n.textContent=String(bagCount);
+          n.classList.add('bump');
+          setTimeout(function(){n.classList.remove('bump');},280);
+        });
+        closeDrawer();
+        showToast('已'+act+' · '+card.getAttribute('data-title'));
+      };
+      mask.classList.add('open');
+      drawer.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var grp=el.getAttribute('data-pick');
+      document.querySelectorAll('[data-pick="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      el.classList.add('on');
+      var t=el.getAttribute('data-pick-target');
+      var v=el.getAttribute('data-pick-val');
+      if(t&&v){var node=document.getElementById(t);if(node)node.textContent=v;}
+      var msg=el.getAttribute('data-toast');
+      if(msg)showToast(msg);
+    });
+  });
+
+  document.querySelectorAll('[data-filter-btn]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var grp=btn.getAttribute('data-filter-group')||'all';
+      var cat=btn.getAttribute('data-filter-btn');
+      document.querySelectorAll('[data-filter-group="'+grp+'"]').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      document.querySelectorAll('[data-filter-item="'+grp+'"]').forEach(function(item){
+        var ic=item.getAttribute('data-cat')||'';
+        item.style.display=(cat==='all'||ic===cat)?'':'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-toast]:not([data-pick])').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(!el.hasAttribute('data-go')) e.preventDefault();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+})();
+</script>
+<!-- 风格来源：1:1 参考 Monocle 杂志官网视觉规范，示例页面为重新绘制 -->
+</body></html>
