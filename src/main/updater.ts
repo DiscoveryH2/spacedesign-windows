@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, net } from 'electron'
 import { PUBLIC_KEY_BASE64, ed25519PublicKeyFromRaw } from './license'
-import { canInstallInPlace, installAndRelaunch, isUpdateAsset, stageUpdate, updatesDir } from './platform'
+import { canInstallInPlace, installAndRelaunch, isUpdateAsset, isWin, stageUpdate, updatesDir, verifyInstaller } from './platform'
 import type { UpdateRelease, UpdateState } from '../shared/types'
 
 export const RELEASES_REPO = 'SpaceZephyr/space-design-releases'
@@ -38,6 +38,12 @@ export function verifySignature(file: string, signatureBase64: string, publicKey
   }
 }
 
+/** 安装包文件名里要有目标版本：SpaceDesign-1.5.0-setup.exe 或 SpaceDesign-1.5.0.dmg */
+function assetHasVersion(name: string, version: string): boolean {
+  if (!version) return false
+  return name.includes(`-${version}-`) || name.includes(`-${version}.`)
+}
+
 export class UpdateService {
   private state: UpdateState = { phase: 'idle', current: app.getVersion() }
   private lastCheck = 0
@@ -64,12 +70,20 @@ export class UpdateService {
     try {
       const release = await this.latest()
       if (release && isNewer(release.version, app.getVersion())) {
+        // 同一个版本已经提示过就不再重复弹
+        if (this.state.phase === 'available' && this.state.release?.version === release.version) return this.state
         this.set({ phase: 'available', release, error: undefined })
-      } else {
-        this.set({ phase: force ? 'latest' : 'idle', release: release ?? undefined, error: undefined })
+      } else if (release) {
+        // 已经是最新版本：清掉旧的更新信息，避免同版本反复提示
+        this.set({ phase: force ? 'latest' : 'idle', release: undefined, error: undefined })
+      } else if (force && !this.state.release) {
+        this.set({ phase: 'failed', error: '检查更新失败：没有拿到发布信息' })
       }
     } catch (err) {
-      this.set({ phase: force ? 'failed' : 'idle', error: force ? '检查更新失败：' + (err instanceof Error ? err.message : String(err)) : undefined })
+      // GitHub 接口失败时不打扰正在使用的人，也不清掉已经找到、可以安装的版本
+      const message = '检查更新失败：' + (err instanceof Error ? err.message : String(err))
+      if (this.state.phase === 'available' || this.state.phase === 'ready') return this.state
+      if (force) this.set({ phase: 'failed', error: message })
     }
     return this.state
   }
@@ -85,7 +99,7 @@ export class UpdateService {
       if (!feed && this.etag && this.cached) headers['If-None-Match'] = this.etag
       const res = await net.fetch(feed || `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`, { headers, cache: 'no-store' })
       if (res.status === 304) return this.cached
-      if (res.status !== 200) return null
+      if (res.status !== 200) throw new Error(`GitHub 返回 HTTP ${res.status}`)
       json = await res.json()
       if (!feed) this.etag = res.headers.get('etag')
     }
@@ -125,6 +139,10 @@ export class UpdateService {
       this.set({ phase: 'failed', error: '没有权限替换当前的 App，请用浏览器下载后手动安装' })
       return this.state
     }
+    if (!r.version || !assetHasVersion(r.assetName, r.version)) {
+      this.set({ phase: 'failed', error: '这个版本的安装包命名对不上，已停止更新。请用浏览器从官网下载' })
+      return this.state
+    }
     this.set({ phase: 'downloading', progress: 0, error: undefined })
     this.abort = new AbortController()
     try {
@@ -132,6 +150,7 @@ export class UpdateService {
       for (const name of fs.readdirSync(dir)) fs.rmSync(path.join(dir, name), { recursive: true, force: true })
       const file = path.join(dir, r.assetName)
       await this.fetchTo(r.assetUrl, file, r.assetSize ?? 0)
+      this.assertDownloaded(file, r)
       this.set({ phase: 'verifying' })
       const sigRes = await net.fetch(r.sigUrl)
       if (!sigRes.ok) throw new Error('取不到安装包签名，请用浏览器下载')
@@ -140,6 +159,15 @@ export class UpdateService {
         throw new Error('安装包签名不对，已停止更新。请用浏览器从官网下载')
       }
       this.staged = await stageUpdate(file, r.version)
+      const staged = this.staged
+      if (isWin) {
+        const check = await verifyInstaller(staged, r.version)
+        if (!check.ok) {
+          fs.rmSync(staged, { force: true })
+          this.staged = null
+          throw new Error(`安装包版本校验没通过（${check.reason ?? '版本对不上'}）。请用浏览器从官网下载`)
+        }
+      }
       this.set({ phase: 'ready', progress: 1 })
       if (process.env.SPACEDESIGN_UPDATE_AUTOINSTALL === '1') this.install()
     } catch (err) {
@@ -151,18 +179,44 @@ export class UpdateService {
     return this.state
   }
 
+  /** 下载后核对文件名里的版本和文件大小，大小允许 5% 误差（GitHub 的 size 和实际字节可能有出入） */
+  private assertDownloaded(file: string, r: UpdateRelease): void {
+    if (!r.version || !assetHasVersion(r.assetName ?? '', r.version)) {
+      fs.rmSync(file, { force: true })
+      throw new Error('安装包名字里没有目标版本，已停止更新。请用浏览器从官网下载')
+    }
+    const expected = Number(r.assetSize ?? 0)
+    if (!(expected > 0)) return
+    let size = 0
+    try {
+      size = fs.statSync(file).size
+    } catch {
+      throw new Error('安装包下载不完整，请重新下载或用浏览器从官网下载')
+    }
+    if (Math.abs(size - expected) > expected * 0.05) {
+      fs.rmSync(file, { force: true })
+      throw new Error(`安装包大小不对（下载了 ${size} 字节，应有 ${expected} 字节），请重新下载或用浏览器从官网下载`)
+    }
+  }
+
   cancel(): void {
     this.abort?.abort()
   }
 
   install(): void {
-    if (!this.staged) return
+    const staged = this.staged
+    if (!staged) return
     this.set({ phase: 'installing' })
-    try {
-      installAndRelaunch(this.staged)
-    } catch (err) {
-      this.set({ phase: 'failed', error: '启动更新失败：' + (err instanceof Error ? err.message : String(err)) })
-    }
+    const version = this.state.release?.version ?? ''
+    void (async () => {
+      try {
+        await installAndRelaunch(staged, version)
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err)
+        const guide = /浏览器/.test(reason) ? '' : '。请用浏览器从官网下载后手动安装'
+        this.set({ phase: 'failed', error: `启动更新失败：${reason}${guide}` })
+      }
+    })()
   }
 
   private async fetchTo(url: string, file: string, expected: number): Promise<void> {

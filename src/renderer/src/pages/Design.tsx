@@ -1,12 +1,39 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CreateRef, DesignComment, ForkStaged, Platform, ProtoItem, ProtoPage, StyleCard, TextEdit } from '@shared/types'
+import type { CreateRef, DesignComment, ElementItem, ForkStaged, Platform, ProtoItem, ProtoPage, StyleCard, TextEdit } from '@shared/types'
+import {
+  buildPromptSnippet, createStyleMix, isEmptyMix, localStyleCard, mixRefs, setPart,
+  summary as mixSummary, togglePart, MIX_PARTS,
+  type MixDesignElement, type MixPart, type MixStyleCard, type StyleMix
+} from '../../../main/stylemix'
 import { api } from '../api'
 import { useAsync, platformTitle } from '../hooks'
+import { parseStyle } from '../lib/designMd'
 import { Drawer } from '../components/Drawer'
 import { StyleCover } from '../components/StyleGallery'
 import { Button, Empty, Icon, PlatformBadge, Tabs, toast, toastUndoDelete } from '../components/ui'
 
 export type DesignMode = 'mine' | 'new' | 'fork'
+
+interface RecommendedAgent {
+  id: string
+  name: string
+  description: string
+  url?: string
+}
+
+/** 等待 Agent 写入时推荐的工具。链接都取官方站点，没有可靠链接的就不放入口 */
+const RECOMMENDED_AGENTS: RecommendedAgent[] = [
+  { id: 'claude-code', name: 'Claude Code', description: '终端里的编程 Agent，直接读写项目文件。', url: 'https://code.claude.com/docs/overview' },
+  { id: 'codex', name: 'Codex', description: 'OpenAI 的编程 Agent，终端、编辑器和云端都能用。', url: 'https://chatgpt.com/codex' },
+  { id: 'cursor', name: 'Cursor', description: '把编辑器变成 Agent 工作台，适合边看边改。', url: 'https://cursor.com' },
+  { id: 'antigravity', name: 'Antigravity', description: 'Google 的 Agent 优先开发环境。', url: 'https://antigravity.google' },
+  { id: 'workbuddy', name: 'WorkBuddy', description: '腾讯云 CodeBuddy 团队的桌面 Agent 工作台。', url: 'https://www.workbuddy.cn' },
+  { id: 'gemini-cli', name: 'Gemini CLI', description: 'Google 开源的终端编程 Agent。', url: 'https://github.com/google-gemini/gemini-cli' },
+  { id: 'qwen-code', name: 'Qwen Code', description: '通义千问开源的编程 Agent。', url: 'https://github.com/QwenLM/qwen-code' },
+  { id: 'doubao-work', name: '豆包工作', description: '字节跳动的企业级 Agent 工作台，打通飞书。', url: 'https://www.doubao.com/work' },
+  { id: 'deepseek-harness', name: 'DeepSeek Harness', description: 'DeepSeek 的开源 Agent 运行框架。', url: 'https://www.deepseek.com/harness/zh/' },
+  { id: 'opencode', name: 'opencode', description: '开源编程 Agent，终端、桌面和移动端都能用。', url: 'https://opencode.ai' }
+]
 
 const PLATFORMS: Array<{ value: Platform; label: string }> = [
   { value: 'web', label: '网页/PPT' },
@@ -40,11 +67,50 @@ const STUCK_MS = 3 * 60 * 1000
 const TIMEOUT_MS = 30 * 60 * 1000
 
 // 切走再回来，没提交的表单还在（原生版存在 AppModel 里）
-const newDraft = { requirement: '', title: '', platform: 'web' as Platform, styleSlug: '' }
+const newDraft = {
+  requirement: '', title: '', platform: 'web' as Platform, styleSlug: '',
+  /** 风格混搭：配色、字体、图标、组件、动效与局部区域，字段和原生 StyleMix 一致 */
+  mix: null as StyleMix | null,
+  mixOpen: false
+}
 const forkDraft = { name: '', platform: 'web' as Platform, url: '' }
 
 function errText(err: unknown): string {
   return (err instanceof Error ? err.message : String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+}
+
+/** 等待写入时标题里的短名字：api 是 App 内用 Key 生成，mcp 是 MCP 里的 Agent */
+function writerShortName(writer?: string): string {
+  if (!writer) return ''
+  if (writer === 'api') return 'API'
+  if (writer === 'mcp') return 'MCP'
+  return writer
+}
+
+/** 设计信息里对 writer 的人话说明，和原生版 ProtoInfoButton 一致 */
+function writerInfoLabel(writer: string): string {
+  if (writer === 'api') return 'App 内用自己的 Key 生成'
+  if (writer === 'mcp') return 'MCP 里的 Agent'
+  return writer
+}
+
+/** 数据目录里的绝对路径，混搭提示词给 Agent 看的是本地路径 */
+function joinRoot(root: string, rel: string): string {
+  if (!root) return rel
+  const sep = root.includes('\\') ? '\\' : '/'
+  return `${root.replace(/[\\/]+$/, '')}${sep}${rel.split('/').join(sep)}`
+}
+
+/** 界面里的 sd://data/... 地址换成本地路径，Agent 才能直接读 */
+function dataUrlToPath(root: string, url: string | null | undefined): string | null {
+  if (!url) return null
+  if (!url.startsWith('sd://data/')) return null
+  try {
+    const rel = decodeURIComponent(url.slice('sd://data/'.length)).split(/[?#]/)[0]
+    return rel ? joinRoot(root, rel) : null
+  } catch {
+    return null
+  }
 }
 
 export function DesignPage({ styles, favorites, mode, setMode, onPaywall, onUsageChanged, onGoStyleLibrary, onOpenAgents, onOpenSettings }: {
@@ -63,6 +129,9 @@ export function DesignPage({ styles, favorites, mode, setMode, onPaywall, onUsag
   const [fallbackSelected, setFallbackSelected] = useState<ProtoItem | null>(null)
   const [platformFilter, setPlatformFilter] = useState('all')
   const [reloadTick, setReloadTick] = useState(0)
+  const [root, setRoot] = useState('')
+
+  useEffect(() => { api.boot().then((info) => setRoot(info.root)).catch(() => {}) }, [])
 
   // 预览只在页面文件真的被改过时重载（评论写 comments.json 不该刷掉预览）
   const lastMtime = useRef(0)
@@ -137,6 +206,7 @@ export function DesignPage({ styles, favorites, mode, setMode, onPaywall, onUsag
           <NewPrototype
             styles={styles}
             favorites={favorites}
+            root={root}
             onPaywall={onPaywall}
             onCreated={onCreated}
             onGoStyleLibrary={onGoStyleLibrary}
@@ -161,6 +231,8 @@ export function DesignPage({ styles, favorites, mode, setMode, onPaywall, onUsag
           <ProtoDetail
             key={selected.meta.id}
             item={selected}
+            styles={styles}
+            root={root}
             reloadTick={reloadTick}
             bumpReload={() => setReloadTick((n) => n + 1)}
             lastMtime={lastMtime}
@@ -243,8 +315,10 @@ function ProtoCard({ item, onOpen }: { item: ProtoItem; onOpen: () => void }) {
 
 /* ---------------- 设计详情：预览、页面切换、改字、评论、继续修改、交给 Agent ---------------- */
 
-function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onChanged, onDelete, onRemoved, onOpenAgents }: {
+function ProtoDetail({ item, styles, root, reloadTick, bumpReload, lastMtime, pageKeyRef, onChanged, onDelete, onRemoved, onOpenAgents }: {
   item: ProtoItem
+  styles: StyleCard[]
+  root: string
   reloadTick: number
   bumpReload: () => void
   lastMtime: React.MutableRefObject<number>
@@ -260,9 +334,25 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
   const [renaming, setRenaming] = useState(false)
   const [renameText, setRenameText] = useState(item.meta.title)
   const [menu, setMenu] = useState<'revise' | 'addPage' | 'more' | null>(null)
+  const [infoOpen, setInfoOpen] = useState(false)
   const [source, setSource] = useState<string | null>(null)
   const [aiReady, setAiReady] = useState(false)
   const [busy, setBusy] = useState(false)
+
+  const styleCard = styles.find((s) => s.meta.slug === item.meta.styleSlug)
+  const tokens = useMemo(() => (styleCard ? parseStyle(styleCard.designMD, styleCard.meta.name) : null), [styleCard])
+  // 状态栏与底部指示条的底色跟风格卡 token 走，没有对应风格卡时用中性色
+  const chrome = useMemo(() => {
+    if (!tokens) return { top: '#FFFFFF', bottom: '#FFFFFF', fg: '#111111', home: 'rgba(17,17,17,0.82)' }
+    const usesBgTop = ['app-editorial', 'app-ai', 'app-media-dark', 'sidebar-dark', 'app-notes', 'app-raycast-dark', 'app-fitness-dark'].includes(tokens.layout)
+    const usesBgBottom = tokens.layout === 'app-notes' || tokens.layout === 'miniapp-order'
+    return {
+      top: usesBgTop ? tokens.background : tokens.surface,
+      bottom: usesBgBottom ? tokens.background : tokens.surface,
+      fg: tokens.isDark ? '#FFFFFF' : '#111111',
+      home: tokens.isDark ? 'rgba(255,255,255,0.82)' : 'rgba(17,17,17,0.82)'
+    }
+  }, [tokens])
 
   useEffect(() => { api.aiConfigured().then(setAiReady).catch(() => {}) }, [])
 
@@ -387,11 +477,19 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
 
   // MARK: 交给 Agent
 
-  async function copyAgent(kind: 'finish' | 'page' | 'handoff', okText: string) {
+  async function copyAgent(kind: 'finish' | 'page' | 'handoff', okText: string, agent?: RecommendedAgent) {
     try {
       const prompt = await api.prototypeAgentPrompt(item.meta.id, kind, pageFile)
       await api.copy(prompt)
-      toast(okText)
+      void api.track('feat.copyAgent')
+      if (agent) {
+        void api.track('feat.design.agent')
+        void api.track('btn.wait.agent')
+        if (agent.url) await api.openExternal(agent.url).catch(() => {})
+        toast(`已复制提示词，正在打开 ${agent.name}，粘贴即可`)
+      } else {
+        toast(okText)
+      }
     } catch (err) {
       toast('复制失败：' + errText(err))
     }
@@ -401,6 +499,7 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
     try {
       const res = await api.revisePrototype(item.meta.id, text)
       await api.copy(res.prompt)
+      void api.track('feat.design.revise')
       onChanged(res.item)
       toast('已复制修改要求，粘贴给 Agent，改好后这里会自动刷新')
     } catch (err) {
@@ -412,6 +511,7 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
     setBusy(true)
     try {
       const updated = await api.revisePrototypeWithKey(item.meta.id, pageFile, text)
+      void api.track('feat.design.revise')
       onChanged(updated)
       bumpReload()
       toast('已按要求改好')
@@ -427,6 +527,7 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
     try {
       const updated = await api.importPrototypeHTML(item.meta.id, pageFile, srcPath)
       if (!updated) return
+      void api.track('feat.design.importHTML')
       onChanged(updated)
       bumpReload()
       toast(`已导入到设计「${item.meta.title}」`)
@@ -509,6 +610,13 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
               </>
             )}
             <IconTool icon="folder" title="打开设计文件夹" onClick={() => api.openPath(`prototypes/${item.meta.id}`).then((err) => { if (err) toast('打开失败：' + err) })} />
+            <button type="button" className={'icon-tool' + (infoOpen ? ' on' : '')} title="设计信息" aria-label="设计信息" onClick={() => setInfoOpen(true)}>
+              <svg className="icon" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5" />
+                <path d="M12 8h.01" />
+              </svg>
+            </button>
             <div className="pop-anchor">
               <IconTool icon="more" title="更多" onClick={() => setMenu(menu === 'more' ? null : 'more')} />
               {menu === 'more' && (
@@ -578,8 +686,27 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
           {deviceFrame && item.meta.platform !== 'web' ? (
             <div className="proto-device-wrap">
               <div className="proto-device-frame">
+                <div className="proto-status-bar" style={{ background: chrome.top, color: chrome.fg }}>
+                  <span className="proto-status-time">9:41</span>
+                  <div className="proto-status-icons">
+                    <span className="proto-signal" aria-hidden="true">
+                      <i style={{ height: 4.5 }} /><i style={{ height: 6.5 }} /><i style={{ height: 8.5 }} /><i style={{ height: 10.5 }} />
+                    </span>
+                    <svg className="proto-wifi" width="15" height="11" viewBox="0 0 15 11" aria-hidden="true">
+                      <path d="M1 3.2a9.4 9.4 0 0 1 13 0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                      <path d="M3.6 6a5.6 5.6 0 0 1 7.8 0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                      <circle cx="7.5" cy="9.1" r="1.2" fill="currentColor" />
+                    </svg>
+                    <span className="proto-battery" aria-hidden="true">
+                      <i style={{ width: '78%' }} />
+                    </span>
+                  </div>
+                </div>
                 <div className="proto-device-notch" />
                 <iframe ref={frameRef} onLoad={() => renderComments(comments, commentOn)} className="iframe-frame" src={iframeSrc} title={item.meta.title} />
+                <div className="proto-home-bar" style={{ background: chrome.bottom }}>
+                  <span style={{ background: chrome.home }} />
+                </div>
               </div>
             </div>
           ) : (
@@ -606,20 +733,114 @@ function ProtoDetail({ item, reloadTick, bumpReload, lastMtime, pageKeyRef, onCh
       ) : (
         <WaitingPane item={item} page={page} addingPage={addingPage}
           onCopy={() => void copyAgent(addingPage ? 'page' : 'finish', '已复制提示词，粘贴给 Agent，写好后这里会自动出现')}
+          onPickAgent={(agent) => void copyAgent(addingPage ? 'page' : 'finish', '已复制提示词', agent)}
           onImport={(p) => void importHTML(p)}
           onCancel={() => void cancelPending()}
           onOpenAgents={onOpenAgents} />
       )}
+
+      {infoOpen && <DesignInfoModal item={item} root={root} onClose={() => setInfoOpen(false)} />}
+    </div>
+  )
+}
+
+/** 设计信息：名称、平台、风格、时间、每页状态、原始需求和可复制的设计目录 */
+function formatDateTime(iso?: string): string {
+  if (!iso) return '-'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '-'
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function designDir(root: string, id: string): string {
+  if (!root) return `prototypes/${id}`
+  const sep = root.includes('\\') ? '\\' : '/'
+  return `${root.replace(/[\\/]+$/, '')}${sep}prototypes${sep}${id}`
+}
+
+function DesignInfoModal({ item, root, onClose }: { item: ProtoItem; root: string; onClose: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const dir = designDir(root, item.meta.id)
+  const requirement = item.promptText.trim()
+  const summary = requirement.length > 260 ? `${requirement.slice(0, 260)}...` : requirement
+  const written = item.pages.filter((p) => p.exists).length
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  async function copyDir() {
+    try {
+      await api.copy(dir)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1500)
+    } catch {
+      toast('复制失败，请重试')
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="design-info-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="design-info-head">
+          <div>
+            <div className="design-info-kicker">设计信息</div>
+            <h3>{item.meta.title}</h3>
+          </div>
+          <button className="btn ghost icon" onClick={onClose} aria-label="关闭"><Icon name="close" size={14} /></button>
+        </div>
+        <div className="design-info-body">
+          <div className="design-info-grid">
+            <span>平台</span><strong>{platformTitle(item.meta.platform)}</strong>
+            <span>风格</span><strong>{item.meta.styleName}{item.meta.styleSlug ? `（${item.meta.styleSlug}）` : ''}</strong>
+            <span>创建时间</span><strong>{formatDateTime(item.meta.created)}</strong>
+            <span>更新时间</span><strong>{formatDateTime(item.meta.updated)}</strong>
+            {item.meta.writer && <><span>使用的 Agent</span><strong>{writerInfoLabel(item.meta.writer)}</strong></>}
+            <span>页面</span><strong>{item.pages.length} 页，已写入 {written} 页</strong>
+          </div>
+
+          <div className="design-info-section">
+            <div className="design-info-label">每页状态</div>
+            <div className="design-info-pages">
+              {item.pages.map((p) => (
+                <div key={p.file} className="design-info-page">
+                  <span className={'page-dot' + (p.exists ? ' ok' : '')} />
+                  <span className="design-info-page-title">{p.title}</span>
+                  <code>{p.file}</code>
+                  <span className={'design-info-page-state' + (p.exists ? ' ok' : '')}>{p.exists ? '已写入' : '等待写入'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="design-info-section">
+            <div className="design-info-label">原始需求</div>
+            {summary ? <p className="design-info-requirement">{summary}</p> : <p className="design-info-muted">没有记录需求</p>}
+          </div>
+
+          <div className="design-info-section">
+            <div className="design-info-label">设计目录</div>
+            <div className="design-info-path">
+              <code>{dir}</code>
+              <Button tone="secondary" className="sm" onClick={() => void copyDir()}>{copied ? '已复制' : '复制路径'}</Button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
 /** 等待 Agent 写入：先说清楚下一步，3 分钟还没收到给出导入入口，30 分钟算超时 */
-function WaitingPane({ item, page, addingPage, onCopy, onImport, onCancel, onOpenAgents }: {
+function WaitingPane({ item, page, addingPage, onCopy, onPickAgent, onImport, onCancel, onOpenAgents }: {
   item: ProtoItem
   page: ProtoPage
   addingPage: boolean
   onCopy: () => void
+  onPickAgent: (agent: RecommendedAgent) => void
   onImport: (path?: string) => void
   onCancel: () => void
   onOpenAgents: () => void
@@ -637,6 +858,7 @@ function WaitingPane({ item, page, addingPage, onCopy, onImport, onCancel, onOpe
   const minutes = Math.floor(waited / 60000)
   const what = item.pages.length > 1 ? `「${page.title}」` : '设计'
   const othersWritten = item.pages.some((p) => p.file !== page.file && p.exists)
+  const writer = writerShortName(item.meta.writer)
 
   return (
     <div className={'waiting-pane' + (dropping ? ' is-drop' : '')}
@@ -650,11 +872,15 @@ function WaitingPane({ item, page, addingPage, onCopy, onImport, onCancel, onOpe
       }}>
       <div className="waiting-head">
         {timedOut ? <Icon name="close" size={18} /> : <span className="spinner lg" />}
-        <div className="waiting-title">{timedOut ? `等了 ${minutes} 分钟还没写入${what}` : `等待 Agent 写入${what}`}</div>
+        <div className="waiting-title">{timedOut ? `等了 ${minutes} 分钟还没写入${what}` : writer ? `等待 ${writer} 写入${what}` : `等待 Agent 写入${what}`}</div>
         <div className="waiting-sub">
           {timedOut
             ? '可以重新复制提示词交给 Agent，或者移除'
-            : addingPage ? '把提示词交给 Agent，写好后这一页会自动出现' : '把提示词复制给 Claude Code、Codex 等 Agent，写好后这里会自动出现'}
+            : item.meta.writer === 'api'
+              ? '正在用你配置的 Key 生成，写好之后这里会自动出现'
+              : item.meta.writer === 'mcp'
+                ? 'MCP 里的 Agent 正在写，写好之后这里会自动出现'
+                : addingPage ? '把提示词交给 Agent，写好后这一页会自动出现' : '把提示词复制给 Claude Code、Codex 等 Agent，写好后这里会自动出现'}
         </div>
         {stuck && !timedOut && <div className="waiting-sub">还没收到？Agent 可能写到了别处，可以把做好的 HTML 导入或拖进来</div>}
       </div>
@@ -663,6 +889,23 @@ function WaitingPane({ item, page, addingPage, onCopy, onImport, onCancel, onOpe
         {stuck && <Button tone="secondary" onClick={() => onImport()}><Icon name="arrowDown" size={13} /> 导入 HTML</Button>}
         {stuck && !timedOut && <Button tone="ghost" onClick={onOpenAgents}>接入 Agent</Button>}
       </div>
+
+      <div className="agent-recommend">
+        <div className="agent-recommend-title"><span />推荐在这些 Agent 里使用<span /></div>
+        <div className="agent-recommend-grid">
+          {RECOMMENDED_AGENTS.map((agent) => (
+            <button key={agent.id} type="button" className="agent-recommend-item" onClick={() => onPickAgent(agent)}
+              title={agent.url ? `复制提示词并打开 ${agent.name}` : `复制提示词，打开 ${agent.name} 粘贴即可`}>
+              <span className="agent-recommend-copy">
+                <strong>{agent.name}</strong>
+                <small>{agent.description}</small>
+              </span>
+              {agent.url && <span className="agent-recommend-open">打开 <Icon name="external" size={10} /></span>}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <button className={'text-link' + (timedOut ? ' danger' : '')} onClick={onCancel}
         title={othersWritten ? '只移除这一页，其他页面保留' : '整个设计移到废纸篓，可以撤销'}>
         {timedOut ? '移除' : '取消等待并移除'}
@@ -679,7 +922,7 @@ function IconTool({ icon, title, onClick, on }: { icon: string; title: string; o
   )
 }
 
-function Popover({ children, onClose, width = 340 }: { children: React.ReactNode; onClose: () => void; width?: number }) {
+function Popover({ children, onClose, width = 340, style }: { children: React.ReactNode; onClose: () => void; width?: number; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) onClose() }
@@ -688,7 +931,7 @@ function Popover({ children, onClose, width = 340 }: { children: React.ReactNode
     window.addEventListener('keydown', onKey, true)
     return () => { clearTimeout(t); document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey, true) }
   }, [onClose])
-  return <div ref={ref} className="popover" style={{ width }}>{children}</div>
+  return <div ref={ref} className="popover" style={{ width, ...style }}>{children}</div>
 }
 
 function RevisePopover({ aiReady, onClose, onAgent, onKey }: { aiReady: boolean; onClose: () => void; onAgent: (t: string) => void; onKey: (t: string) => void }) {
@@ -725,9 +968,10 @@ function AddPagePopover({ onClose, onSubmit }: { onClose: () => void; onSubmit: 
 
 /* ---------------- 新建设计：平台、风格 Skill、需求、参考，复制给 Agent 或用自己的 Key 生成 ---------------- */
 
-function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrary, onOpenSettings }: {
+function NewPrototype({ styles, favorites, root, onPaywall, onCreated, onGoStyleLibrary, onOpenSettings }: {
   styles: StyleCard[]
   favorites: string[]
+  root: string
   onPaywall: (trigger: 'prototype') => void
   onCreated: (item: ProtoItem) => void
   onGoStyleLibrary: (platform: Platform) => void
@@ -738,15 +982,22 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
   const [platform, setPlatformState] = useState<Platform>(newDraft.platform)
   const [styleSlug, setStyleSlug] = useState(newDraft.styleSlug)
   const [refs, setRefs] = useState<CreateRef[]>([])
+  const [elements, setElements] = useState<ElementItem[]>([])
+  const [mix, setMix] = useState<StyleMix>(() => newDraft.mix ?? createStyleMix())
+  const [mixOpen, setMixOpen] = useState(newDraft.mixOpen)
   const [busy, setBusy] = useState<'agent' | 'key' | null>(null)
   const [aiReady, setAiReady] = useState(false)
   const [dropping, setDropping] = useState(false)
   const reqRef = useRef<HTMLTextAreaElement>(null)
 
-  useEffect(() => { Object.assign(newDraft, { requirement, title, platform, styleSlug }) }, [requirement, title, platform, styleSlug])
+  useEffect(() => {
+    Object.assign(newDraft, { requirement, title, platform, styleSlug, mix, mixOpen })
+  }, [requirement, title, platform, styleSlug, mix, mixOpen])
   useEffect(() => {
     api.createRefs().then(setRefs).catch(() => {})
     api.aiConfigured().then(setAiReady).catch(() => {})
+    // 混搭按元素里挑图标、组件、动效，和风格卡一起构成可选项
+    api.elements().then(setElements).catch(() => setElements([]))
   }, [])
 
   // 风格 Skill 来自我的风格：自己提取的加上在风格库收藏的
@@ -770,6 +1021,26 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
 
   const finalTitle = title.trim() || deriveTitle(requirement) || '新设计'
 
+  /** 混搭的中文说明：调 stylemix.buildPromptSnippet 生成，附在 prompt.md 的需求之后 */
+  function buildMixNote(): string {
+    if (isEmptyMix(mix)) return ''
+    const cards: MixStyleCard[] = styles.map((card) => ({
+      meta: { slug: card.meta.slug, name: card.meta.name },
+      designMD: card.designMD,
+      designPath: joinRoot(root, `styles/${card.meta.slug}/DESIGN.md`),
+      referenceHTML: dataUrlToPath(root, card.displayUrl) ?? dataUrlToPath(root, card.previewUrl) ?? undefined
+    }))
+    const mixElements: MixDesignElement[] = elements.map((el) => ({
+      slug: el.slug,
+      kind: el.kind,
+      name: el.name,
+      summary: el.summary,
+      specBody: el.elementMD
+    }))
+    // 用自己的 Key 生成时模型读不到本地文件，把规范正文一起带上
+    return buildPromptSnippet(mix, cards, { elements: mixElements, fullText: true })
+  }
+
   function checkReady(): boolean {
     if (!requirement.trim()) {
       reqRef.current?.focus()
@@ -791,9 +1062,16 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
 
   async function createForAgent() {
     if (!checkReady() || busy) return
+    void api.track('btn.create.copyAgent')
     setBusy('agent')
     try {
-      const item = await api.createPrototype({ title: finalTitle, platform, styleSlug: selectedStyle!.meta.slug, requirement, refs: refs.map((r) => r.id) })
+      const mixNote = buildMixNote()
+      const item = await api.createPrototype({
+        title: finalTitle, platform, styleSlug: selectedStyle!.meta.slug, requirement,
+        refs: refs.map((r) => r.id),
+        ...(mixNote ? { mixNote } : {})
+      })
+      void api.track('feat.design.agent')
       await api.copy(item.promptText)
       resetForm()
       onCreated(item)
@@ -809,9 +1087,18 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
 
   async function createWithKey() {
     if (!checkReady() || busy) return
+    void api.track('btn.create.useKey')
     setBusy('key')
     try {
-      const { item, error } = await api.generatePrototype({ title: finalTitle, platform, styleSlug: selectedStyle!.meta.slug, requirement, refs: refs.map((r) => r.id) })
+      const mixNote = buildMixNote()
+      const { item, error } = await api.generatePrototype({
+        title: finalTitle, platform, styleSlug: selectedStyle!.meta.slug, requirement,
+        refs: refs.map((r) => r.id),
+        ...(mixNote ? { mixNote } : {}),
+        // 记下是 App 内用 Key 生成的，等待页显示「等待 API 写入」
+        writer: 'api'
+      })
+      if (!error) void api.track('feat.design.key')
       resetForm()
       onCreated(item)
       if (error) toast('生成失败：' + (error === 'NO_API_KEY' ? '还没填 API Key' : error) + '。设计已建好，可以复制提示词交给 Agent')
@@ -908,6 +1195,16 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
         )}
       </div>
 
+      <StyleMixPanel
+        mix={mix}
+        onChange={setMix}
+        open={mixOpen}
+        setOpen={setMixOpen}
+        styles={styles}
+        elements={elements}
+        mainSlug={selectedStyle?.meta.slug ?? ''}
+      />
+
       <div className="field">
         <div className="picker-head">
           <label className="label">需求</label>
@@ -963,6 +1260,156 @@ function NewPrototype({ styles, favorites, onPaywall, onCreated, onGoStyleLibrar
           <button type="button" className="text-link" onClick={onOpenSettings}>填入 API Key 后可直接在 App 内生成</button>
         )}
       </div>
+    </div>
+  )
+}
+
+/* ---------------- 新建设计：混搭（配色、字体、图标、组件、动效、局部） ---------------- */
+
+/** 图标、组件、动效从元素库挑；配色、字体、局部从别的风格 Skill 挑 */
+const MIX_ELEMENT_KIND: Partial<Record<MixPart, string>> = { icon: 'icon', component: 'comp', motion: 'motion' }
+
+function mixRefName(ref: string, styles: StyleCard[], elements: ElementItem[]): string | null {
+  if (ref.startsWith('style:')) return styles.find((s) => s.meta.slug === ref.slice(6))?.meta.name ?? null
+  if (ref.startsWith('element:')) return elements.find((el) => el.slug === ref.slice(8))?.name ?? null
+  return null
+}
+
+const MIX_LABEL_STYLE: React.CSSProperties = { width: 34, flex: '0 0 auto', fontSize: 11.5, fontWeight: 600, color: 'var(--secondary)' }
+
+function StyleMixPanel({ mix, onChange, open, setOpen, styles, elements, mainSlug }: {
+  mix: StyleMix
+  onChange: (next: StyleMix) => void
+  open: boolean
+  setOpen: (open: boolean) => void
+  styles: StyleCard[]
+  elements: ElementItem[]
+  mainSlug: string
+}) {
+  const [picker, setPicker] = useState<MixPart | 'local' | null>(null)
+  const mixed = !isEmptyMix(mix)
+  const styleChoices = styles.filter((s) => s.meta.slug !== mainSlug)
+  const localCard = localStyleCard(mix, styles)
+  const closePicker = () => setPicker(null)
+
+  return (
+    <div style={{ background: 'var(--well)', borderRadius: 10, padding: '4px 11px', display: 'flex', flexDirection: 'column' }}>
+      <button type="button" aria-expanded={open}
+        style={{ appearance: 'none', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: 0, cursor: 'pointer', textAlign: 'left', color: 'var(--text)', font: 'inherit' }}
+        onClick={() => setOpen(!open)}>
+        <span style={{ display: 'inline-flex', color: 'var(--secondary)' }}><Icon name="layers" size={12} /></span>
+        <span style={{ fontSize: 12, fontWeight: 600, flex: '0 0 auto' }}>混搭</span>
+        <span style={{ fontSize: 11.5, color: mixed ? 'var(--accent)' : 'var(--tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
+          {mixed ? mixSummary(mix, styles, elements) : '可选：配色、字体、图标、组件、动效换成别的风格或元素'}
+        </span>
+        <span style={{ flex: 1 }} />
+        <span style={{ display: 'inline-flex', color: 'var(--tertiary)', transform: open ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform .15s' }}>
+          <Icon name="chevronDown" size={10} />
+        </span>
+      </button>
+
+      {open && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, paddingTop: 2, paddingBottom: 11 }}>
+          {MIX_PARTS.map((info) => {
+            const refs = mixRefs(mix, info.part)
+            const kind = MIX_ELEMENT_KIND[info.part]
+            const options = kind
+              ? elements.filter((el) => el.kind === kind).map((el) => ({ ref: `element:${el.slug}`, name: el.name }))
+              : styleChoices.map((s) => ({ ref: `style:${s.meta.slug}`, name: s.meta.name }))
+            return (
+              <div key={info.part} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minHeight: 24 }}>
+                <span style={MIX_LABEL_STYLE}>{info.title}</span>
+                {refs.length === 0 ? (
+                  <span style={{ fontSize: 11.5, color: 'var(--tertiary)' }}>跟主风格</span>
+                ) : refs.map((ref) => (
+                  <span key={ref} style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4, height: 22, padding: '0 7px',
+                    borderRadius: 999, background: 'var(--panel)', border: '1px solid var(--border)', fontSize: 11
+                  }}>
+                    {mixRefName(ref, styles, elements) ?? ref}
+                    <button type="button" aria-label={`移除${info.title}来源`} title="移除"
+                      style={{ appearance: 'none', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', color: 'var(--tertiary)', display: 'inline-flex' }}
+                      onClick={() => onChange(togglePart(mix, info.part, ref))}>
+                      <Icon name="close" size={9} />
+                    </button>
+                  </span>
+                ))}
+                <span style={{ flex: 1 }} />
+                <div className="pop-anchor">
+                  <button type="button" className="text-link" style={{ fontWeight: 600, color: 'var(--secondary)' }}
+                    onClick={() => setPicker(picker === info.part ? null : info.part)}>
+                    {refs.length ? '更换' : '选择'}
+                  </button>
+                  {picker === info.part && (
+                    <Popover onClose={closePicker} width={250} style={{ left: 0, right: 'auto', maxHeight: 300, overflowY: 'auto', padding: 6 }}>
+                      <div className="hint-line" style={{ padding: '4px 8px' }}>{kind ? `元素库 · ${info.title}` : '别的风格 Skill'}</div>
+                      {options.length === 0 ? (
+                        <div className="hint-line" style={{ padding: '4px 8px' }}>{kind ? '元素库里还没有这类元素' : '没有别的风格可选'}</div>
+                      ) : options.map((opt) => {
+                        const selected = refs.includes(opt.ref)
+                        return (
+                          <button key={opt.ref} type="button" className="menu-item"
+                            style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}
+                            onClick={() => onChange(togglePart(mix, info.part, opt.ref))}>
+                            <span style={{ width: 13, display: 'inline-flex', color: 'var(--accent)' }}>{selected ? <Icon name="check" size={11} /> : null}</span>
+                            <span style={{ flex: 1, textAlign: 'left' }}>{opt.name}</span>
+                            {info.multiple && selected && <span className="badge">已选</span>}
+                          </button>
+                        )
+                      })}
+                      {refs.length > 0 && (
+                        <button type="button" className="menu-item" style={{ color: 'var(--tertiary)' }}
+                          onClick={() => { onChange(setPart(mix, info.part, [])); closePicker() }}>
+                          清空这一项
+                        </button>
+                      )}
+                    </Popover>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minHeight: 24 }}>
+            <span style={MIX_LABEL_STYLE}>局部</span>
+            <input className="input" value={mix.localArea}
+              onChange={(e) => onChange({ ...mix, localArea: e.target.value })}
+              placeholder="哪一块，例如侧边栏和顶部导航"
+              style={{ height: 26, flex: '1 1 180px', minWidth: 120, fontSize: 11.5, padding: '0 8px' }} />
+            <span style={{ fontSize: 11.5, color: 'var(--secondary)' }}>用</span>
+            <div className="pop-anchor">
+              <button type="button" className="text-link" style={{ fontWeight: 600 }}
+                onClick={() => setPicker(picker === 'local' ? null : 'local')}>
+                {localCard?.meta.name ?? '选风格'}
+              </button>
+              {picker === 'local' && (
+                <Popover onClose={closePicker} width={250} style={{ left: 0, right: 'auto', maxHeight: 300, overflowY: 'auto', padding: 6 }}>
+                  <button type="button" className="menu-item" style={{ width: '100%', textAlign: 'left' }}
+                    onClick={() => { onChange({ ...mix, localStyle: null }); closePicker() }}>
+                    不用
+                  </button>
+                  <div className="hint-line" style={{ padding: '4px 8px' }}>这一块改用哪套风格</div>
+                  {styleChoices.map((s) => (
+                    <button key={s.meta.slug} type="button" className="menu-item"
+                      style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}
+                      onClick={() => { onChange({ ...mix, localStyle: s.meta.slug }); closePicker() }}>
+                      <span style={{ width: 13, display: 'inline-flex', color: 'var(--accent)' }}>{mix.localStyle === s.meta.slug ? <Icon name="check" size={11} /> : null}</span>
+                      {s.meta.name}
+                    </button>
+                  ))}
+                </Popover>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 2 }}>
+            <span className="hint-line" style={{ flex: 1 }}>生成时只替换选了的部分，其余按主风格</span>
+            {mixed && (
+              <button type="button" className="text-link" onClick={() => { onChange(createStyleMix()); closePicker() }}>清空</button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -1077,10 +1524,12 @@ function ForkPanel({ onPaywall, onCreated }: {
       toast('先打开网页加入要复刻的页面，或添加截图、HTML')
       return
     }
+    void api.track('btn.fork.start')
     setBusy(true)
     try {
       await commitTitles()
       const item = await api.createForkPrototype({ title: name.trim(), platform })
+      void api.track('feat.design.fork')
       const pending = item.pages.some((p) => !p.exists)
       if (pending) await api.copy(await api.prototypeAgentPrompt(item.meta.id, 'finish'))
       setName('')

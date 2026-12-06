@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { app, net } from 'electron'
+import { app, BrowserWindow, net } from 'electron'
 import type { CheckoutConfig, CheckoutOrder, EntitlementState, GatedAction } from '../shared/types'
 
 // 与 macOS 版 License.swift 逐字节兼容：SD1- + Crockford Base32(12 字节 payload + 64 字节 Ed25519 签名)
@@ -24,6 +24,11 @@ const FREE_LIMITS: Record<GatedAction, number> = {
   doc: 1,
   insight: 10
 }
+const GATED_ACTIONS: GatedAction[] = ['prototype', 'doc', 'insight']
+/** 未付完的订单最多留 35 分钟，和付款码的有效期一致 */
+const ORDER_TTL_MS = 35 * 60 * 1000
+/** 切回窗口时的核对最短间隔，和原生版一致：最多 10 分钟一次 */
+const VERIFY_MIN_INTERVAL_MS = 10 * 60 * 1000
 
 export interface LicenseInfo {
   edition: 'lifetime' | 'subscription'
@@ -163,10 +168,28 @@ export async function apiRequest(relPath: string, method: 'GET' | 'POST' = 'GET'
   throw lastError instanceof Error ? lastError : new Error(String(lastError))
 }
 
-interface StoredEntitlement {
-  code: string | null
-  used: Partial<Record<GatedAction, number>>
-  pendingOrder?: CheckoutOrder | null
+/** 磁盘上的授权文件可能还带别的字段（pendingOrder 等），写回时原样保留 */
+function usedFrom(value: unknown): Record<GatedAction, number> {
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const read = (key: GatedAction): number => {
+    const n = Number(raw[key])
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+  }
+  return { prototype: read('prototype'), doc: read('doc'), insight: read('insight') }
+}
+
+function pendingOrderFrom(value: unknown): CheckoutOrder | null {
+  if (!value || typeof value !== 'object') return null
+  const order = value as Partial<CheckoutOrder>
+  if (typeof order.id !== 'string' || typeof order.token !== 'string' || typeof order.qrcodeUrl !== 'string') return null
+  return {
+    id: order.id,
+    token: order.token,
+    qrcodeUrl: order.qrcodeUrl,
+    amount: String(order.amount ?? ''),
+    channel: String(order.channel ?? ''),
+    createdAt: Number(order.createdAt) || 0
+  }
 }
 
 export class LicenseService {
@@ -175,6 +198,9 @@ export class LicenseService {
   private info: LicenseInfo | null = null
   private used: Record<GatedAction, number> = { prototype: 0, doc: 0, insight: 0 }
   private pendingOrder: CheckoutOrder | null = null
+  /** 降级回免费版的原因：渲染层下一次取状态时拿走，用提示条显示 */
+  private notice: string | null = null
+  private lastVerifyAttempt = 0
 
   constructor(root: string) {
     const isolated = Boolean(process.env.SPACEDESIGN_ROOT)
@@ -182,42 +208,67 @@ export class LicenseService {
       ? path.join(root, '.entitlement.json')
       : path.join(app.getPath('userData'), 'entitlement.json')
     this.load()
+    // 切回 App 时核对激活状态：和原生版一样最多 10 分钟一次，跨设备停用能及时反映
+    app.on('browser-window-focus', () => { void this.verifyOnline(false) })
+  }
+
+  /** 读磁盘上的原始授权文件，保留里面的未知字段 */
+  private readDisk(): Record<string, unknown> | null {
+    try {
+      if (!fs.existsSync(this.filePath)) return null
+      const parsed: unknown = JSON.parse(fs.readFileSync(this.filePath, 'utf8'))
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null
+    } catch {
+      return null
+    }
   }
 
   private load(): void {
-    try {
-      if (!fs.existsSync(this.filePath)) return
-      const stored = JSON.parse(fs.readFileSync(this.filePath, 'utf8')) as StoredEntitlement
-      this.used = {
-        prototype: Math.max(0, Number(stored?.used?.prototype ?? 0)),
-        doc: Math.max(0, Number(stored?.used?.doc ?? 0)),
-        insight: Math.max(0, Number(stored?.used?.insight ?? 0))
+    const disk = this.readDisk()
+    if (!disk) return
+    this.used = usedFrom(disk.used)
+    const pending = pendingOrderFrom(disk.pendingOrder)
+    this.pendingOrder = pending && Date.now() - pending.createdAt <= ORDER_TTL_MS ? pending : null
+    const storedCode = typeof disk.code === 'string' && disk.code ? disk.code : null
+    if (storedCode) {
+      try {
+        this.info = verifyLicenseCode(storedCode)
+        this.code = storedCode
+      } catch {
+        this.info = null
+        this.code = null
       }
-      this.pendingOrder = stored?.pendingOrder ?? null
-      if (this.pendingOrder && Date.now() - this.pendingOrder.createdAt > 35 * 60 * 1000) {
-        this.pendingOrder = null
-      }
-      if (stored?.code) {
-        try {
-          this.info = verifyLicenseCode(stored.code)
-          this.code = stored.code
-        } catch {
-          this.info = null
-          this.code = null
-        }
-      }
-    } catch {}
+    }
   }
 
-  private save(): void {
+  /**
+   * 写回授权文件。先读磁盘再合并，pendingOrder 等别的字段不能被抹掉。
+   * mergeDisk 给记次数用：MCP 进程同时写的时候，不要把别的进程刚写的激活码或订单覆盖掉。
+   */
+  private save(mergeDisk = false): void {
     try {
       fs.mkdirSync(path.dirname(this.filePath), { recursive: true })
-      const payload: StoredEntitlement = {
-        code: this.code,
+      const disk = this.readDisk() ?? {}
+      const diskCode = typeof disk.code === 'string' ? disk.code : null
+      const diskOrder = pendingOrderFrom(disk.pendingOrder)
+      const payload: Record<string, unknown> = {
+        ...disk,
+        code: mergeDisk ? (this.code ?? diskCode ?? null) : this.code,
         used: this.used,
-        pendingOrder: this.pendingOrder
+        pendingOrder: mergeDisk ? (this.pendingOrder ?? diskOrder ?? null) : (this.pendingOrder ?? null)
       }
-      fs.writeFileSync(this.filePath, JSON.stringify(payload, null, 2))
+      const text = JSON.stringify(payload, null, 2)
+      // 先写临时文件再改名：MCP 进程随时可能读这份文件，不能让它读到半截 JSON
+      const tmp = `${this.filePath}.${process.pid}.tmp`
+      try {
+        fs.writeFileSync(tmp, text)
+        fs.renameSync(tmp, this.filePath)
+      } catch {
+        fs.writeFileSync(this.filePath, text)
+        try { fs.rmSync(tmp, { force: true }) } catch {}
+      }
     } catch {}
   }
 
@@ -225,7 +276,17 @@ export class LicenseService {
     return Boolean(this.info && !this.info.isExpired)
   }
 
-  state(): EntitlementState {
+  state(): EntitlementState & { notice?: string } {
+    const next: EntitlementState & { notice?: string } = this.buildState()
+    // 降级原因只交给渲染层显示一次，避免每次刷新都弹提示条
+    if (this.notice) {
+      next.notice = this.notice
+      this.notice = null
+    }
+    return next
+  }
+
+  private buildState(): EntitlementState {
     const pro = this.isPro
     return {
       isPro: pro,
@@ -249,10 +310,16 @@ export class LicenseService {
 
   recordUse(action: GatedAction): EntitlementState {
     if (!this.isPro) {
+      // MCP 进程和 App 共用同一份免费次数：先读磁盘取较大值再加一，避免互相覆盖
+      const diskUsed = usedFrom(this.readDisk()?.used)
+      for (const key of GATED_ACTIONS) {
+        this.used[key] = Math.max(this.used[key] ?? 0, diskUsed[key])
+      }
       this.used[action] = (this.used[action] ?? 0) + 1
-      this.save()
+      // 合并写回：别的字段（含 pendingOrder）和激活码都不能被这个进程抹掉
+      this.save(true)
     }
-    return this.state()
+    return this.buildState()
   }
 
   async activate(raw: string): Promise<EntitlementState> {
@@ -268,6 +335,7 @@ export class LicenseService {
     this.code = cleaned
     this.info = info
     this.pendingOrder = null
+    this.notice = null
     this.save()
     return this.state()
   }
@@ -279,14 +347,36 @@ export class LicenseService {
         device: getDeviceId()
       }).catch(() => {})
     }
-    this.code = null
-    this.info = null
-    this.save()
+    this.clearLocal()
+    this.notice = null
     return this.state()
   }
 
-  async verifyOnline(): Promise<string | null> {
+  private clearLocal(): void {
+    this.code = null
+    this.info = null
+    this.save()
+  }
+
+  /** 被停用或在别的电脑激活：回到免费版，把原因留给渲染层显示，不能静默降级 */
+  private degrade(message: string): string {
+    this.clearLocal()
+    this.notice = message
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) win.webContents.send('store:changed', 'license')
+    }
+    return message
+  }
+
+  /**
+   * 核对这台电脑的激活状态：被停用或已在别的电脑激活就回到免费版；
+   * 服务端返回 unbound（老版本离线激活过、或后台解绑过）时补一次绑定。
+   * force 为 false 时受 10 分钟最短间隔限制，切回窗口时用。
+   */
+  async verifyOnline(force = true): Promise<string | null> {
     if (!this.code || !this.isPro) return null
+    if (!force && Date.now() - this.lastVerifyAttempt < VERIFY_MIN_INTERVAL_MS) return null
+    this.lastVerifyAttempt = Date.now()
     try {
       const res = await apiRequest('api/license/status', 'POST', {
         code: this.code,
@@ -294,16 +384,23 @@ export class LicenseService {
       })
       const status = res?.status
       if (status === 'revoked') {
-        this.code = null
-        this.info = null
-        this.save()
-        return '这个激活码已被停用（可能已退款），已回到免费版'
+        return this.degrade('这个激活码已被停用（可能已退款），已回到免费版')
       }
       if (status === 'other_device') {
-        this.code = null
-        this.info = null
-        this.save()
-        return '这个激活码已经在另一台电脑上激活，这台电脑回到免费版'
+        return this.degrade('这个激活码已经在另一台电脑上激活，这台电脑回到免费版')
+      }
+      if (status === 'unbound') {
+        try {
+          const bound = await apiRequest('api/license/activate', 'POST', {
+            code: this.code,
+            device: getDeviceId()
+          })
+          if (!bound?.ok) {
+            return this.degrade(String(bound?.error || '这个激活码已经在另一台电脑上激活，这台电脑回到免费版'))
+          }
+        } catch {
+          // 网络问题：先保留本机激活，下次切回窗口再核对
+        }
       }
     } catch {}
     return null
@@ -337,7 +434,7 @@ export class LicenseService {
 
   getPendingOrder(): CheckoutOrder | null {
     if (this.isPro) return null
-    if (this.pendingOrder && Date.now() - this.pendingOrder.createdAt > 35 * 60 * 1000) {
+    if (this.pendingOrder && Date.now() - this.pendingOrder.createdAt > ORDER_TTL_MS) {
       this.pendingOrder = null
       this.save()
     }

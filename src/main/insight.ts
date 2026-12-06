@@ -3,10 +3,26 @@ import path from 'node:path'
 import { app, net, safeStorage } from 'electron'
 import type { AIConfigInput, AIConfigPublic, AIProvider, CaseInsight, FeedItem } from '../shared/types'
 
+interface StoredAIConfig {
+  baseUrl: string
+  model: string
+  encryptedKey?: string
+}
+
 interface StoredAI {
   provider: AIProvider
-  configs: Partial<Record<AIProvider, { baseUrl: string; model: string; encryptedKey?: string; plainKey?: string }>>
+  configs: Partial<Record<AIProvider, StoredAIConfig>>
 }
+
+/** 磁盘上的旧文件可能还留着明文 Key：只用于启动时迁移，迁移完就删掉 */
+interface RawAIConfig {
+  baseUrl?: unknown
+  model?: unknown
+  encryptedKey?: unknown
+  plainKey?: unknown
+}
+
+const AI_PROVIDERS: AIProvider[] = ['anthropic', 'openai']
 
 const DEFAULTS: Record<AIProvider, { baseUrl: string; model: string }> = {
   anthropic: { baseUrl: 'https://api.anthropic.com', model: 'claude-sonnet-4-5' },
@@ -76,18 +92,48 @@ export class InsightService {
       ? path.join(root, '.ai-config.json')
       : path.join(app.getPath('userData'), 'ai-config.json')
     this.insightsDir = path.join(root, 'inspiration-feed', 'insights')
+    // 旧版本在系统安全存储不可用时把 Key 明文写进了配置：启动时就地加密或删掉，不再保留明文
+    this.migrateLegacyPlainKeys()
+  }
+
+  private readRaw(): { provider?: unknown; configs?: Partial<Record<AIProvider, RawAIConfig>> } | null {
+    try {
+      if (!fs.existsSync(this.configPath)) return null
+      const parsed: unknown = JSON.parse(fs.readFileSync(this.configPath, 'utf8'))
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+      const raw = parsed as { provider?: unknown; configs?: unknown }
+      const configs = raw.configs && typeof raw.configs === 'object' && !Array.isArray(raw.configs)
+        ? (raw.configs as Partial<Record<AIProvider, RawAIConfig>>)
+        : {}
+      return { provider: raw.provider, configs }
+    } catch {
+      return null
+    }
   }
 
   private readStored(): StoredAI {
-    try {
-      if (fs.existsSync(this.configPath)) {
-        const parsed = JSON.parse(fs.readFileSync(this.configPath, 'utf8')) as StoredAI
-        if (parsed && (parsed.provider === 'anthropic' || parsed.provider === 'openai')) {
-          return { provider: parsed.provider, configs: parsed.configs || {} }
-        }
+    return this.sanitize(this.readRaw())
+  }
+
+  /** 把磁盘内容整理成只带加密 Key 的配置；明文永远不进内存里的 StoredAI */
+  private sanitize(raw: { provider?: unknown; configs?: Partial<Record<AIProvider, RawAIConfig>> } | null): StoredAI {
+    const configs: Partial<Record<AIProvider, StoredAIConfig>> = {}
+    for (const p of AI_PROVIDERS) {
+      const entry = raw?.configs?.[p]
+      if (!entry || typeof entry !== 'object') continue
+      const config: StoredAIConfig = {
+        baseUrl: typeof entry.baseUrl === 'string' ? entry.baseUrl : '',
+        model: typeof entry.model === 'string' ? entry.model : ''
       }
-    } catch {}
-    return { provider: 'openai', configs: {} }
+      if (typeof entry.encryptedKey === 'string' && entry.encryptedKey) {
+        config.encryptedKey = entry.encryptedKey
+      }
+      configs[p] = config
+    }
+    return {
+      provider: raw?.provider === 'anthropic' || raw?.provider === 'openai' ? raw.provider : 'openai',
+      configs
+    }
   }
 
   private writeStored(data: StoredAI): void {
@@ -95,16 +141,44 @@ export class InsightService {
     fs.writeFileSync(this.configPath, JSON.stringify(data, null, 2))
   }
 
-  private readKey(entry?: { encryptedKey?: string; plainKey?: string }): string {
-    if (!entry) return ''
-    if (entry.encryptedKey && safeStorage.isEncryptionAvailable()) {
+  /**
+   * 迁移旧配置里的明文 Key：安全存储可用就加密存回并删掉明文；
+   * 不可用就只删明文，让用户重新填（不能在磁盘上留明文）。
+   */
+  private migrateLegacyPlainKeys(): void {
+    const raw = this.readRaw()
+    if (!raw?.configs) return
+    let changed = false
+    for (const p of AI_PROVIDERS) {
+      const entry = raw.configs[p]
+      if (!entry || typeof entry !== 'object' || !('plainKey' in entry)) continue
+      changed = true
+      const plain = typeof entry.plainKey === 'string' ? entry.plainKey.trim() : ''
+      delete entry.plainKey
+      const hasEncrypted = typeof entry.encryptedKey === 'string' && entry.encryptedKey.length > 0
+      if (!plain || hasEncrypted) continue
+      if (!safeStorage.isEncryptionAvailable()) continue
       try {
-        return safeStorage.decryptString(Buffer.from(entry.encryptedKey, 'base64'))
+        entry.encryptedKey = safeStorage.encryptString(plain).toString('base64')
       } catch {
-        return ''
+        // 加密失败也不保留明文
       }
     }
-    return entry.plainKey || ''
+    if (!changed) return
+    try {
+      // sanitize 会丢掉 plainKey，写回去就是干净的配置
+      this.writeStored(this.sanitize(raw))
+    } catch {}
+  }
+
+  private readKey(entry?: { encryptedKey?: string }): string {
+    if (!entry?.encryptedKey) return ''
+    if (!safeStorage.isEncryptionAvailable()) return ''
+    try {
+      return safeStorage.decryptString(Buffer.from(entry.encryptedKey, 'base64'))
+    } catch {
+      return ''
+    }
   }
 
   getConfig(provider?: AIProvider): AIConfigPublic {
@@ -115,7 +189,7 @@ export class InsightService {
       provider: p,
       baseUrl: entry?.baseUrl || DEFAULTS[p].baseUrl,
       model: entry?.model || DEFAULTS[p].model,
-      hasKey: Boolean(this.readKey(entry))
+      hasKey: Boolean(entry?.encryptedKey)
     }
   }
 
@@ -123,23 +197,21 @@ export class InsightService {
     const stored = this.readStored()
     const p: AIProvider = input.provider === 'anthropic' ? 'anthropic' : 'openai'
     const prev = stored.configs[p] || { baseUrl: DEFAULTS[p].baseUrl, model: DEFAULTS[p].model }
-    const next: { baseUrl: string; model: string; encryptedKey?: string; plainKey?: string } = {
+    const next: StoredAIConfig = {
       baseUrl: String(input.baseUrl || '').trim() || DEFAULTS[p].baseUrl,
       model: String(input.model || '').trim() || DEFAULTS[p].model,
-      encryptedKey: prev.encryptedKey,
-      plainKey: prev.plainKey
+      encryptedKey: prev.encryptedKey
     }
     if (input.apiKey !== undefined) {
       const k = input.apiKey.trim()
       if (!k) {
         delete next.encryptedKey
-        delete next.plainKey
-      } else if (safeStorage.isEncryptionAvailable()) {
-        next.encryptedKey = safeStorage.encryptString(k).toString('base64')
-        delete next.plainKey
       } else {
-        next.plainKey = k
-        delete next.encryptedKey
+        // 只存系统安全存储加密后的内容，安全存储不可用时宁可报错也不落明文
+        if (!safeStorage.isEncryptionAvailable()) {
+          throw new Error('系统安全存储不可用，Key 没法加密保存')
+        }
+        next.encryptedKey = safeStorage.encryptString(k).toString('base64')
       }
     }
     stored.provider = p

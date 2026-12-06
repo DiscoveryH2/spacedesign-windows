@@ -1,0 +1,30 @@
+{
+  "action" : {
+    "default_icon" : {
+      "16" : "icons/icon-16.png",
+      "32" : "icons/icon-32.png",
+      "48" : "icons/icon-48.png",
+      "128" : "icons/icon-128.png"
+    },
+    "default_popup" : "popup.html",
+    "default_title" : "复刻页面或提取风格到 SpaceDesign"
+  },
+  "description" : "在任意网页点一下：复刻页面存进我的设计，或提取风格生成风格 Skill，交给本机的 SpaceDesign。",
+  "homepage_url" : "https://design.konge.space",
+  "icons" : {
+    "16" : "icons/icon-16.png",
+    "32" : "icons/icon-32.png",
+    "48" : "icons/icon-48.png",
+    "128" : "icons/icon-128.png"
+  },
+  "key" : "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2tBenJXyQnTRTm5xhcnfM+GNJAviThnXrUUDhtWhDD70Md15EUngPLD044xvy/DpoPoi0lufn4HQroieZ1p2Q6TZtqEVc3Tj/2GAKwzF9aZsx9S0654Nk+VDr4WpOlyU5URTbd7d6Bxb2e1pV6rd4e4sP1hQA4R8ji9SVW7avm/0Rzm4lzJ+XmJ84AOwv9EtKyyvUndSUgD0YG/juGu81U7eHM4VRjbi1TiQZAH7A+t3fKouTWrmzI9zrdHIwvR6d9DAzPyiPPS9QW/T630HI274r5fcXzUYG6geJ0OPrH7Yfz6LxIjquU6FDAcrgfm715GlbnFPACQtpuj0WI1gRQIDAQAB",
+  "manifest_version" : 3,
+  "name" : "SpaceDesign",
+  "permissions" : [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "short_name" : "SpaceDesign",
+  "version" : "1.5.0"
+}

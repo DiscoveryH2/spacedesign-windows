@@ -44,6 +44,11 @@ export interface ProtoMeta {
   styleSlug: string
   created?: string
   updated?: string
+  /**
+   * 谁在写这份设计（等待写入时显示）：api 表示 App 内用自己的 Key 生成，
+   * mcp 表示 MCP 里的 Agent。原生版有这一项，只在有值时写进 meta.json。
+   */
+  writer?: string
 }
 
 export interface ProtoItem {
@@ -76,8 +81,17 @@ export interface CreateRef {
 export interface DocMeta {
   id: string
   title: string
+  /** 旧版 Windows 读的模板名，保留兼容 */
   template?: string
+  /** 以下字段与 macOS 原生版 DocMeta 一致 */
+  templateSlug?: string
+  templateName?: string
+  protoID?: string | null
+  scope?: string
+  created?: string
   updated?: string
+  /** 推送到飞书后的云文档地址，再次推送覆盖同一份 */
+  feishuURL?: string
 }
 
 export interface DocItem {
@@ -90,8 +104,36 @@ export interface TemplateItem {
   slug: string
   name: string
   description: string
+  summary?: string
+  source?: string
   body: string
+  /** 明确为 false 的模板可以删除和修改；缺字段时只有命中内置列表才算内置 */
   isBuiltIn?: boolean
+  /** template.md 有内容才算提取完成 */
+  isReady?: boolean
+  updated?: string
+}
+
+/** 目录树：文档 id -> 上级 id 和同级顺序，存在 docs/.tree.json，与原生版共用 */
+export interface DocTreeNode {
+  parent?: string | null
+  order: number
+}
+
+export type DocTreeMap = Record<string, DocTreeNode>
+
+export interface DocCreateInput {
+  /** 留空时按写作范围首句或设计加模板名自动起名 */
+  title?: string
+  templateSlug: string
+  prototypeId?: string
+  scope: string
+}
+
+export interface TemplateSlotInput {
+  name?: string
+  kind: 'text' | 'link' | 'file'
+  value: string
 }
 
 export interface ElementItem {
@@ -141,6 +183,8 @@ export interface BootInfo {
   modKey: string
   /** 废纸篓（macOS）或回收站（Windows） */
   trashName: string
+  /** 推送飞书只做试运行（测试用，不真建文档） */
+  feishuDryRun?: boolean
 }
 
 export interface StarsCache {
@@ -310,4 +354,22 @@ export interface DesignComment {
   ry: number
   text: string
   created: string
+}
+
+// MARK: 浏览器插件
+
+/** Native Messaging 宿主在每个浏览器里的安装与登记状态 */
+export interface BrowserHostStatus {
+  name: string
+  installed: boolean
+  registered: boolean
+}
+
+/** 收件箱处理完发给界面的提示 */
+export interface PluginInboxNotice {
+  ok: boolean
+  kind: 'extract' | 'fork'
+  title: string
+  id?: string
+  error?: string
 }

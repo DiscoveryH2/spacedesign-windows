@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, protocol, shell, type WebFrameMain } from 'electron'
+import { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, protocol, screen, shell, type WebFrameMain } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
 import { Store } from './store'
@@ -9,26 +9,33 @@ import { LicenseService } from './license'
 import { InsightService } from './insight'
 import { openForkBrowser, pickForkFiles, readForkFiles } from './fork'
 import { extractFromLocalFile, openStyleExtractBrowser, pickExtractFile } from './extract'
+import type { ExtractedWebPayload } from './extract'
+import { addBaseURL, exportExtension, hostRegistrationStale, hostStatus, isHostLaunch, pendingInbox, registerHosts, removeInbox, runHost, type InboxItem } from './pluginhost'
 import { isMac, modKeyLabel, moveToTrash, trashName } from './platform'
 import { UpdateService } from './updater'
-import { agentPushPrompt, agentSetupPrompt, enabledTargets, loadPushSettings, pushDoc, savePushSettings, splitTitle, targetTitle, viaAgent } from './docpush'
+import { agentPushPrompt, agentSetupPrompt, enabledTargets, feishuArgs, feishuCliFound, loadPushSettings, pushDoc, runFeishu, savePushSettings, splitTitle, targetTitle, viaAgent } from './docpush'
 import { submitFeedback } from './feedback'
 import { COMMENT_JS, EDIT_JS, addComment, applyTextEdits, clearComments, commentPrompt, deleteComment, listComments, textEditLog } from './designtools'
-import type { AIConfigInput, AIProvider, BootInfo, DesignComment, DocPushSettings, DocPushTarget, FeedItem, Platform, StoreChangeKind, TextEdit } from '../shared/types'
+import { analytics, analyticsEventTable, startAnalytics } from './analytics'
+import { validateDesignMD } from './designlint'
+import type { AIConfigInput, AIProvider, BootInfo, DesignComment, DocPushSettings, DocPushTarget, FeedItem, Platform, PluginInboxNotice, StoreChangeKind, TextEdit } from '../shared/types'
 
 // 两个平台都用 SpaceDesign 作为应用名：userData 落在 ~/Library/Application Support/SpaceDesign（macOS）
 // 或 %APPDATA%\SpaceDesign（Windows），和 macOS 原生版的授权文件 entitlement.json 同一个位置
 app.setName('SpaceDesign')
 
 const isMcpMode = process.argv.includes('--mcp') || process.env.SD_MCP === '1'
-const isAutomatedRun = isMcpMode || process.env.SD_SELFTEST === '1' || !!process.env.SD_SHOT_DIR
+const isAnalyticsEventsMode = process.argv.includes('--analytics-events')
+// 浏览器带着 chrome-extension:// 参数或 --native-host 启动时只当通信程序，不创建窗口
+const isHostMode = isHostLaunch(process.argv)
+const isAutomatedRun = isMcpMode || isHostMode || process.env.SD_SELFTEST === '1' || !!process.env.SD_SHOT_DIR
 
-if (isMcpMode) {
+if (isMcpMode || isHostMode) {
   app.disableHardwareAcceleration()
   if (process.platform === 'darwin') app.dock?.hide()
 }
 
-if (!isAutomatedRun) {
+if (!isAutomatedRun && !isAnalyticsEventsMode) {
   const gotLock = app.requestSingleInstanceLock()
   if (!gotLock) {
     app.quit()
@@ -129,43 +136,212 @@ function watchStoreDirectories(): void {
 }
 
 function buildMenu(): void {
-  if (process.platform !== 'darwin') {
-    Menu.setApplicationMenu(null)
+  const go = (route: string) => () => win?.webContents.send('menu:navigate', route)
+
+  if (process.platform === 'darwin') {
+    // macOS 菜单与原生版一致：⌘1 到 ⌘4 切换素材、风格、设计、文档，⌘, 打开设置，⌃⌘S 收起侧栏
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      {
+        label: app.name,
+        submenu: [
+          { role: 'about', label: `关于 ${app.name}` },
+          { label: '检查更新…', click: () => { go('settings')(); void updater.check(true) } },
+          { type: 'separator' },
+          { label: '设置…', accelerator: 'Cmd+,', click: go('settings') },
+          { type: 'separator' },
+          { role: 'hide', label: `隐藏 ${app.name}` },
+          { role: 'hideOthers', label: '隐藏其他' },
+          { role: 'unhide', label: '全部显示' },
+          { type: 'separator' },
+          { role: 'quit', label: `退出 ${app.name}` }
+        ]
+      },
+      { role: 'editMenu', label: '编辑' },
+      {
+        label: '前往',
+        submenu: [
+          { label: '素材', accelerator: 'Cmd+1', click: go('featured') },
+          { label: '风格', accelerator: 'Cmd+2', click: go('styles') },
+          { label: '设计', accelerator: 'Cmd+3', click: go('design') },
+          { label: '文档', accelerator: 'Cmd+4', click: go('docs') },
+          { type: 'separator' },
+          { label: '收起或展开侧栏', accelerator: 'Ctrl+Cmd+S', click: go('toggle-sidebar') }
+        ]
+      },
+      { role: 'viewMenu', label: '显示' },
+      { role: 'windowMenu', label: '窗口' }
+    ]))
     return
   }
-  // macOS 菜单与原生版一致：⌘1 到 ⌘4 切换素材、风格、设计、文档，⌘, 打开设置，⌃⌘S 收起侧栏
-  const go = (route: string) => () => win?.webContents.send('menu:navigate', route)
-  Menu.setApplicationMenu(Menu.buildFromTemplate([
+
+  // Windows：菜单栏默认隐藏，按 Alt 出来（autoHideMenuBar）。快捷键和渲染层一致：
+  // Ctrl+1 到 4 切页面，Ctrl+, 打开设置，Ctrl+Shift+S 切换侧栏。
+  const menu = Menu.buildFromTemplate([
     {
-      label: app.name,
+      label: '文件',
       submenu: [
-        { role: 'about', label: `关于 ${app.name}` },
-        { label: '检查更新…', click: () => { go('settings')(); void updater.check(true) } },
-        { type: 'separator' },
-        { label: '设置…', accelerator: 'Cmd+,', click: go('settings') },
-        { type: 'separator' },
-        { role: 'hide', label: `隐藏 ${app.name}` },
-        { role: 'hideOthers', label: '隐藏其他' },
-        { role: 'unhide', label: '全部显示' },
+        { label: '打开数据目录', click: () => void shell.openPath(store.root) },
         { type: 'separator' },
         { role: 'quit', label: `退出 ${app.name}` }
       ]
     },
-    { role: 'editMenu', label: '编辑' },
     {
-      label: '前往',
+      label: '编辑',
       submenu: [
-        { label: '素材', accelerator: 'Cmd+1', click: go('featured') },
-        { label: '风格', accelerator: 'Cmd+2', click: go('styles') },
-        { label: '设计', accelerator: 'Cmd+3', click: go('design') },
-        { label: '文档', accelerator: 'Cmd+4', click: go('docs') },
+        { role: 'undo', label: '撤销' },
+        { role: 'redo', label: '重做' },
         { type: 'separator' },
-        { label: '收起或展开侧栏', accelerator: 'Ctrl+Cmd+S', click: go('toggle-sidebar') }
+        { role: 'cut', label: '剪切' },
+        { role: 'copy', label: '复制' },
+        { role: 'paste', label: '粘贴' },
+        { role: 'selectAll', label: '全选' }
       ]
     },
-    { role: 'viewMenu', label: '显示' },
-    { role: 'windowMenu', label: '窗口' }
-  ]))
+    {
+      label: '显示',
+      submenu: [
+        { label: '素材', accelerator: 'Ctrl+1', click: go('featured') },
+        { label: '风格', accelerator: 'Ctrl+2', click: go('styles') },
+        { label: '设计', accelerator: 'Ctrl+3', click: go('design') },
+        { label: '文档', accelerator: 'Ctrl+4', click: go('docs') },
+        { type: 'separator' },
+        { label: '设置', accelerator: 'Ctrl+,', click: go('settings') },
+        { type: 'separator' },
+        { label: '切换侧栏', accelerator: 'Ctrl+Shift+S', click: go('toggle-sidebar') }
+      ]
+    },
+    {
+      label: '帮助',
+      submenu: [
+        { label: '检查更新…', click: () => { go('settings')(); void updater.check(true) } },
+        { type: 'separator' },
+        { role: 'about', label: `关于 ${app.name}` }
+      ]
+    }
+  ])
+  Menu.setApplicationMenu(menu)
+  const installed = Menu.getApplicationMenu()
+  console.log('[menu] 应用菜单', installed?.items.map((item) => `${item.label}(${item.submenu?.items.length ?? 0})`).join(' ') ?? '(未设置)')
+}
+
+// MARK: 窗口状态：记住位置、大小和最大化。默认 1380x880，最小 1040x680，和原生版一致。
+
+interface WindowState {
+  x?: number
+  y?: number
+  width: number
+  height: number
+  maximized: boolean
+}
+
+const DEFAULT_WINDOW = { width: 1380, height: 880 }
+const MIN_WINDOW = { width: 1040, height: 680 }
+
+function windowStateFile(): string {
+  return path.join(app.getPath('userData'), 'window-state.json')
+}
+
+/** 读上次的窗口状态。文件缺失或 JSON 损坏都当没有，不影响启动 */
+function readWindowState(): WindowState | null {
+  try {
+    const data = JSON.parse(fs.readFileSync(windowStateFile(), 'utf8')) as Record<string, unknown>
+    if (!data || typeof data !== 'object') return null
+    const num = (value: unknown): number | undefined =>
+      typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined
+    const width = num(data.width)
+    const height = num(data.height)
+    if (!width || !height) return null
+    return { x: num(data.x), y: num(data.y), width, height, maximized: data.maximized === true }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 校验后再用：位置至少要有 120x60 落在某块屏幕的工作区里（标题栏抓得到），
+ * 宽高按离得最近的那块屏幕收进来，避免拔掉外接屏后窗口跑到看不见的地方。
+ */
+function sanitizeWindowState(state: WindowState | null): WindowState {
+  if (!state) return { ...DEFAULT_WINDOW, maximized: false }
+  const width = Math.max(MIN_WINDOW.width, state.width)
+  const height = Math.max(MIN_WINDOW.height, state.height)
+  if (state.x === undefined || state.y === undefined) {
+    // 没有位置（第一次启动或上次位置离屏）：大小也收进主屏，避免损坏的 JSON 撑出屏幕
+    const area = screen.getPrimaryDisplay().workArea
+    return { width: Math.min(width, area.width), height: Math.min(height, area.height), maximized: !!state.maximized }
+  }
+  const wanted = { x: state.x, y: state.y, width, height }
+  const visible = screen.getAllDisplays().some((display) => {
+    const area = display.workArea
+    const overlapX = Math.min(wanted.x + width, area.x + area.width) - Math.max(wanted.x, area.x)
+    const overlapY = Math.min(wanted.y + height, area.y + area.height) - Math.max(wanted.y, area.y)
+    return overlapX >= 120 && overlapY >= 60
+  })
+  if (!visible) return { width, height, maximized: !!state.maximized }
+  const area = screen.getDisplayMatching(wanted).workArea
+  const clampedWidth = Math.min(width, area.width)
+  const clampedHeight = Math.min(height, area.height)
+  return {
+    width: clampedWidth,
+    height: clampedHeight,
+    x: Math.min(Math.max(wanted.x, area.x), area.x + area.width - clampedWidth),
+    y: Math.min(Math.max(wanted.y, area.y), area.y + area.height - clampedHeight),
+    maximized: !!state.maximized
+  }
+}
+
+/** 关闭窗口时写回；最大化、最小化或全屏时记的是还原后的尺寸，下次取消最大化不会撑满屏幕 */
+function saveWindowState(target: BrowserWindow): void {
+  try {
+    if (target.isDestroyed()) return
+    const maximized = target.isMaximized()
+    const restore = maximized || target.isMinimized() || target.isFullScreen()
+    const bounds = restore ? target.getNormalBounds() : target.getBounds()
+    const state: WindowState = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, maximized }
+    fs.mkdirSync(path.dirname(windowStateFile()), { recursive: true })
+    fs.writeFileSync(windowStateFile(), JSON.stringify(state, null, 2) + '\n', 'utf8')
+  } catch (error) {
+    console.error('[window] 保存窗口状态失败', error)
+  }
+}
+
+// MARK: macOS 红绿灯：侧栏收起时整组左移进 60px 图标条，和原生 MainWindowController.trafficLeading 一致
+
+const TRAFFIC_LIGHTS = { expandedX: 16, collapsedX: 3, y: 18 }
+
+/**
+ * 展开时红绿灯左边的 16pt 和品牌名对齐；收起时整组（3 个 14pt 按钮，间距 20）居中放进 60px 图标条，
+ * 不再压到右侧内容，窗口左边距由这组坐标自己补偿。Windows 没有红绿灯，直接跳过。
+ * preload 没有窗口 IPC，这里直接观察渲染层 .app 的 class，只在收起状态真的变了时改一次。
+ */
+function syncTrafficLights(target: BrowserWindow): void {
+  if (!isMac) return
+  const apply = (collapsed: boolean) => {
+    if (target.isDestroyed()) return
+    target.setWindowButtonPosition({ x: collapsed ? TRAFFIC_LIGHTS.collapsedX : TRAFFIC_LIGHTS.expandedX, y: TRAFFIC_LIGHTS.y })
+  }
+  const watch = () => {
+    if (target.isDestroyed()) return
+    const script = `new Promise((resolve) => {
+      const started = Date.now()
+      const wait = () => {
+        const root = document.querySelector('.app')
+        if (!root) return Date.now() - started > 15000 ? resolve(null) : requestAnimationFrame(wait)
+        const read = () => root.classList.contains('is-collapsed')
+        const observer = new MutationObserver(() => { clearTimeout(timer); observer.disconnect(); resolve(read()) })
+        const timer = setTimeout(() => { observer.disconnect(); resolve(read()) }, 30000)
+        observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+      }
+      wait()
+    })`
+    target.webContents.executeJavaScript(script).then((collapsed: unknown) => {
+      if (typeof collapsed !== 'boolean') return
+      apply(collapsed)
+      watch()
+    }).catch(() => {})
+  }
+  target.webContents.on('did-finish-load', watch)
+  watch()
 }
 
 function createWindow(): void {
@@ -173,24 +349,39 @@ function createWindow(): void {
   if (process.env.SD_THEME === 'dark' || process.env.SD_THEME === 'light') {
     nativeTheme.themeSource = process.env.SD_THEME
   }
+  const state = sanitizeWindowState(readWindowState())
   win = new BrowserWindow({
-    width: 1380,
-    height: 880,
-    minWidth: 1040,
-    minHeight: 680,
+    width: state.width,
+    height: state.height,
+    ...(state.x !== undefined && state.y !== undefined ? { x: state.x, y: state.y } : {}),
+    minWidth: MIN_WINDOW.width,
+    minHeight: MIN_WINDOW.height,
     backgroundColor: darkInitial ? '#1F1E1D' : '#F9F8F6',
     show: false,
+    // Windows：菜单栏默认隐藏，按 Alt 出来（macOS 用系统菜单栏）
+    autoHideMenuBar: !isMac,
     // macOS：隐藏标题栏，红绿灯放进侧栏顶部；Windows 保留系统标题栏
-    ...(isMac ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 18 } } : {}),
+    ...(isMac ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: TRAFFIC_LIGHTS.expandedX, y: TRAFFIC_LIGHTS.y } } : {}),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       sandbox: false,
       contextIsolation: true
     }
   })
+  const created = win
+  // 构造参数在 125% 缩放下会被 Windows 按窗口帧重新取整，再用一次 setBounds 把上次的 bounds 精确对上
+  if (state.x !== undefined && state.y !== undefined) {
+    created.setBounds({ x: state.x, y: state.y, width: state.width, height: state.height })
+  }
+  console.log(`[window] ${state.width}x${state.height}${state.x !== undefined && state.y !== undefined ? ` @ ${state.x},${state.y}` : '（默认位置）'}${state.maximized ? ' 最大化' : ''}`)
 
-  win.once('ready-to-show', () => win?.show())
-  win.on('closed', () => { win = null })
+  // 上次是最大化的话，显示前就还原，避免先闪一下小窗口
+  if (state.maximized) created.maximize()
+  created.once('ready-to-show', () => created.show())
+  // 关闭时写回位置和大小；最大化时记的是还原尺寸
+  created.on('close', () => { if (!created.isDestroyed()) saveWindowState(created) })
+  created.on('closed', () => { win = null })
+  syncTrafficLights(created)
 
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (devUrl) win.loadURL(devUrl)
@@ -226,6 +417,103 @@ function createWindow(): void {
       }, delay)
     })
   }
+}
+
+// MARK: 浏览器插件：处理收件箱
+// 插件交来的页面放在 userData/Inbox/<毫秒 id>/，最后写 .ready。这里逐个存成风格卡或复刻设计，处理完删掉收件目录。
+let inboxProcessing = false
+
+function sendPluginNotice(notice: PluginInboxNotice): void {
+  if (win && !win.isDestroyed()) win.webContents.send('plugin:inbox', notice)
+}
+
+/** 把 inject/sampler.js 的采样映射成 store.createExtractedStyleFromWeb 要的字段 */
+function samplePayload(item: InboxItem): ExtractedWebPayload {
+  const s = item.sample ?? {}
+  const text = (value: unknown, fallback: string): string =>
+    typeof value === 'string' && value.trim() ? value.trim() : fallback
+  const topColors = Array.isArray(s.topColors) ? s.topColors : []
+  const radius = text(s.radiusMd, '10px')
+  return {
+    title: item.title,
+    url: item.url || text(s.sourceURL, ''),
+    platform: item.platform,
+    palette: stylePalette([s.primary, s.background, s.surface, s.textPrimary, ...topColors]),
+    fonts: [text(s.fontFamily, 'system-ui')],
+    radii: [...new Set([radius, text(s.radiusLg, '14px'), text(s.buttonRadius, radius)])],
+    bg: text(s.background, '#FFFFFF'),
+    surface: text(s.surface, '#FFFFFF'),
+    text: text(s.textPrimary, '#1F1E1D'),
+    textSecondary: text(s.textSecondary, '#6E6C66'),
+    border: text(s.border, '#E6E3DD'),
+    primary: text(s.primary, '#1F1E1D'),
+    html: item.pageHTML,
+    shotDataUrl: item.shotPng ? `data:image/png;base64,${item.shotPng.toString('base64')}` : ''
+  }
+}
+
+function stylePalette(values: unknown[]): string[] {
+  const out: string[] = []
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+    const hex = value.trim().toUpperCase()
+    if (!/^#[0-9A-F]{6}$/.test(hex) || out.includes(hex)) continue
+    out.push(hex)
+    if (out.length === 6) break
+  }
+  return out.length ? out : ['#1F1E1D', '#F9F8F6', '#FFFFFF', '#E6E3DD']
+}
+
+async function processPluginInbox(): Promise<void> {
+  if (inboxProcessing) return
+  inboxProcessing = true
+  try {
+    for (const item of pendingInbox()) {
+      try {
+        if (item.kind === 'extract') {
+          const card = store.createExtractedStyleFromWeb(samplePayload(item))
+          analytics.track('feat.browser.extract')
+          sendPluginNotice({ ok: true, kind: 'extract', title: card.meta.name, id: card.meta.slug })
+        } else {
+          if (!license.canUse('prototype')) throw new Error('免费体验次数已用完，升级 Pro 后可以继续复刻')
+          const title = (item.title || '复刻页面').replace(/\//g, ' ').slice(0, 30)
+          // 完整源码原样作为一页 HTML，截图留作参考；页面里的相对地址按原网址补 <base>
+          const pageHTML = addBaseURL(item.pageFullHTML, item.url)
+          store.forkStage({ kind: 'html', title, url: item.url || undefined, pageHTML, shotPng: item.shotPng ?? undefined })
+          const proto = store.createForkPrototype({ title, platform: item.platform })
+          license.recordUse('prototype')
+          analytics.track('feat.browser.fork')
+          sendPluginNotice({ ok: true, kind: 'fork', title: proto.meta.title, id: proto.meta.id })
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.error('浏览器插件收件处理失败', message)
+        sendPluginNotice({ ok: false, kind: item.kind, title: item.title, error: message })
+      } finally {
+        removeInbox(item.id)
+      }
+    }
+  } finally {
+    inboxProcessing = false
+  }
+}
+
+/** 启动时登记宿主（已打包或从未登记过）并导出插件文件夹，之后启动、聚焦、每 30 秒各处理一次收件箱 */
+async function setupBrowserPlugin(): Promise<void> {
+  try {
+    const status = await hostStatus()
+    if (app.isPackaged || hostRegistrationStale() || !status.some((s) => s.registered)) await registerHosts()
+  } catch (error) {
+    console.error('登记浏览器插件宿主失败', error)
+  }
+  try {
+    exportExtension(store.root)
+  } catch (error) {
+    console.error('导出浏览器插件失败', error)
+  }
+  await processPluginInbox()
+  setInterval(() => void processPluginInbox(), 30_000)
+  app.on('browser-window-focus', () => void processPluginInbox())
 }
 
 // MARK: 删除：提示条显示期间可撤销，10 秒后放进废纸篓 / 回收站
@@ -278,6 +566,20 @@ function docTitle(id: string): string {
 }
 
 function registerIPC(): void {
+  // 模板目录也安静刷新：Agent 写好 template.md 后，文档页不用重进也能看到（和 docs 用同一个 kind）
+  try {
+    let timer: NodeJS.Timeout | null = null
+    const templateWatcher = fs.watch(path.join(store.root, 'doc-templates'), { recursive: true }, () => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        if (win && !win.isDestroyed()) win.webContents.send('store:changed', 'docs')
+      }, 320)
+    })
+    templateWatcher.on('error', () => {})
+    watchers.push(templateWatcher)
+  } catch {}
+
   ipcMain.handle('app:boot', (): BootInfo => ({
     root: store.root,
     version: app.getVersion(),
@@ -286,13 +588,39 @@ function registerIPC(): void {
     themes: 'light',
     theme: process.env.SD_THEME ?? '',
     modKey: modKeyLabel,
-    trashName
+    trashName,
+    feishuDryRun: process.env.SPACEDESIGN_FEISHU_DRYRUN === '1'
   }))
 
   ipcMain.handle('app:set-theme', (_e, theme: string) => {
     if (theme === 'dark' || theme === 'light' || theme === 'system') {
       nativeTheme.themeSource = theme
     }
+  })
+
+  // MARK: 匿名使用统计（主进程校验白名单，渲染层传什么都进不了文件）
+  ipcMain.handle('analytics:state', () => analytics.state())
+  ipcMain.handle('analytics:set-enabled', (_e, enabled: boolean) => analytics.setEnabled(Boolean(enabled)))
+  ipcMain.handle('analytics:track', (_e, name: string) => {
+    try { analytics.track(String(name ?? '')) } catch {}
+  })
+
+  // MARK: 浏览器插件
+  ipcMain.handle('plugin:status', () => hostStatus())
+  ipcMain.handle('plugin:register', () => {
+    analytics.track('btn.ext.install')
+    return registerHosts()
+  })
+  ipcMain.handle('plugin:export', () => exportExtension(store.root))
+  ipcMain.handle('plugin:open-folder', () => {
+    analytics.track('btn.ext.install')
+    try {
+      // 登记在后台静默完成，用户不需要知道
+      void registerHosts()
+    } catch {}
+    const dir = exportExtension(store.root)
+    shell.showItemInFolder(path.join(dir, 'manifest.json'))
+    return dir
   })
 
   ipcMain.handle('styles:list', () => store.styles())
@@ -330,6 +658,8 @@ function registerIPC(): void {
     })
   })
   ipcMain.handle('styles:update-md', (_e, slug: string, md: string) => store.updateStyleMD(slug, md))
+  ipcMain.handle('styles:apply-element', (_e, slug: string, elementSlug: string) => store.applyElementToStyle(slug, elementSlug))
+  ipcMain.handle('styles:lint', (_e, md: string) => validateDesignMD(String(md ?? '')))
   ipcMain.handle('styles:rename', (_e, slug: string, name: string) => store.renameStyle(slug, name))
   ipcMain.handle('styles:delete', (_e, slug: string) => scheduleFlush(store.deleteStyle(slug)))
 
@@ -476,6 +806,7 @@ function registerIPC(): void {
     return store.prototypes().find((p) => p.meta.id === id)!
   })
 
+  // MARK: 需求文档：文档、目录树、图片、模板
   ipcMain.handle('docs:list', () => store.docs())
   ipcMain.handle('docs:templates', () => store.templates())
   ipcMain.handle('docs:create', (_e, input) => {
@@ -487,6 +818,9 @@ function registerIPC(): void {
   ipcMain.handle('docs:save', (_e, id: string, content: string) => store.saveDocContent(id, content))
   ipcMain.handle('docs:rename', (_e, id: string, title: string) => store.renameDoc(id, title))
   ipcMain.handle('docs:delete', (_e, id: string) => scheduleFlush(store.deleteDoc(id)))
+  ipcMain.handle('docs:tree', () => store.docTree())
+  ipcMain.handle('docs:save-tree', (_e, tree) => store.saveDocTree(tree ?? {}))
+  ipcMain.handle('docs:add-image', (_e, id: string, dataUrl: string, name?: string) => store.addDocImage(id, dataUrl, name))
   ipcMain.handle('docs:import-paths', (_e, paths: string[]) => store.importMarkdownDocs(Array.isArray(paths) ? paths.map(String) : []))
   ipcMain.handle('docs:import-pick', async () => {
     const opts = {
@@ -499,6 +833,20 @@ function registerIPC(): void {
     return res.canceled ? [] : store.importMarkdownDocs(res.filePaths)
   })
   ipcMain.handle('templates:create', (_e, input) => store.createTemplate(input))
+  ipcMain.handle('templates:create-slot', (_e, input) => store.createTemplateSlot(input))
+  ipcMain.handle('templates:save', (_e, slug: string, patch) => store.saveTemplate(slug, patch ?? {}))
+  ipcMain.handle('templates:duplicate', (_e, slug: string) => store.duplicateTemplate(slug))
+  ipcMain.handle('templates:prompt', (_e, slug: string) => store.templatePrompt(slug))
+  ipcMain.handle('templates:pick-source', async () => {
+    const opts = {
+      title: '选择模板素材',
+      buttonLabel: '选择',
+      properties: ['openFile'] as Array<'openFile'>,
+      filters: [{ name: '文档', extensions: ['md', 'markdown', 'txt', 'html', 'htm', 'pdf', 'doc', 'docx'] }]
+    }
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
+    return res.canceled ? null : (res.filePaths[0] ?? null)
+  })
   ipcMain.handle('templates:delete', (_e, slug: string) => scheduleFlush(store.deleteTemplate(slug)))
 
   ipcMain.handle('library:elements', () => store.elements())
@@ -514,7 +862,11 @@ function registerIPC(): void {
   ipcMain.handle('agents:disconnect', (_e, id: string) => disconnectAgent(id))
 
   ipcMain.handle('license:state', () => license.state())
-  ipcMain.handle('license:activate', (_e, code: string) => license.activate(code))
+  ipcMain.handle('license:activate', async (_e, code: string) => {
+    const next = await license.activate(code)
+    analytics.track('feat.license.activated')
+    return next
+  })
   ipcMain.handle('license:deactivate', () => license.deactivate())
   ipcMain.handle('license:config', () => license.checkoutConfig())
   ipcMain.handle('license:pending', () => license.getPendingOrder())
@@ -547,10 +899,20 @@ function registerIPC(): void {
 
   // MARK: 检查更新
   ipcMain.handle('update:state', () => updater.current)
-  ipcMain.handle('update:check', (_e, force?: boolean) => updater.check(!!force))
-  ipcMain.handle('update:download', () => updater.download())
+  ipcMain.handle('update:check', (_e, force?: boolean) => {
+    // 白名单里没有单独的「检查更新」事件，沿用原生顶部更新入口的那一条
+    if (force) analytics.track('btn.update.open')
+    return updater.check(!!force)
+  })
+  ipcMain.handle('update:download', () => {
+    analytics.track('btn.update.install')
+    return updater.download()
+  })
   ipcMain.handle('update:cancel', () => updater.cancel())
-  ipcMain.handle('update:install', () => updater.install())
+  ipcMain.handle('update:install', () => {
+    analytics.track('btn.update.relaunch')
+    updater.install()
+  })
 
   // MARK: 推送文档
   ipcMain.handle('push:settings', () => loadPushSettings())
@@ -559,11 +921,18 @@ function registerIPC(): void {
     const s = loadPushSettings()
     return enabledTargets(s).map((id) => ({ id, title: targetTitle(id, s), viaAgent: viaAgent(id, s) }))
   })
-  ipcMain.handle('push:doc', async (_e, target: DocPushTarget, id: string) => {
+  ipcMain.handle('push:feishu-cli', () => feishuCliFound())
+  ipcMain.handle('push:doc', async (_e, target: DocPushTarget, id: string, asNew?: boolean) => {
+    const item = store.docs().find((d) => d.meta.id === id)
+    if (!item) throw new Error('文档不存在')
     const file = docFile(id)
     const md = fs.readFileSync(file, 'utf8')
     if (!md.trim()) throw new Error('文档还是空的，写好再推送')
-    return pushDoc(target, docTitle(id), md, file)
+    // 飞书：记过地址就覆盖同一份；另推一份时传 asNew 或先清空地址
+    const existing = target === 'feishu' && !asNew ? item.meta.feishuURL : undefined
+    const result = await pushDoc(target, item.meta.title, md, file, existing)
+    if (target === 'feishu' && result.url) store.setDocFeishuURL(id, result.url)
+    return result
   })
   ipcMain.handle('push:agent-prompt', (_e, target: DocPushTarget, id: string) => {
     const file = docFile(id)
@@ -644,6 +1013,8 @@ function scheduleUpdateChecks(): void {
 }
 
 app.on('second-instance', () => {
+  // 通信程序叫醒 App 时会再启动一次 exe，这里顺便把收件箱处理掉
+  void processPluginInbox()
   if (!win) return
   if (win.isMinimized()) win.restore()
   win.focus()
@@ -664,6 +1035,18 @@ app.on('before-quit', () => {
 })
 
 app.whenReady().then(() => {
+  // 浏览器启动的通信程序：只走 stdin/stdout，不读数据目录、不创建窗口
+  if (isHostMode) {
+    runHost()
+    return
+  }
+
+  // 给后台对照用：打印完整事件白名单后退出，不创建窗口
+  if (isAnalyticsEventsMode) {
+    process.stdout.write(analyticsEventTable() + '\n', () => app.exit(0))
+    return
+  }
+
   store = new Store()
   shots = new StyleShots(store.root)
   license = new LicenseService(store.root)
@@ -685,6 +1068,8 @@ app.whenReady().then(() => {
       styleSlug: style?.meta.slug ?? '',
       requirement: '做一个登录页，邮箱加密码，底部有第三方登录入口'
     })
+    // 自检设计要写一个页面，createDoc 只接受已经写好 HTML 的设计
+    fs.writeFileSync(path.join(store.root, 'prototypes', proto.meta.id, 'index.html'), '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>自检</title></head><body><main><h1>登录</h1></main></body></html>', 'utf8')
     const doc = store.createDoc({
       title: '自检文档',
       templateSlug: store.templates()[0]?.slug ?? '',
@@ -697,6 +1082,50 @@ app.whenReady().then(() => {
     check(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(protoMeta.updated), 'iso date without ms')
     const docMeta = JSON.parse(fs.readFileSync(path.join(store.root, 'docs', doc.meta.id, 'meta.json'), 'utf8'))
     check(typeof docMeta.templateSlug === 'string' && typeof docMeta.templateName === 'string' && typeof docMeta.scope === 'string', 'doc meta mac fields')
+    // Wave B3：文档命名、写作规则、模板判定、目录树、飞书地址、图片资产
+    const autoDoc = store.createDoc({
+      templateSlug: store.templates()[0]?.slug ?? '',
+      scope: '帮我做一个会员中心改版，包含等级和积分。'
+    })
+    check(autoDoc.meta.title === '会员中心改版', 'doc auto title')
+    check(autoDoc.promptText.split('\n')[0] === `# ${autoDoc.meta.title}`, 'doc prompt first line title')
+    check(autoDoc.promptText.includes('不用破折号') && autoDoc.promptText.includes('填写说明'), 'doc prompt writing rules')
+    let blocked = false
+    try { store.createDoc({ templateSlug: store.templates()[0]?.slug ?? '', scope: '   ' }) } catch { blocked = true }
+    check(blocked, 'doc create blocked without proto or scope')
+    const customTpl = store.createTemplate({ name: '自检模板', description: '测试', body: '# 自检模板\n\n## 一\n' })
+    check(customTpl.isBuiltIn === false, 'custom template editable')
+    check(store.templates().find((t) => t.slug === 'prd-standard')?.isBuiltIn === true, 'builtin template flag')
+    const savedTpl = store.saveTemplate(customTpl.slug, { name: '自检模板改名', body: '# 改名\n\n## 二\n' })
+    check(savedTpl.name === '自检模板改名' && savedTpl.body.includes('## 二'), 'template save rename')
+    const copyTpl = store.duplicateTemplate('prd-standard')
+    check(copyTpl.isBuiltIn === false && copyTpl.body.includes('需求名称'), 'duplicate builtin template')
+    store.saveDocTree({ [doc.meta.id]: { order: 0 }, [autoDoc.meta.id]: { parent: doc.meta.id, order: 1 } })
+    const treeFile = JSON.parse(fs.readFileSync(path.join(store.root, 'docs', '.tree.json'), 'utf8'))
+    check(store.docTree()[autoDoc.meta.id]?.parent === doc.meta.id && treeFile[doc.meta.id].order === 0, 'doc tree roundtrip')
+    store.setDocFeishuURL(doc.meta.id, 'https://space.feishu.cn/docx/selftest')
+    check(JSON.parse(fs.readFileSync(path.join(store.root, 'docs', doc.meta.id, 'meta.json'), 'utf8')).feishuURL === 'https://space.feishu.cn/docx/selftest', 'feishu url written to meta')
+    check(feishuArgs('标题', 'https://space.feishu.cn/docx/x')[1] === '+update' && feishuArgs('标题')[1] === '+create', 'feishu overwrite args')
+    const imgRel = store.addDocImage(doc.meta.id, 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'shot')
+    check(fs.existsSync(path.join(store.root, 'docs', doc.meta.id, imgRel)) && imgRel.startsWith('assets/'), 'doc image asset')
+    // 混搭提示词与 writer 字段（原生 ProtoMeta.writer）
+    const mixed = store.createPrototype({
+      title: '自检混搭',
+      platform: 'web',
+      styleSlug: style?.meta.slug ?? '',
+      requirement: '做一个定价页',
+      writer: 'api',
+      mixNote: '## 混搭（在主风格基础上只替换下面这些部分，其余全部按主风格）\n- 配色用另一套风格'
+    })
+    const mixedMeta = JSON.parse(fs.readFileSync(path.join(store.root, 'prototypes', mixed.meta.id, 'meta.json'), 'utf8'))
+    check(mixedMeta.writer === 'api', 'prototype writer written')
+    const mixedPrompt = fs.readFileSync(path.join(store.root, 'prototypes', mixed.meta.id, 'prompt.md'), 'utf8')
+    check(mixedPrompt.includes('## 混搭（在主风格基础上只替换下面这些部分，其余全部按主风格）'), 'mix note in prompt')
+    check(mixedPrompt.indexOf('## 混搭') > mixedPrompt.indexOf('## 初始需求'), 'mix note after requirement')
+    const plainProto = store.createPrototype({ title: '自检无混搭', platform: 'web', styleSlug: style?.meta.slug ?? '', requirement: '做一个首页' })
+    const plainMeta = JSON.parse(fs.readFileSync(path.join(store.root, 'prototypes', plainProto.meta.id, 'meta.json'), 'utf8'))
+    check(!('writer' in plainMeta), 'prototype writer omitted when empty')
+    check(!fs.readFileSync(path.join(store.root, 'prototypes', plainProto.meta.id, 'prompt.md'), 'utf8').includes('## 混搭'), 'no mix note by default')
     // 删除可撤销
     const token = store.deletePrototype(proto.meta.id)
     check(!!token && !store.prototypes().some((p) => p.meta.id === proto.meta.id), 'delete staged')
@@ -712,8 +1141,18 @@ app.whenReady().then(() => {
     // 改文字：同一原文按出现顺序定位
     const applied = applyTextEdits('<p>登录</p><p>登录</p><b>A &amp; B</b>', [{ orig: '登录', now: '注册', k: 1 }, { orig: 'A & B', now: 'A & C', k: 0 }])
     check(applied.html === '<p>登录</p><p>注册</p><b>A &amp; C</b>' && applied.applied === 2, 'text edit apply')
-    console.log(process.exitCode ? 'SELFTEST FAILED' : 'SELFTEST OK', proto.meta.id, doc.meta.id, 'styles', store.styles().length, 'elements', store.elements().length, 'templates', store.templates().length)
-    app.quit()
+    const finish = () => {
+      console.log(process.exitCode ? 'SELFTEST FAILED' : 'SELFTEST OK', proto.meta.id, doc.meta.id, 'styles', store.styles().length, 'elements', store.elements().length, 'templates', store.templates().length)
+      app.quit()
+    }
+    // 飞书试运行：只在 SPACEDESIGN_FEISHU_DRYRUN=1 时跑，绝不真建云文档
+    if (process.env.SPACEDESIGN_FEISHU_DRYRUN === '1') {
+      void runFeishu('# 飞书自检\n\n正文', '飞书自检', { dryRun: true, existingURL: 'https://space.feishu.cn/docx/existing' })
+        .then((r) => { check(!!r.dryRunOutput && !r.url, 'feishu dryrun'); finish() })
+        .catch((err) => { console.error('SELFTEST FAIL', 'feishu dryrun', err); process.exitCode = 1; finish() })
+      return
+    }
+    finish()
     return
   }
 
@@ -722,9 +1161,11 @@ app.whenReady().then(() => {
   registerIPC()
   createWindow()
   watchStoreDirectories()
+  void setupBrowserPlugin()
   void store.flushAllDeletes(moveToTrash)
   void license.verifyOnline()
   scheduleUpdateChecks()
+  startAnalytics({ isPro: () => license.isPro })
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

@@ -129,14 +129,18 @@ export function agentSetupPrompt(target: DocPushTarget): string {
   }
 }
 
-/** 推送一份文档，返回提示语和可打开的地址 */
-export async function pushDoc(target: DocPushTarget, title: string, markdown: string, docFile: string): Promise<DocPushResult> {
+/** 推送一份文档，返回提示语和可打开的地址。existingURL 只对飞书有效：有值时覆盖同一份云文档 */
+export async function pushDoc(target: DocPushTarget, title: string, markdown: string, docFile: string, existingURL?: string | null): Promise<DocPushResult> {
   const s = loadPushSettings()
   const split = splitTitle(markdown, title)
   switch (target) {
     case 'feishu': {
-      const url = await pushFeishu(markdown, title, process.env.SPACEDESIGN_FEISHU_DRYRUN === '1')
-      return { message: '已推送到飞书文档', url }
+      const r = await runFeishu(markdown, title, {
+        dryRun: process.env.SPACEDESIGN_FEISHU_DRYRUN === '1',
+        existingURL: existingURL ?? undefined
+      })
+      if (r.dryRunOutput) return { message: r.dryRunOutput }
+      return { message: existingURL ? '已更新飞书文档' : '已推送到飞书文档', url: r.url }
     }
     case 'dingdoc':
     case 'tencentdoc': {
@@ -175,25 +179,61 @@ async function runPushCommand(command: string, title: string, docFile: string, l
   return { message: `已推送到${label}`, url }
 }
 
-/** 飞书：调用本机 lark-cli 新建云文档，返回文档地址 */
-export async function pushFeishu(markdown: string, fallbackTitle: string, dryRun = false): Promise<string | undefined> {
-  const cli = await locateCommand('lark-cli')
-  if (!cli) throw new Error('没找到飞书 CLI。在终端运行 npm i -g @larksuite/cli 安装，再运行 lark-cli auth login 登录')
+/** 设置里显示飞书 CLI 有没有装 */
+export async function feishuCliFound(): Promise<boolean> {
+  return (await locateCommand('lark-cli')) !== null
+}
+
+/** 飞书 CLI 参数：记过地址就用 +update --command overwrite 覆盖同一份，否则 +create 新建 */
+export function feishuArgs(title: string, existingURL?: string): string[] {
+  return existingURL
+    ? ['docs', '+update', '--doc', existingURL, '--command', 'overwrite', '--doc-format', 'markdown', '--content', '@content.md']
+    : ['docs', '+create', '--doc-format', 'markdown', '--title', title, '--content', '@content.md']
+}
+
+/**
+ * 飞书：第一次调用 lark-cli docs +create 新建云文档；有 existingURL 时用 docs +update --command overwrite 覆盖同一份。
+ * dryRun 时只拼参数并打印，不真建文档（没装 lark-cli 也能看到将要执行的命令，方便测试）。
+ */
+export async function runFeishu(
+  markdown: string,
+  fallbackTitle: string,
+  opts: { dryRun?: boolean; existingURL?: string } = {}
+): Promise<{ url?: string; dryRunOutput?: string }> {
   const { title, body } = splitTitle(markdown, fallbackTitle)
+  const args = feishuArgs(title, opts.existingURL)
+  if (opts.dryRun) args.push('--dry-run')
+  const cli = await locateCommand('lark-cli')
+  if (!cli) {
+    if (opts.dryRun) {
+      return {
+        dryRunOutput: `试运行：没找到 lark-cli，正式推送会执行 lark-cli ${args.map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}。先运行 npm i -g @larksuite/cli 安装，再运行 lark-cli auth login 登录。`
+      }
+    }
+    throw new Error('没找到飞书 CLI。在终端运行 npm i -g @larksuite/cli 安装，再运行 lark-cli auth login 登录')
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'spacedesign-feishu-'))
   try {
     fs.writeFileSync(path.join(tmp, 'content.md'), body)
-    const args = ['docs', '+create', '--doc-format', 'markdown', '--title', title, '--content', '@content.md']
-    if (dryRun) args.push('--dry-run')
     const r = await runFile(cli, args, { cwd: tmp, env: envForCommand(cli) })
     const combined = r.out + '\n' + r.err
-    if (dryRun) return combined
+    if (opts.dryRun) {
+      const brief = combined.trim().split(/\r?\n/).filter(Boolean).slice(-4).join(' ')
+      return { dryRunOutput: `试运行：${brief || 'lark-cli 没有输出'}` }
+    }
     const url = combined.match(/https:\/\/[A-Za-z0-9.-]*(feishu|larksuite)[A-Za-z0-9./_-]*/)?.[0]
-    if (url) return url
+    if (url) return { url }
+    if (r.code === 0 && opts.existingURL) return { url: opts.existingURL }
     if (/auth|login|登录/i.test(combined)) throw new Error('飞书还没登录或授权过期，在终端运行 lark-cli auth login 后再推送')
     const brief = combined.trim().split('\n').slice(-3).join(' ')
     throw new Error(`推送失败：${brief.slice(0, 160)}`)
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
+}
+
+/** 兼容旧调用：返回飞书文档地址 */
+export async function pushFeishu(markdown: string, fallbackTitle: string, dryRun = false): Promise<string | undefined> {
+  const r = await runFeishu(markdown, fallbackTitle, { dryRun })
+  return r.url
 }

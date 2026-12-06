@@ -1,9 +1,21 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { ForkStaged, StoreChangeKind } from '../shared/types'
+import type { ForkStaged, PluginInboxNotice, StoreChangeKind } from '../shared/types'
 
 const api = {
   boot: () => ipcRenderer.invoke('app:boot'),
   setTheme: (theme: string) => ipcRenderer.invoke('app:set-theme', theme),
+  analyticsState: () => ipcRenderer.invoke('analytics:state'),
+  setAnalyticsEnabled: (enabled: boolean) => ipcRenderer.invoke('analytics:set-enabled', enabled),
+  track: (name: string) => ipcRenderer.invoke('analytics:track', name),
+  pluginStatus: () => ipcRenderer.invoke('plugin:status'),
+  registerPlugin: () => ipcRenderer.invoke('plugin:register'),
+  openPluginFolder: () => ipcRenderer.invoke('plugin:open-folder'),
+  exportPlugin: () => ipcRenderer.invoke('plugin:export'),
+  onPluginInbox: (listener: (notice: PluginInboxNotice) => void) => {
+    const wrapped = (_event: Electron.IpcRendererEvent, notice: PluginInboxNotice) => listener(notice)
+    ipcRenderer.on('plugin:inbox', wrapped)
+    return () => { ipcRenderer.removeListener('plugin:inbox', wrapped) }
+  },
   styles: () => ipcRenderer.invoke('styles:list'),
   styleShot: (slug: string) => ipcRenderer.invoke('styles:shot', slug),
   extractStyleBrowser: (url: string) => ipcRenderer.invoke('styles:extract-browser', url),
@@ -18,6 +30,8 @@ const api = {
     }
   },
   updateStyleMD: (slug: string, md: string) => ipcRenderer.invoke('styles:update-md', slug, md),
+  applyElementToStyle: (slug: string, elementSlug: string) => ipcRenderer.invoke('styles:apply-element', slug, elementSlug),
+  lintDesignMD: (md: string) => ipcRenderer.invoke('styles:lint', md),
   renameStyle: (slug: string, name: string) => ipcRenderer.invoke('styles:rename', slug, name),
   deleteStyle: (slug: string) => ipcRenderer.invoke('styles:delete', slug),
   prototypes: () => ipcRenderer.invoke('prototypes:list'),
@@ -67,7 +81,15 @@ const api = {
   saveDoc: (id: string, content: string) => ipcRenderer.invoke('docs:save', id, content),
   renameDoc: (id: string, title: string) => ipcRenderer.invoke('docs:rename', id, title),
   deleteDoc: (id: string) => ipcRenderer.invoke('docs:delete', id),
+  docTree: () => ipcRenderer.invoke('docs:tree'),
+  saveDocTree: (tree: unknown) => ipcRenderer.invoke('docs:save-tree', tree),
+  addDocImage: (id: string, dataUrl: string, name?: string) => ipcRenderer.invoke('docs:add-image', id, dataUrl, name),
   createTemplate: (input: unknown) => ipcRenderer.invoke('templates:create', input),
+  createTemplateSlot: (input: unknown) => ipcRenderer.invoke('templates:create-slot', input),
+  saveTemplate: (slug: string, patch: unknown) => ipcRenderer.invoke('templates:save', slug, patch),
+  duplicateTemplate: (slug: string) => ipcRenderer.invoke('templates:duplicate', slug),
+  templatePrompt: (slug: string) => ipcRenderer.invoke('templates:prompt', slug),
+  pickTemplateSource: () => ipcRenderer.invoke('templates:pick-source'),
   deleteTemplate: (slug: string) => ipcRenderer.invoke('templates:delete', slug),
   elements: () => ipcRenderer.invoke('library:elements'),
   inspirations: () => ipcRenderer.invoke('library:inspirations'),
@@ -118,7 +140,8 @@ const api = {
   pushSettings: () => ipcRenderer.invoke('push:settings'),
   savePushSettings: (next: unknown, url?: string) => ipcRenderer.invoke('push:save', next, url),
   pushTargets: () => ipcRenderer.invoke('push:targets'),
-  pushDoc: (target: string, id: string) => ipcRenderer.invoke('push:doc', target, id),
+  pushDoc: (target: string, id: string, asNew?: boolean) => ipcRenderer.invoke('push:doc', target, id, asNew),
+  feishuCli: () => ipcRenderer.invoke('push:feishu-cli'),
   pushAgentPrompt: (target: string, id: string) => ipcRenderer.invoke('push:agent-prompt', target, id),
   pushSetupPrompt: (target: string) => ipcRenderer.invoke('push:setup-prompt', target),
   submitFeedback: (input: unknown) => ipcRenderer.invoke('feedback:submit', input),

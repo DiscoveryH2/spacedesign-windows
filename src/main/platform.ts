@@ -5,6 +5,7 @@ import { execFile, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import type { BrowserHostStatus } from '../shared/types'
 
 export const isMac = process.platform === 'darwin'
 export const isWin = process.platform === 'win32'
@@ -121,7 +122,20 @@ export function updatesDir(): string {
   return base
 }
 
-/** 当前 App 能不能原地更新（打包后的版本，且有写权限） */
+/** 真的写一个探针文件：Windows 的 ACL 有时会让 access() 通过，实际写入却失败 */
+function isDirWritable(dir: string): boolean {
+  try {
+    fs.accessSync(dir, fs.constants.W_OK)
+    const probe = path.join(dir, `.spacedesign-write-${process.pid}-${Date.now().toString(36)}`)
+    fs.writeFileSync(probe, '')
+    fs.rmSync(probe, { force: true })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** 当前 App 能不能原地更新：macOS 看 .app 所在目录，Windows 看当前 exe 所在目录是否可写 */
 export function canInstallInPlace(): boolean {
   if (!app.isPackaged) return false
   if (isMac) {
@@ -129,7 +143,52 @@ export function canInstallInPlace(): boolean {
     if (!bundle) return false
     try { fs.accessSync(path.dirname(bundle), fs.constants.W_OK); return true } catch { return false }
   }
-  return isWin
+  if (isWin) return isDirWritable(path.dirname(app.getPath('exe')))
+  return false
+}
+
+export interface InstallerCheck { ok: boolean; reason?: string; version?: string }
+
+/**
+ * Windows 安装包版本校验：读 exe 的 VersionInfo。NSIS 安装包由 electron-builder 写入
+ * ProductVersion（1.5.0）和 FileVersion（1.5.0 或 1.5.0.0），两个都对上才算通过。
+ */
+export async function verifyInstaller(file: string, version: string): Promise<InstallerCheck> {
+  if (!isWin) return { ok: false, reason: '只有 Windows 安装包需要校验版本信息' }
+  const want = String(version || '').trim()
+  if (!want) return { ok: false, reason: '没有目标版本号' }
+  try {
+    const stat = fs.statSync(file)
+    if (!stat.isFile() || stat.size < 1024 * 1024) return { ok: false, reason: '安装包不完整，请用浏览器重新下载' }
+  } catch {
+    return { ok: false, reason: '找不到安装包，请用浏览器重新下载' }
+  }
+  const shell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+  const exe = fs.existsSync(shell) ? shell : 'powershell.exe'
+  const script = [
+    '$ErrorActionPreference = "Stop"',
+    '$f = Get-Item -LiteralPath $env:SD_INSTALLER',
+    '$v = $f.VersionInfo',
+    'Write-Output ("ProductVersion=" + $v.ProductVersion)',
+    'Write-Output ("FileVersion=" + $v.FileVersion)'
+  ].join('; ')
+  const r = await runFile(exe, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+    timeout: 30_000,
+    env: { ...process.env, SD_INSTALLER: file }
+  })
+  if (r.code !== 0) return { ok: false, reason: '读不出安装包版本，文件可能已损坏' }
+  const product = /^ProductVersion=(.*)$/m.exec(r.out)?.[1]?.trim() ?? ''
+  const fileVersion = /^FileVersion=(.*)$/m.exec(r.out)?.[1]?.trim() ?? ''
+  const found = product || fileVersion
+  if (!found) return { ok: false, reason: '安装包没有版本信息' }
+  const matches = (raw: string) => {
+    const v = raw.trim().replace(/^v/i, '')
+    return v === want || v.startsWith(want + '.')
+  }
+  if (!matches(product) && !matches(fileVersion)) {
+    return { ok: false, reason: `安装包版本是 ${found}，不是 ${want}`, version: found }
+  }
+  return { ok: true, version: found }
 }
 
 function macBundlePath(): string | null {
@@ -172,8 +231,11 @@ export async function stageUpdate(file: string, version: string): Promise<string
   }
 }
 
-/** 退出并安装：macOS 用小脚本等 App 退出后替换、失败放回旧版再打开；Windows 启动 NSIS 安装包后退出 */
-export function installAndRelaunch(staged: string): void {
+/**
+ * 退出并安装：macOS 用小脚本等 App 退出后替换、失败放回旧版再打开；
+ * Windows 先核对安装包版本，再启动 NSIS 安装包。启动失败会 throw，让上层提示用浏览器下载。
+ */
+export async function installAndRelaunch(staged: string, version = ''): Promise<void> {
   if (isMac) {
     const target = macBundlePath()
     if (!target) throw new Error('找不到当前 App 的位置')
@@ -192,9 +254,173 @@ fi
 open "$TARGET"
 `, { mode: 0o755 })
     spawn('/bin/bash', [script, String(process.pid), target, staged], { detached: true, stdio: 'ignore' }).unref()
-  } else {
-    // NSIS 安装包：--updated 让安装完成后自动重新打开
-    spawn(staged, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref()
+    setTimeout(() => app.quit(), 300)
+    return
   }
+  if (!isWin) throw new Error('当前系统不支持 App 内更新')
+  if (!fs.existsSync(staged)) throw new Error('安装包不见了，请用浏览器下载')
+  const check = await verifyInstaller(staged, version)
+  if (!check.ok) throw new Error(check.reason || '安装包校验没通过')
+  // NSIS 安装包：--updated 让安装完成后自动重新打开
+  const child = spawn(staged, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
+  await new Promise<void>((resolve, reject) => {
+    child.once('spawn', () => resolve())
+    child.once('error', (err) => reject(new Error(`启动安装包失败：${err.message}`)))
+  })
+  child.unref()
   setTimeout(() => app.quit(), 300)
+}
+
+// MARK: 浏览器插件：Native Messaging 宿主登记
+// macOS 写到各浏览器的 NativeMessagingHosts 目录；Windows 把清单和 .cmd 垫片放在
+// %APPDATA%\SpaceDesign\native-hosts，再用 reg.exe 写 HKCU 的登记键。只登记已安装的浏览器。
+export type { BrowserHostStatus }
+
+interface BrowserTarget {
+  name: string
+  /** 浏览器用户数据目录，用来判断装没装 */
+  dataDir: string
+  /** Windows 注册表里的浏览器根键 */
+  registryRoot?: string
+}
+
+function browserTargets(): BrowserTarget[] {
+  if (isMac) {
+    const support = path.join(os.homedir(), 'Library', 'Application Support')
+    const list: Array<[string, string]> = [
+      ['Chrome', 'Google/Chrome'],
+      ['Chrome Beta', 'Google/Chrome Beta'],
+      ['Chrome Canary', 'Google/Chrome Canary'],
+      ['Edge', 'Microsoft Edge'],
+      ['Arc', 'Arc/User Data'],
+      ['Brave', 'BraveSoftware/Brave-Browser'],
+      ['Chromium', 'Chromium'],
+      ['Vivaldi', 'Vivaldi'],
+      ['Dia', 'Dia/User Data']
+    ]
+    return list.map(([name, rel]) => ({ name, dataDir: path.join(support, rel) }))
+  }
+  if (isWin) {
+    const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
+    return [
+      { name: 'Chrome', dataDir: path.join(local, 'Google', 'Chrome', 'User Data'), registryRoot: 'HKCU\\Software\\Google\\Chrome' },
+      { name: 'Edge', dataDir: path.join(local, 'Microsoft', 'Edge', 'User Data'), registryRoot: 'HKCU\\Software\\Microsoft\\Edge' },
+      { name: 'Brave', dataDir: path.join(local, 'BraveSoftware', 'Brave-Browser', 'User Data'), registryRoot: 'HKCU\\Software\\BraveSoftware\\Brave-Browser' },
+      { name: 'Vivaldi', dataDir: path.join(local, 'Vivaldi', 'User Data'), registryRoot: 'HKCU\\Software\\Vivaldi' },
+      { name: 'Chromium', dataDir: path.join(local, 'Chromium', 'User Data'), registryRoot: 'HKCU\\Software\\Chromium' }
+    ]
+  }
+  return []
+}
+
+/** Windows 上通信程序登记文件的位置，路径写进注册表 */
+export function nativeHostManifestPath(hostName: string): string {
+  return path.join(app.getPath('userData'), 'native-hosts', `${hostName}.json`)
+}
+
+/** Windows 的 .cmd 启动垫片路径；macOS 直接登记 App，不需要垫片 */
+export function nativeHostWrapperPath(hostName: string): string {
+  return path.join(app.getPath('userData'), 'native-hosts', `${hostName}.cmd`)
+}
+
+/**
+ * 写 Windows 的 .cmd 垫片。Electron 的 GUI 进程在 Windows 上会往 stdout 先写一个 \r\n，
+ * 而且读不到 process.stdin（electron/electron#28072），直接登记 exe 会破坏原生消息协议。
+ * 垫片用 ELECTRON_RUN_AS_NODE 跑 extension/host/native-host.cjs，由它转发到 App 的 --native-host。
+ */
+export function writeNativeHostWrapper(hostName: string, executable: string, script: string, appPath = ''): string {
+  if (!isWin) return executable
+  const file = nativeHostWrapperPath(hostName)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const lines = [
+    '@echo off',
+    'setlocal',
+    'set "ELECTRON_RUN_AS_NODE=1"',
+    `"${executable}" "${script}" "${executable}"${appPath ? ` --app-path "${appPath}"` : ''} %*`,
+    'exit /b %ERRORLEVEL%'
+  ]
+  fs.writeFileSync(file, lines.join('\r\n') + '\r\n', 'utf8')
+  return file
+}
+
+function regExe(): string {
+  return path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'reg.exe')
+}
+
+async function regExists(key: string): Promise<boolean> {
+  if (!isWin) return false
+  const r = await runFile(regExe(), ['query', key, '/ve'], { timeout: 15_000 })
+  return r.code === 0
+}
+
+async function browserInstalled(target: BrowserTarget): Promise<boolean> {
+  if (fs.existsSync(target.dataDir)) return true
+  if (!target.registryRoot) return false
+  if (await regExists(target.registryRoot)) return true
+  // 有些浏览器是给所有用户装的，用户数据目录和 HKCU 都还没建，再看一次 HKLM
+  const machineRoot = target.registryRoot.replace(/^HKCU\\/i, 'HKLM\\')
+  return machineRoot !== target.registryRoot && regExists(machineRoot)
+}
+
+async function macRegistered(target: BrowserTarget, hostName: string): Promise<boolean> {
+  return fs.existsSync(path.join(target.dataDir, 'NativeMessagingHosts', `${hostName}.json`))
+}
+
+async function winRegistered(target: BrowserTarget, hostName: string): Promise<boolean> {
+  if (!target.registryRoot) return false
+  return regExists(`${target.registryRoot}\\NativeMessagingHosts\\${hostName}`)
+}
+
+/** 给每个已安装的浏览器登记宿主；沿用传入的 hostName 和清单内容 */
+export async function registerBrowserHosts(hostName: string, manifestJSON: string): Promise<BrowserHostStatus[]> {
+  const targets = browserTargets()
+  if (isMac) {
+    return targets.map((target) => {
+      if (!fs.existsSync(target.dataDir)) return { name: target.name, installed: false, registered: false }
+      const dir = path.join(target.dataDir, 'NativeMessagingHosts')
+      const file = path.join(dir, `${hostName}.json`)
+      try {
+        fs.mkdirSync(dir, { recursive: true })
+        if (readTextIfExists(file) !== manifestJSON) fs.writeFileSync(file, manifestJSON, 'utf8')
+      } catch {}
+      return { name: target.name, installed: true, registered: fs.existsSync(file) }
+    })
+  }
+
+  if (isWin) {
+    const manifestPath = nativeHostManifestPath(hostName)
+    try {
+      fs.mkdirSync(path.dirname(manifestPath), { recursive: true })
+      fs.writeFileSync(manifestPath, manifestJSON, 'utf8')
+    } catch {
+      return targets.map((t) => ({ name: t.name, installed: fs.existsSync(t.dataDir), registered: false }))
+    }
+    const list: BrowserHostStatus[] = []
+    for (const target of targets) {
+      const installed = await browserInstalled(target)
+      if (!installed || !target.registryRoot) {
+        list.push({ name: target.name, installed, registered: false })
+        continue
+      }
+      const key = `${target.registryRoot}\\NativeMessagingHosts\\${hostName}`
+      await runFile(regExe(), ['add', key, '/ve', '/t', 'REG_SZ', '/d', manifestPath, '/f'], { timeout: 15_000 })
+      list.push({ name: target.name, installed: true, registered: await regExists(key) })
+    }
+    return list
+  }
+
+  return targets.map((target) => ({ name: target.name, installed: false, registered: false }))
+}
+
+/** 设置页展示用：每个浏览器的 installed / registered 状态 */
+export async function browserHostStatus(hostName: string): Promise<BrowserHostStatus[]> {
+  return Promise.all(browserTargets().map(async (target) => {
+    const installed = await browserInstalled(target)
+    const registered = isMac ? await macRegistered(target, hostName) : await winRegistered(target, hostName)
+    return { name: target.name, installed, registered }
+  }))
+}
+
+function readTextIfExists(file: string): string {
+  try { return fs.readFileSync(file, 'utf8') } catch { return '' }
 }

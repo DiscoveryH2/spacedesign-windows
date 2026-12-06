@@ -1,15 +1,39 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { app, net } from 'electron'
+import { app, nativeImage, net } from 'electron'
 import type {
-  CreateRef, DocItem, ElementItem, FeedItem, ForkStaged, InspirationItem, Platform, ProtoItem,
-  StarsCache, StyleCard, StyleMeta, TemplateItem
+  CreateRef, DocCreateInput, DocItem, DocTreeMap, ElementItem, FeedItem, ForkStaged, InspirationItem, Platform, ProtoItem,
+  StarsCache, StyleCard, StyleMeta, TemplateItem, TemplateSlotInput
 } from '../shared/types'
-import type { ExtractedWebPayload } from './extract'
+import type { ExtractedSample, ExtractedWebPayload, LocalFileExtraction } from './extract'
+import {
+  analyzeLocalHTML, applyElementToDesignMD, buildExtractedDesignMD, buildMinimalDesignMD, domTokensJSON,
+  ensureLintCleanDesignMD, guessPlatformFromImage, layoutLabel, parseElementSpec, renameDesignMDName,
+  sampleFromScreenshot, sampleFromWebPayload, samplePixels, bitmapToRgba
+} from './extract'
+import type { DesignLintResult } from './designlint'
+import { validateDesignMD } from './designlint'
+import { RemoteCatalog, feedItemsFromCache, type CatalogElementIndex } from './catalog'
 import { skills } from '../shared/catalogs'
 
 const KIND_TITLES: Record<string, string> = {
   comp: '组件', motion: '动效', icon: '图标', palette: '配色', font: '字体'
+}
+const KIND_BY_TITLE: Record<string, string> = {
+  '组件': 'comp', '动效': 'motion', '图标': 'icon', '配色': 'palette', '字体': 'font'
+}
+
+interface SeedVersion {
+  version: number
+  contentHash?: string
+  catalogVersion?: number
+  catalogUpdatedAt?: string
+  generatedAt?: string
+  styles?: number
+  elements?: number
+  inspirations?: number
+  docTemplates?: number
+  retiredStyleSlugs?: string[]
 }
 
 function readText(file: string): string {
@@ -36,13 +60,58 @@ function copyTreeMissing(from: string, to: string): void {
   }
 }
 
+function listDirs(dir: string): string[] {
+  try {
+    return fs.readdirSync(dir).filter((name) => {
+      try { return fs.statSync(path.join(dir, name)).isDirectory() } catch { return false }
+    })
+  } catch {
+    return []
+  }
+}
+
+/** 内容没变就不动文件（保留 mtime，避免预览和监听器被无意义刷新） */
+function copyFileIfChanged(from: string, to: string): void {
+  try {
+    const next = fs.readFileSync(from)
+    try {
+      const old = fs.readFileSync(to)
+      if (old.length === next.length && old.equals(next)) return
+    } catch {}
+    ensureDir(path.dirname(to))
+    fs.writeFileSync(to, next)
+  } catch {}
+}
+
+function isoTimestamp(date: Date): string {
+  return date.toISOString().replace(/\.\d{3}Z$/, 'Z')
+}
+
+/** meta.json 能否被原生 StyleMeta 解码：缺字段或类型不对就当作没有 meta，走自愈 */
+function isStyleMetaLike(value: unknown): value is StyleMeta {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const meta = value as Record<string, unknown>
+  return typeof meta.slug === 'string' &&
+    typeof meta.name === 'string' &&
+    typeof meta.subtitle === 'string' &&
+    (meta.platform === 'web' || meta.platform === 'app' || meta.platform === 'miniapp') &&
+    typeof meta.isBuiltIn === 'boolean' &&
+    typeof meta.sourceName === 'string' &&
+    typeof meta.license === 'string' &&
+    Array.isArray(meta.palette) &&
+    Array.isArray(meta.tags)
+}
+
 export class Store {
   root: string
+  catalog: RemoteCatalog
 
   constructor() {
     const env = process.env.SPACEDESIGN_ROOT
     this.root = env ? path.resolve(env) : path.join(app.getPath('documents'), 'SpaceDesign')
+    this.catalog = new RemoteCatalog(this.root, { stageDelete: (dir) => this.stageDelete(dir) })
     this.bootstrap()
+    this.catalog.start()
   }
 
   get seedDir(): string {
@@ -53,10 +122,71 @@ export class Store {
 
   private bootstrap(): void {
     ensureDir(this.root)
+    // seed 版本在复制前读：升级时刷新内置卡，但绝不覆盖用户自建卡
+    const bundledVersion = readJSON<SeedVersion>(path.join(this.seedDir, 'seed-version.json'))
+    const localVersion = readJSON<SeedVersion>(path.join(this.root, 'seed-version.json'))
     copyTreeMissing(this.seedDir, this.root)
     for (const dir of ['styles', 'prototypes', 'docs', 'doc-templates', 'library', 'inspiration-feed']) {
       ensureDir(path.join(this.root, dir))
     }
+    if (bundledVersion && Number(bundledVersion.version) > Number(localVersion?.version ?? 0)) {
+      this.refreshBuiltInsFromSeed()
+      try {
+        fs.copyFileSync(path.join(this.seedDir, 'seed-version.json'), path.join(this.root, 'seed-version.json'))
+      } catch {}
+    }
+    this.retireBuiltInStyles()
+    if (process.env.SD_CATALOG_SELFTEST === '1') this.runCatalogSelfTest()
+  }
+
+  /** seed 升级：只覆盖内置卡和内置元素库，用户自建风格保持原样 */
+  private refreshBuiltInsFromSeed(): void {
+    for (const slug of listDirs(path.join(this.seedDir, 'library', 'elements'))) {
+      // 远端缓存里的同名元素优先，别用旧 seed 覆盖
+      if (fs.existsSync(path.join(this.root, 'remote-catalog', 'elements', slug, 'ELEMENT.md'))) continue
+      for (const rel of ['ELEMENT.md', 'preview.html']) {
+        copyFileIfChanged(path.join(this.seedDir, 'library', 'elements', slug, rel), path.join(this.root, 'library', 'elements', slug, rel))
+      }
+    }
+    copyFileIfChanged(path.join(this.seedDir, 'library', 'elements.json'), path.join(this.root, 'library', 'elements.json'))
+    for (const slug of listDirs(path.join(this.seedDir, 'styles'))) {
+      const seedMeta = readJSON<StyleMeta>(path.join(this.seedDir, 'styles', slug, 'meta.json'))
+      if (!seedMeta?.isBuiltIn) continue
+      const localMeta = readJSON<StyleMeta>(path.join(this.root, 'styles', slug, 'meta.json'))
+      if (localMeta && localMeta.isBuiltIn === false) continue
+      for (const rel of ['meta.json', 'DESIGN.md', 'preview.html']) {
+        copyFileIfChanged(path.join(this.seedDir, 'styles', slug, rel), path.join(this.root, 'styles', slug, rel))
+      }
+    }
+  }
+
+  /** 下架的内置卡走已有删除机制（先挪走，随后进废纸篓），用户自建卡不碰 */
+  private retireBuiltInStyles(): void {
+    for (const slug of this.catalog.retiredStyleSlugs()) {
+      if (!slug || /[/\\]|\.\./.test(slug)) continue
+      const dir = path.join(this.root, 'styles', slug)
+      if (!fs.existsSync(dir)) continue
+      const meta = readJSON<StyleMeta>(path.join(dir, 'meta.json'))
+      if (!meta?.isBuiltIn) continue
+      try { this.stageDelete(dir) } catch {}
+    }
+  }
+
+  /** 调试：SD_CATALOG_SELFTEST=1 时同步一次并打印结果后退出（验证编译产物里的远端同步） */
+  private runCatalogSelfTest(): void {
+    void this.catalog.sync(true).then((stats) => {
+      const report = {
+        ...stats,
+        styles: this.styles().length,
+        elements: this.elements().length,
+        feed: this.feed().items.length
+      }
+      console.log('CATALOG SELFTEST', JSON.stringify(report))
+      app.quit()
+    }).catch((err) => {
+      console.error('CATALOG SELFTEST FAIL', err instanceof Error ? err.message : err)
+      app.exit(1)
+    })
   }
 
   fileUrl(relative: string): string {
@@ -131,12 +261,15 @@ export class Store {
     if (!rel) return null
     const file = path.join(dir, rel)
     const meta = readJSON<StyleMeta>(path.join(dir, 'meta.json'))
-    const capture = path.join(dir, 'source', 'capture.png')
+    // 新位置是 source/capture.png；旧版本把截图写在卡根，读取时兼容
+    const capture = fs.existsSync(path.join(dir, 'source', 'capture.png'))
+      ? `styles/${slug}/source/capture.png`
+      : fs.existsSync(path.join(dir, 'capture.png')) ? `styles/${slug}/capture.png` : null
     return {
       file,
       platform: (meta?.platform as Platform) || 'web',
       stamp: Math.round(fs.statSync(file).mtimeMs).toString(36),
-      fallbackUrl: fs.existsSync(capture) ? this.fileUrl(`styles/${slug}/source/capture.png`) : null
+      fallbackUrl: capture ? this.fileUrl(capture) : null
     }
   }
 
@@ -149,10 +282,14 @@ export class Store {
   }
 
   styles(): StyleCard[] {
+    const retired = this.catalog.retiredStyleSlugs()
     return this.dirs('styles').map((slug) => {
       const dir = path.join(this.root, 'styles', slug)
-      const meta = readJSON<StyleMeta>(path.join(dir, 'meta.json'))
+      const rawMeta = readJSON<unknown>(path.join(dir, 'meta.json'))
+      const meta = isStyleMetaLike(rawMeta) ? rawMeta : this.healStyleMeta(slug, dir)
       if (!meta) return null
+      // 下架的内置卡不再展示；用户自建卡即使 slug 撞了也不过滤
+      if (meta.isBuiltIn && retired.has(slug)) return null
       meta.slug ||= slug
       meta.palette ||= []
       meta.tags ||= []
@@ -165,6 +302,109 @@ export class Store {
     }).filter(Boolean) as StyleCard[]
   }
 
+  /**
+   * 有 DESIGN.md 但没有 meta.json（Agent 直接在 styles/<slug>/ 里写文件）时自动补一份「我的风格」，
+   * 行为对齐原生 ProtoStore.loadStyles：名字取一级标题，platform 默认 web，palette 从 DESIGN.md 提取。
+   */
+  private healStyleMeta(slug: string, dir: string): StyleMeta | null {
+    const mdPath = path.join(dir, 'DESIGN.md')
+    const designMD = readText(mdPath)
+    if (!designMD.trim()) return null
+    const heading = designMD.match(/^#\s+(.+)$/m)?.[1]?.trim()
+    const frontName = designMD.match(/^\s*name:\s*["']?(.+?)["']?\s*$/m)?.[1]?.trim()
+    const description = designMD.match(/^\s*description:\s*["']?(.+?)["']?\s*$/m)?.[1]?.trim()
+    const platformMatch = designMD.match(/^\s*platform:\s*["']?(web|app|miniapp)\b/m)
+    const palette = extractPaletteFromDesignMD(designMD)
+    const meta: StyleMeta = {
+      slug,
+      name: (heading || frontName || slug).slice(0, 60),
+      subtitle: description || '自定义提炼风格 Skill',
+      platform: (platformMatch?.[1] as Platform) || 'web',
+      isBuiltIn: false,
+      sourceName: '本地 / Agent 创建',
+      license: '自定义',
+      palette,
+      tags: ['自定义'],
+      lintErrors: 0,
+      lintWarnings: 0,
+      updated: (() => {
+        try { return isoTimestamp(new Date(fs.statSync(mdPath).mtimeMs)) } catch { return isoNow() }
+      })()
+    }
+    try {
+      fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    } catch {}
+    return meta
+  }
+
+  /** 由视觉基因生成 DESIGN.md，落盘前用 designlint 自检，errors 必须为 0 */
+  private designMDForSample(input: {
+    name: string
+    sample: ExtractedSample
+    platform: Platform
+    sourceUrl?: string
+    sourceName?: string
+    note?: string
+  }): { designMD: string; lint: DesignLintResult } {
+    const built = buildExtractedDesignMD(input)
+    return ensureLintCleanDesignMD(built, input.name, () => buildMinimalDesignMD(input.name))
+  }
+
+  private writeStyleMetaFile(dir: string, meta: StyleMeta): void {
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+  }
+
+  /** 写 DESIGN.md 与 meta 里的 lint 计数（同一份 meta 里已有的字段，不新增未知字段） */
+  private writeStyleMD(slug: string, designMD: string, lint: DesignLintResult = validateDesignMD(designMD)): void {
+    const dir = this.resolveSafe(path.join('styles', slug))
+    if (!dir || !fs.existsSync(dir)) throw new Error('风格不存在')
+    fs.writeFileSync(path.join(dir, 'DESIGN.md'), designMD, 'utf8')
+    const metaPath = path.join(dir, 'meta.json')
+    const meta = readJSON<any>(metaPath)
+    if (!meta) return
+    meta.lintErrors = lint.errors.length
+    meta.lintWarnings = lint.warnings.length
+    const palette = extractPaletteFromDesignMD(designMD)
+    if (palette.length > 0) meta.palette = palette
+    meta.updated = isoNow()
+    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+  }
+
+  /** 存一份新的「我的风格」，行为对齐原生 ProtoStore.saveCustomStyle */
+  private saveCustomStyle(input: {
+    name: string
+    subtitle: string
+    platform: Platform
+    sourceName: string
+    sourceURL?: string
+    tags: string[]
+    designMD: string
+    lint: DesignLintResult
+    palette: string[]
+  }): StyleCard {
+    const slug = this.uniqueSlug('styles', sanitizeSlug(input.name) || 'custom-style')
+    const dir = path.join(this.root, 'styles', slug)
+    ensureDir(dir)
+    const meta: StyleMeta = {
+      slug,
+      name: input.name,
+      subtitle: input.subtitle,
+      platform: input.platform,
+      isBuiltIn: false,
+      sourceName: input.sourceName,
+      ...(input.sourceURL ? { sourceURL: input.sourceURL } : {}),
+      license: '自有提炼',
+      palette: input.palette.length > 0 ? input.palette : extractPaletteFromDesignMD(input.designMD),
+      tags: input.tags,
+      lintErrors: input.lint.errors.length,
+      lintWarnings: input.lint.warnings.length,
+      updated: isoNow()
+    }
+    fs.writeFileSync(path.join(dir, 'DESIGN.md'), input.designMD, 'utf8')
+    this.writeStyleMetaFile(dir, meta)
+    return this.styles().find((s) => s.meta.slug === slug)!
+  }
+
   createExtractedStyleFromWeb(payload: ExtractedWebPayload): StyleCard {
     const baseName = payload.title.trim() || (() => { try { return new URL(payload.url).hostname } catch { return '提取风格' } })()
     const baseSlug = sanitizeSlug(baseName) || 'custom-style'
@@ -173,104 +413,147 @@ export class Store {
     ensureDir(dir)
     const now = isoNow()
     const host = (() => { try { return new URL(payload.url).hostname.replace(/^www\./, '') } catch { return '网页提取' } })()
+    const sample = sampleFromWebPayload(payload)
+    const { designMD, lint } = this.designMDForSample({
+      name: baseName.slice(0, 28),
+      sample,
+      platform: payload.platform,
+      sourceUrl: payload.url,
+      sourceName: host
+    })
     const meta: StyleMeta = {
       slug,
       name: baseName.slice(0, 28),
-      subtitle: `提取自 ${host} · 配色 ${payload.palette.slice(0, 3).join(' ')}`,
+      subtitle: `提炼自 ${host} · ${layoutLabel(sample.layout)}`,
       platform: payload.platform,
       isBuiltIn: false,
       sourceName: host,
       sourceURL: payload.url,
       license: '自有提炼',
-      palette: payload.palette,
-      tags: ['网页提取', payload.platform === 'web' ? '网页' : '移动端'],
-      lintErrors: 0,
-      lintWarnings: 0,
+      palette: sample.palette,
+      tags: ['网页提取', layoutLabel(sample.layout), sample.darkRatio > 0 ? '暗色' : '浅色'],
+      lintErrors: lint.errors.length,
+      lintWarnings: lint.warnings.length,
       updated: now
     }
-    const designMD = buildExtractedDesignMD({
-      name: meta.name,
-      sourceUrl: payload.url,
-      platform: payload.platform,
-      primary: payload.primary,
-      bg: payload.bg,
-      surface: payload.surface,
-      text: payload.text,
-      textSecondary: payload.textSecondary,
-      border: payload.border,
-      fonts: payload.fonts,
-      radii: payload.radii,
-      palette: payload.palette
-    })
-    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    this.writeStyleMetaFile(dir, meta)
     fs.writeFileSync(path.join(dir, 'DESIGN.md'), designMD, 'utf8')
+    const sourceDir = path.join(dir, 'source')
+    ensureDir(sourceDir)
+    // 和原生版共用 source/dom-tokens.json：Agent 精修时读这份真实采样
+    fs.writeFileSync(path.join(sourceDir, 'dom-tokens.json'), domTokensJSON(sample), 'utf8')
     if (payload.html) {
       fs.writeFileSync(path.join(dir, 'preview.html'), payload.html, 'utf8')
     }
     if (payload.shotDataUrl) {
       const b64 = payload.shotDataUrl.replace(/^data:image\/[^;]+;base64,/, '')
-      fs.writeFileSync(path.join(dir, 'capture.png'), Buffer.from(b64, 'base64'))
+      fs.writeFileSync(path.join(sourceDir, 'capture.png'), Buffer.from(b64, 'base64'))
     }
     return this.styles().find((s) => s.meta.slug === slug)!
   }
 
-  createExtractedStyleFromFile(input: { kind: 'image' | 'html'; title: string; platform: Platform; html?: string; shotDataUrl?: string; palette: string[]; fonts: string[] }): StyleCard {
+  createExtractedStyleFromFile(input: {
+    kind: 'image' | 'html'
+    title: string
+    /** 调用方选定的平台；不传时按截图比例或 HTML 骨架猜 */
+    platform?: Platform
+    html?: string
+    shotDataUrl?: string
+    palette?: string[]
+    fonts?: string[]
+    sample?: ExtractedSample
+  } & Partial<Pick<LocalFileExtraction, 'platformGuess'>>): StyleCard {
     const baseName = input.title.trim() || (input.kind === 'html' ? 'HTML 风格' : '截图风格')
     const slug = this.uniqueSlug('styles', sanitizeSlug(baseName) || 'custom-style')
     const dir = path.join(this.root, 'styles', slug)
     ensureDir(dir)
     const now = isoNow()
+    const palette = input.palette ?? []
+    const fonts = input.fonts ?? []
+    let sample: ExtractedSample | null = input.sample ?? null
+    let platform: Platform = input.platform ?? input.platformGuess ?? 'web'
+
+    if (input.kind === 'html' && !sample) {
+      sample = analyzeLocalHTML(input.html ?? '', baseName).sample
+    }
+    if (input.kind === 'image' && input.shotDataUrl) {
+      const decoded = decodeShotBitmap(input.shotDataUrl)
+      if (decoded) {
+        const pixel = samplePixels({ width: decoded.width, height: decoded.height, pixels: decoded.pixels })
+        // 按截图比例猜平台：宽小于 560 或高宽比大于 1.5 判 APP。
+        // 调用方明确选了网页时按截图纠正成 APP，手机截图不会被写成桌面侧栏骨架。
+        const guessed = guessPlatformFromImage(decoded.width, decoded.height)
+        if (!input.platform || input.platform === 'web') platform = guessed
+        sample = sampleFromScreenshot({ pixel, title: baseName, platform, width: decoded.width, height: decoded.height })
+      }
+    }
+    if (!sample) {
+      // 图片解不开（少见格式）时退回调用方给的色板，仍然走同一套 DESIGN.md 生成与校验
+      sample = sampleFromWebPayload({
+        title: baseName,
+        url: '',
+        platform,
+        palette: palette.length > 0 ? palette : ['#1F1E1D', '#F9F8F6', '#FFFFFF', '#E6E3DD'],
+        fonts: fonts.length > 0 ? fonts : ['system-ui'],
+        radii: ['10px'],
+        bg: palette[1] || '#F9F8F6',
+        surface: palette[2] || '#FFFFFF',
+        text: '#1F1E1D',
+        textSecondary: '#6E6C66',
+        border: palette[3] || '#E6E3DD',
+        primary: palette[0] || '#1F1E1D',
+        html: '',
+        shotDataUrl: ''
+      })
+    }
+    const { designMD, lint } = this.designMDForSample({
+      name: baseName.slice(0, 28),
+      sample,
+      platform,
+      sourceName: input.kind === 'html' ? '本地 HTML' : '参考截图',
+      note: input.kind === 'image'
+        ? `请结合同目录参考截图 \`${path.join(dir, 'source', 'capture.png')}\` 补全配色、排版与组件细节。`
+        : undefined
+    })
     const meta: StyleMeta = {
       slug,
       name: baseName.slice(0, 28),
-      subtitle: input.kind === 'html' ? '提取自本地 HTML 源码' : '提取自参考截图，可交给 Agent 进一步细化',
-      platform: input.platform,
+      subtitle: input.kind === 'html'
+        ? `提取自本地 HTML · ${layoutLabel(sample.layout)}`
+        : '提取自参考截图，像素真实取色，可交给 Agent 进一步细化',
+      platform,
       isBuiltIn: false,
       sourceName: input.kind === 'html' ? '本地 HTML' : '参考截图',
       license: '自有提炼',
-      palette: input.palette,
-      tags: [input.kind === 'html' ? 'HTML 提取' : '截图提取'],
-      lintErrors: 0,
-      lintWarnings: 0,
+      palette: sample.palette,
+      tags: [input.kind === 'html' ? 'HTML 提取' : '截图提取', layoutLabel(sample.layout)],
+      lintErrors: lint.errors.length,
+      lintWarnings: lint.warnings.length,
       updated: now
     }
-    const designMD = buildExtractedDesignMD({
-      name: meta.name,
-      platform: input.platform,
-      primary: input.palette[0] || '#1F1E1D',
-      bg: input.palette[1] || '#F9F8F6',
-      surface: input.palette[2] || '#FFFFFF',
-      text: '#1F1E1D',
-      textSecondary: '#6E6C66',
-      border: input.palette[3] || '#E6E3DD',
-      fonts: input.fonts,
-      radii: ['10px'],
-      palette: input.palette,
-      note: input.kind === 'image' ? `请结合同目录参考截图 \`${path.join(dir, 'capture.png')}\` 补全配色、排版与组件细节。` : undefined
-    })
-    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    this.writeStyleMetaFile(dir, meta)
     fs.writeFileSync(path.join(dir, 'DESIGN.md'), designMD, 'utf8')
+    ensureDir(path.join(dir, 'source'))
+    fs.writeFileSync(path.join(dir, 'source', 'dom-tokens.json'), domTokensJSON(sample), 'utf8')
     if (input.html) {
       fs.writeFileSync(path.join(dir, 'preview.html'), input.html, 'utf8')
     } else if (input.shotDataUrl) {
       const b64 = input.shotDataUrl.replace(/^data:image\/[^;]+;base64,/, '')
-      fs.writeFileSync(path.join(dir, 'capture.png'), Buffer.from(b64, 'base64'))
-      fs.writeFileSync(path.join(dir, 'preview.html'), `<!doctype html><html><body style="margin:0;background:#f9f8f6;display:grid;place-items:center;min-height:100vh"><img src="./capture.png" style="max-width:100%;height:auto;display:block"/></body></html>`, 'utf8')
+      fs.writeFileSync(path.join(dir, 'source', 'capture.png'), Buffer.from(b64, 'base64'))
+      fs.writeFileSync(path.join(dir, 'preview.html'), `<!doctype html><html><body style="margin:0;background:#f9f8f6;display:grid;place-items:center;min-height:100vh"><img src="./source/capture.png" style="max-width:100%;height:auto;display:block"/></body></html>`, 'utf8')
     }
     return this.styles().find((s) => s.meta.slug === slug)!
   }
 
-  updateStyleMD(slug: string, designMD: string): StyleCard {
-    const dir = this.resolveSafe(path.join('styles', slug))
-    if (!dir || !fs.existsSync(dir)) throw new Error('风格不存在')
-    fs.writeFileSync(path.join(dir, 'DESIGN.md'), designMD, 'utf8')
-    const metaPath = path.join(dir, 'meta.json')
-    const meta = readJSON<any>(metaPath)
-    if (meta) {
-      meta.updated = isoNow()
-      fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
-    }
-    return this.styles().find((s) => s.meta.slug === slug)!
+  /**
+   * 保存 DESIGN.md：用 designlint 计算 lintErrors / lintWarnings 写回 meta（替换原来恒为 0 的占位），
+   * 只更新 meta 里本来就有的字段，不新增未知字段。返回值额外带 lint，供界面提示用（不落盘）。
+   */
+  updateStyleMD(slug: string, designMD: string): StyleCard & { lint: DesignLintResult } {
+    const lint = validateDesignMD(designMD)
+    this.writeStyleMD(slug, designMD, lint)
+    const card = this.styles().find((s) => s.meta.slug === slug)!
+    return Object.assign(card, { lint })
   }
 
   renameStyle(slug: string, name: string): StyleCard {
@@ -278,12 +561,63 @@ export class Store {
     if (!dir || !fs.existsSync(dir)) throw new Error('风格不存在')
     const trimmed = name.trim()
     if (!trimmed) throw new Error('名称不能为空')
+    // 同步修改 DESIGN.md 里的 name 字段与一级标题，和原生 ProtoStore.renameStyle 一致
+    const mdPath = path.join(dir, 'DESIGN.md')
+    const md = readText(mdPath)
+    if (md.trim()) fs.writeFileSync(mdPath, renameDesignMDName(md, trimmed), 'utf8')
     const metaPath = path.join(dir, 'meta.json')
     const meta = readJSON<any>(metaPath) || { slug }
     meta.name = trimmed
     meta.updated = isoNow()
     fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
     return this.styles().find((s) => s.meta.slug === slug)!
+  }
+
+  /**
+   * 元素套用到风格卡（内核）。配色与字体改写 YAML Token，其余写带 spaceproto 标记的章节，
+   * 写完重新算 lint。内置卡不改原卡，另存一张到「我的风格」，和原生 AppModel.applyElement 一致。
+   *
+   * 接线代理需要补的 IPC（本次没改 index.ts / preload / api.ts）：
+   * - index.ts：ipcMain.handle('styles:apply-element', (_e, slug: string, elementSlug: string) => store.applyElementToStyle(slug, elementSlug))
+   * - preload：applyElementToStyle: (slug, elementSlug) => ipcRenderer.invoke('styles:apply-element', slug, elementSlug)
+   * - api.ts：applyElementToStyle(slug: string, elementSlug: string): Promise<{ card: StyleCard; created: boolean; previousMD: string }>
+   *
+   * 返回说明：card 是套用后的卡（内置卡会变成新卡，slug 不同）；created 为 true 时撤销用 deleteStyle(card.meta.slug)；
+   * previousMD 是套用前的 DESIGN.md，撤销时回写 updateStyleMD(card.meta.slug, previousMD)。
+   * 界面入口（Featured 元素详情的「套用到风格」弹层）等 IPC 接好后补，本次只做内核。
+   */
+  applyElementToStyle(slug: string, elementSlug: string): { card: StyleCard; created: boolean; previousMD: string } {
+    const element = this.elements().find((item) => item.slug === elementSlug)
+    if (!element) throw new Error('元素不存在')
+    const card = this.styles().find((item) => item.meta.slug === slug)
+    if (!card) throw new Error('风格不存在')
+    const spec = parseElementSpec({
+      slug: element.slug,
+      kind: element.kind,
+      name: element.name,
+      elementMD: element.elementMD,
+      summary: element.summary
+    })
+    const next = applyElementToDesignMD(card.designMD, spec)
+    // 套用是在用户已有的卡上改，不能因为卡本身不规范就整份换成模板；
+    // 缺章节能补就补，剩下的交给 lint 计数显示。
+    const built = ensureLintCleanDesignMD(next, card.meta.name)
+    if (card.meta.isBuiltIn) {
+      const created = this.saveCustomStyle({
+        name: `${card.meta.name} · ${element.name}`,
+        subtitle: `基于 ${card.meta.name}，套用${element.kindTitle}「${element.name}」`,
+        platform: card.meta.platform,
+        sourceName: card.meta.sourceName,
+        sourceURL: card.meta.sourceURL,
+        tags: [...card.meta.tags, element.kindTitle],
+        designMD: built.designMD,
+        lint: built.lint,
+        palette: card.meta.palette
+      })
+      return { card: created, created: true, previousMD: card.designMD }
+    }
+    this.writeStyleMD(slug, built.designMD, built.lint)
+    return { card: this.styles().find((s) => s.meta.slug === slug)!, created: false, previousMD: card.designMD }
   }
 
   deleteStyle(slug: string): string | null {
@@ -326,7 +660,8 @@ export class Store {
           styleName: meta?.styleName ?? '',
           styleSlug: meta?.styleSlug ?? '',
           created: meta?.created,
-          updated
+          updated,
+          ...(typeof meta?.writer === 'string' && meta.writer ? { writer: meta.writer } : {})
         },
         promptText,
         pages,
@@ -338,7 +673,19 @@ export class Store {
     }).sort((a, b) => (b.meta.updated ?? '').localeCompare(a.meta.updated ?? ''))
   }
 
-  createPrototype(input: { title: string; platform: Platform; styleSlug: string; requirement: string; refs?: string[] }): ProtoItem {
+  /**
+   * 新建设计。mixNote 是「风格混搭」的中文说明（stylemix.buildPromptSnippet 生成），
+   * 原样附在 prompt.md 的需求之后；writer 记录谁在写（api / mcp），只在有值时写进 meta.json。
+   */
+  createPrototype(input: {
+    title: string
+    platform: Platform
+    styleSlug: string
+    requirement: string
+    refs?: string[]
+    mixNote?: string
+    writer?: string
+  }): ProtoItem {
     const styles = this.styles()
     const style = styles.find((s) => s.meta.slug === input.styleSlug) ?? styles[0]
     const id = this.uniqueId('prototypes', `${monthDay()}-${sanitize(input.title)}`)
@@ -352,7 +699,8 @@ export class Store {
       styleName: style?.meta.name ?? '未选择',
       styleSlug: style?.meta.slug ?? '',
       created: now,
-      updated: now
+      updated: now,
+      ...(input.writer ? { writer: input.writer } : {})
     }
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
     let prompt = prototypePrompt(id, dir, input, style?.designMD ?? '', style?.meta.slug ?? '')
@@ -675,13 +1023,30 @@ export class Store {
     return { prompt: copyText, item }
   }
 
+  // MARK: 需求文档（docs/ 与 doc-templates/，格式与原生版 DocStore / DocModels 一致）
+
   docs(): DocItem[] {
     return this.dirs('docs').map((id) => {
       const dir = path.join(this.root, 'docs', id)
-      const meta = readJSON<any>(path.join(dir, 'meta.json'))
+      const meta = readJSON<Record<string, unknown>>(path.join(dir, 'meta.json'))
       const docFile = path.join(dir, 'doc.md')
+      const str = (v: unknown): string => typeof v === 'string' ? v : ''
+      const updated = latestIso(str(meta?.updated) || undefined, docFile)
+      const templateName = str(meta?.templateName) || str(meta?.template)
+      const feishuURL = str(meta?.feishuURL)
       return {
-        meta: { id, title: meta?.title ?? id, template: meta?.template ?? meta?.templateName, updated: latestIso(meta?.updated, docFile, dir) },
+        meta: {
+          id,
+          title: str(meta?.title).trim() || id,
+          template: str(meta?.template) || templateName,
+          templateSlug: str(meta?.templateSlug),
+          templateName,
+          protoID: str(meta?.protoID) || null,
+          scope: str(meta?.scope),
+          created: str(meta?.created) || updated,
+          updated,
+          ...(feishuURL ? { feishuURL } : {})
+        },
         docText: readText(docFile),
         promptText: readText(path.join(dir, 'prompt.md'))
       }
@@ -689,40 +1054,68 @@ export class Store {
   }
 
   templates(): TemplateItem[] {
-    return this.dirs('doc-templates').map((slug) => {
+    const out = this.dirs('doc-templates').map((slug) => {
       const dir = path.join(this.root, 'doc-templates', slug)
-      const meta = readJSON<any>(path.join(dir, 'meta.json'))
+      const metaPath = path.join(dir, 'meta.json')
+      const meta = readJSON<Record<string, unknown>>(metaPath)
+      const body = readText(path.join(dir, 'template.md'))
+      const str = (v: unknown): string => typeof v === 'string' ? v : ''
+      const isBuiltIn = docTemplateIsBuiltIn(slug, meta)
+      const summary = str(meta?.summary) || str(meta?.description)
       return {
         slug,
-        name: meta?.name ?? slug,
-        description: meta?.description || meta?.summary || '',
-        body: readText(path.join(dir, 'template.md')),
-        isBuiltIn: meta?.isBuiltIn !== false
+        name: str(meta?.name).trim() || slug,
+        description: summary,
+        summary,
+        source: str(meta?.source) || (isBuiltIn ? '内置' : '外部创建'),
+        body,
+        isBuiltIn,
+        isReady: body.trim().length > 0,
+        updated: latestIso(str(meta?.updated) || undefined, metaPath, path.join(dir, 'template.md'), path.join(dir, 'source.md'))
       }
+    })
+    // 我的模板按更新时间新到旧，内置模板按固定顺序放后面（和原生版 loadTemplates 一致）
+    const rank = (slug: string): number => {
+      const i = BUILTIN_DOC_TEMPLATE_SLUGS.indexOf(slug)
+      return i < 0 ? 99 : i
+    }
+    return out.sort((a, b) => {
+      if (!!a.isBuiltIn !== !!b.isBuiltIn) return a.isBuiltIn ? 1 : -1
+      if (a.isBuiltIn) return rank(a.slug) - rank(b.slug)
+      return (b.updated ?? '').localeCompare(a.updated ?? '')
     })
   }
 
-  createDoc(input: { title: string; templateSlug: string; prototypeId?: string; scope: string }): DocItem {
-    const id = this.uniqueId('docs', `${monthDay()}-${sanitize(input.title)}`)
+  createDoc(input: DocCreateInput): DocItem {
+    const template = this.templates().find((t) => t.slug === input.templateSlug && t.isReady) ?? this.templates().find((t) => t.isReady)
+    if (!template) throw new Error('先选一个模板')
+    const proto = input.prototypeId ? this.prototypes().find((p) => p.meta.id === input.prototypeId) : undefined
+    if (input.prototypeId && !proto) throw new Error('选的设计不存在')
+    const scope = (input.scope ?? '').trim()
+    // 界面只让选已经画好的设计；MCP 允许先把文档框架搭起来，只要有写作范围就不拦
+    if (proto && !proto.hasHTML && !scope) throw new Error('这个设计还没写好，先写好页面再写文档')
+    // 和原生版一样：没选设计也没写范围时拦住，避免生成一份不知道写什么的空文档
+    if (!proto && !scope) throw new Error('选一个设计，或者写一句要写的范围')
+    const rawTitle = (input.title ?? '').trim()
+    const title = sanitizeDocTitle(rawTitle || docTitleFor(scope, proto?.meta.title, template.name))
+    const id = this.uniqueId('docs', `${monthDay()}-${title}`)
     const dir = path.join(this.root, 'docs', id)
     ensureDir(dir)
     const now = isoNow()
-    const template = this.templates().find((t) => t.slug === input.templateSlug)
-    const proto = input.prototypeId ? this.prototypes().find((p) => p.meta.id === input.prototypeId) : undefined
     // 字段与 macOS 原生版 DocMeta 一致（templateSlug、templateName、protoID、scope 必填），template 留给旧版 Windows 读
     const meta = {
       id,
-      title: input.title,
-      templateSlug: template?.slug ?? input.templateSlug ?? '',
-      templateName: template?.name ?? '',
-      template: template?.name ?? '',
+      title,
+      templateSlug: template.slug,
+      templateName: template.name,
+      template: template.name,
       protoID: proto?.meta.id ?? null,
       scope: input.scope ?? '',
       created: now,
       updated: now
     }
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
-    fs.writeFileSync(path.join(dir, 'prompt.md'), docPrompt(this.root, dir, input, template, proto))
+    fs.writeFileSync(path.join(dir, 'prompt.md'), docPrompt({ root: this.root, dir, id, title, scope: input.scope ?? '', template, proto }))
     return this.docs().find((d) => d.meta.id === id)!
   }
 
@@ -749,16 +1142,28 @@ export class Store {
     return out
   }
 
+  /** 写 meta 前补齐原生 DocMeta 必填字段，避免老文档被写坏后原生版读不出 */
+  private docMetaForWrite(dir: string, id: string): Record<string, unknown> {
+    const meta = readJSON<Record<string, unknown>>(path.join(dir, 'meta.json')) ?? {}
+    const str = (v: unknown): string => typeof v === 'string' ? v : ''
+    if (typeof meta.id !== 'string' || !meta.id) meta.id = id
+    if (typeof meta.title !== 'string' || !meta.title.trim()) meta.title = id
+    if (typeof meta.templateSlug !== 'string') meta.templateSlug = ''
+    if (typeof meta.templateName !== 'string') meta.templateName = str(meta.template)
+    if (typeof meta.template !== 'string') meta.template = str(meta.templateName)
+    if (typeof meta.scope !== 'string') meta.scope = ''
+    if (typeof meta.created !== 'string' || !meta.created) meta.created = isoNow()
+    if (typeof meta.updated !== 'string' || !meta.updated) meta.updated = isoNow()
+    return meta
+  }
+
   saveDocContent(id: string, content: string): DocItem {
     const dir = this.resolveSafe(path.join('docs', id))
     if (!dir || !fs.existsSync(dir)) throw new Error('文档不存在')
     fs.writeFileSync(path.join(dir, 'doc.md'), content, 'utf8')
-    const metaPath = path.join(dir, 'meta.json')
-    const meta = readJSON<any>(metaPath)
-    if (meta) {
-      meta.updated = isoNow()
-      fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
-    }
+    const meta = this.docMetaForWrite(dir, id)
+    meta.updated = isoNow()
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
     return this.docs().find((d) => d.meta.id === id)!
   }
 
@@ -767,11 +1172,10 @@ export class Store {
     if (!dir || !fs.existsSync(dir)) throw new Error('文档不存在')
     const trimmed = title.trim()
     if (!trimmed) throw new Error('标题不能为空')
-    const metaPath = path.join(dir, 'meta.json')
-    const meta = readJSON<any>(metaPath) || { id }
+    const meta = this.docMetaForWrite(dir, id)
     meta.title = trimmed
     meta.updated = isoNow()
-    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
     return this.docs().find((d) => d.meta.id === id)!
   }
 
@@ -781,6 +1185,67 @@ export class Store {
     return this.stageDelete(dir)
   }
 
+  /** 推送成功后把飞书文档地址写回 meta.json（和原生版 DocStore.updateDocMeta 一致） */
+  setDocFeishuURL(id: string, url: string | null): DocItem | null {
+    const dir = this.resolveSafe(path.join('docs', id))
+    if (!dir || !fs.existsSync(dir)) return null
+    const meta = this.docMetaForWrite(dir, id)
+    const clean = (url ?? '').trim()
+    if (clean) meta.feishuURL = clean
+    else delete meta.feishuURL
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    return this.docs().find((d) => d.meta.id === id) ?? null
+  }
+
+  /** 截图或粘贴的图片存进文档目录的 assets/，返回相对路径（编辑器里写进 Markdown 的就是这个） */
+  addDocImage(id: string, dataUrl: string, name?: string): string {
+    const dir = this.resolveSafe(path.join('docs', id))
+    if (!dir || !fs.existsSync(dir)) throw new Error('文档不存在')
+    const m = /^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\s]+)$/i.exec(String(dataUrl ?? ''))
+    if (!m) throw new Error('只支持 PNG、JPG、WebP、GIF 图片')
+    const ext = m[1].toLowerCase().replace('jpeg', 'jpg')
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, '').replace('T', '-')
+    const base = sanitize(String(name ?? '').replace(/\.[^.]+$/, '')).replace(/^未命名$/, '')
+    const file = `${base ? `${base}-` : ''}shot-${stamp}.${ext}`
+    const assets = path.join(dir, 'assets')
+    ensureDir(assets)
+    fs.writeFileSync(path.join(assets, file), Buffer.from(m[2].replace(/\s+/g, ''), 'base64'))
+    return `assets/${file}`
+  }
+
+  /** docs/.tree.json：文档 id -> 上级 id 与同级顺序，和原生版 DocTreeStore 共用 */
+  docTree(): DocTreeMap {
+    const raw = readJSON<Record<string, unknown>>(path.join(this.root, 'docs', '.tree.json'))
+    const valid = new Set(this.dirs('docs'))
+    const out: DocTreeMap = {}
+    for (const id of Object.keys(raw ?? {}).sort()) {
+      const node = raw?.[id]
+      if (!valid.has(id) || !node || typeof node !== 'object' || Array.isArray(node)) continue
+      const rec = node as Record<string, unknown>
+      const order = Number(rec.order)
+      if (!Number.isFinite(order)) continue
+      const parent = typeof rec.parent === 'string' && valid.has(rec.parent) && rec.parent !== id ? rec.parent : null
+      out[id] = parent ? { parent, order } : { order }
+    }
+    return out
+  }
+
+  saveDocTree(tree: DocTreeMap): DocTreeMap {
+    const valid = new Set(this.dirs('docs'))
+    const out: DocTreeMap = {}
+    for (const id of Object.keys(tree ?? {}).sort()) {
+      const node = tree[id]
+      if (!valid.has(id) || !node || !Number.isFinite(Number(node.order))) continue
+      const parent = typeof node.parent === 'string' && valid.has(node.parent) && node.parent !== id ? node.parent : null
+      out[id] = parent ? { parent, order: Number(node.order) } : { order: Number(node.order) }
+    }
+    const file = path.join(this.root, 'docs', '.tree.json')
+    ensureDir(path.dirname(file))
+    fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n')
+    return out
+  }
+
+  /** 手写模板：直接写 template.md，并补全 meta.json（和原生版 DocStore.saveTemplate 的文件结构一致） */
   createTemplate(input: { name: string; description: string; body: string }): TemplateItem {
     const name = input.name.trim()
     if (!name) throw new Error('请填写模板名称')
@@ -801,34 +1266,177 @@ export class Store {
     return this.templates().find((t) => t.slug === slug)!
   }
 
+  /**
+   * 从素材新建模板：素材写进 source.md，template.md 先留空，等 Agent 提取（和原生版 createTemplateSlot 一致）。
+   * 不需要 AI Key，复制提示词给 Agent 即可。
+   */
+  createTemplateSlot(input: TemplateSlotInput): TemplateItem {
+    const kind = input.kind === 'link' || input.kind === 'file' ? input.kind : 'text'
+    const value = String(input.value ?? '').trim()
+    if (!value) throw new Error('先粘贴文档内容、链接，或选一个文件')
+    const name = sanitizeDocTitle(String(input.name ?? '').trim() || '新模板')
+    const slug = this.uniqueSlug('doc-templates', `${monthDay()}-${name}`)
+    const dir = path.join(this.root, 'doc-templates', slug)
+    ensureDir(dir)
+    const now = isoNow()
+    const label = kind === 'link' ? value : kind === 'file' ? path.basename(value) : '粘贴的文章'
+    const record = kind === 'link' ? `来源链接：${value}\n` : kind === 'file' ? `来源文件：${value}\n` : value
+    const meta = { slug, name, summary: '', isBuiltIn: false, source: label, updated: now }
+    fs.writeFileSync(path.join(dir, 'source.md'), record, 'utf8')
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    return this.templates().find((t) => t.slug === slug)!
+  }
+
+  /** 保存自定义模板：可以只改名称、说明，也可以改正文；内置模板不允许改 */
+  saveTemplate(slug: string, patch: { name?: string; summary?: string; body?: string }): TemplateItem {
+    const current = this.templates().find((t) => t.slug === slug)
+    if (!current) throw new Error('模板不存在')
+    if (current.isBuiltIn) throw new Error('内置模板只读，先复制一份再改')
+    const dir = path.join(this.root, 'doc-templates', slug)
+    const metaPath = path.join(dir, 'meta.json')
+    const meta = readJSON<Record<string, unknown>>(metaPath) ?? { slug, name: current.name }
+    if (typeof meta.slug !== 'string' || !meta.slug) meta.slug = slug
+    if (typeof meta.name !== 'string' || !meta.name) meta.name = current.name
+    if (typeof meta.summary !== 'string') meta.summary = typeof meta.description === 'string' ? meta.description : ''
+    if (typeof meta.source !== 'string') meta.source = '自定义'
+    const name = patch.name?.trim()
+    if (name) meta.name = name
+    if (patch.summary !== undefined) meta.summary = patch.summary.trim()
+    meta.isBuiltIn = false
+    meta.updated = isoNow()
+    if (patch.body !== undefined && patch.body.trim()) fs.writeFileSync(path.join(dir, 'template.md'), patch.body, 'utf8')
+    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2))
+    return this.templates().find((t) => t.slug === slug)!
+  }
+
+  /** 复制一份：内置也变成可编辑的自定义模板（和原生版 duplicateTemplate 一致） */
+  duplicateTemplate(slug: string): TemplateItem {
+    const src = this.templates().find((t) => t.slug === slug)
+    if (!src) throw new Error('模板不存在')
+    const name = `${src.name} 副本`
+    const copySlug = this.uniqueSlug('doc-templates', `${monthDay()}-${sanitize(name)}`)
+    const dir = path.join(this.root, 'doc-templates', copySlug)
+    ensureDir(dir)
+    const meta = {
+      slug: copySlug,
+      name,
+      summary: src.summary ?? src.description,
+      isBuiltIn: false,
+      source: `复制自「${src.name}」`,
+      updated: isoNow()
+    }
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2))
+    if (src.body.trim()) fs.writeFileSync(path.join(dir, 'template.md'), src.body, 'utf8')
+    const sourceFile = path.join(this.root, 'doc-templates', slug, 'source.md')
+    if (fs.existsSync(sourceFile)) fs.copyFileSync(sourceFile, path.join(dir, 'source.md'))
+    return this.templates().find((t) => t.slug === copySlug)!
+  }
+
+  /** 等 Agent 提取模板时复制的提示词（本地拼好，不需要 AI Key） */
+  templatePrompt(slug: string): string {
+    const item = this.templates().find((t) => t.slug === slug)
+    if (!item) throw new Error('模板不存在')
+    const dir = path.join(this.root, 'doc-templates', slug)
+    const src = readText(path.join(dir, 'source.md'))
+    let material: string
+    if (src.startsWith('来源链接：')) {
+      const url = src.slice('来源链接：'.length).trim()
+      material = `素材是这个网页：${url}。请打开读取正文（需要登录时用浏览器工具），原始链接也记在 \`${path.join(dir, 'source.md')}\`。`
+    } else if (src.startsWith('来源文件：')) {
+      const file = src.slice('来源文件：'.length).trim()
+      material = `素材是这个文件：\`${file}\`，请完整阅读（PDF、Word 等格式用合适的工具读取）。`
+    } else {
+      material = `素材已保存在 \`${path.join(dir, 'source.md')}\`，请完整阅读。`
+    }
+    return `请帮我从一份需求文档素材里提取出可以复用的文档模板，写回 SpaceDesign。
+
+${material}
+
+要求：
+${DOC_TEMPLATE_RULES}
+
+写完后保存两个文件：
+1. 模板正文写到 \`${path.join(dir, 'template.md')}\`
+2. 更新 \`${path.join(dir, 'meta.json')}\`：把 name 改成简短的模板名（如「后台功能 PRD」），summary 写一句话说明适合写什么，其他字段不动
+
+保存后 SpaceDesign 会自动显示这个模板。`
+  }
+
   deleteTemplate(slug: string): string | null {
     const dir = this.resolveSafe(path.join('doc-templates', slug))
     if (!dir || !fs.existsSync(dir)) return null
-    const meta = readJSON<any>(path.join(dir, 'meta.json'))
-    if (meta?.isBuiltIn) throw new Error('内置模板不支持删除')
+    if (this.templates().find((t) => t.slug === slug)?.isBuiltIn) throw new Error('内置模板不支持删除')
     return this.stageDelete(dir)
   }
 
+  /**
+   * 元素库：seed 内置元素 + 远端已下载元素（remote-catalog/elements/<slug>）。
+   * 远端同 slug 覆盖 seed，新增追加，整体按 updatedAt 新到旧排。
+   */
   elements(): ElementItem[] {
-    const slugs = this.dirs(path.join('library', 'elements'))
-    return slugs.map((slug) => {
-      const kind = slug.split('-')[0]
-      const dir = path.join(this.root, 'library', 'elements', slug)
-      const md = readText(path.join(dir, 'ELEMENT.md'))
-      const heading = md.match(/# 设计元素：([^（(\n]+)/)?.[1]?.trim() ?? slug
-      const summary = firstParagraph(md)
-      const colors = [...md.matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]).filter((c, i, a) => a.indexOf(c) === i).slice(0, 6)
-      return {
-        slug,
-        kind,
-        kindTitle: KIND_TITLES[kind] ?? '元素',
-        name: heading,
-        summary,
-        colors,
-        elementMD: md,
-        previewUrl: this.fileUrl(`library/elements/${slug}/preview.html`)
-      }
-    })
+    const retired = this.catalog.retiredElementSlugs()
+    const seedIndex = readJSON<CatalogElementIndex>(path.join(this.root, 'library', 'elements.json'))
+    const remoteIndex = this.catalog.elementIndex()
+    const order = new Map<string, number>()
+    const updated = new Map<string, string>()
+    for (const [i, entry] of (seedIndex?.elements ?? []).entries()) {
+      order.set(entry.slug, i)
+      updated.set(entry.slug, entry.updatedAt)
+    }
+    for (const [i, entry] of (remoteIndex?.elements ?? []).entries()) {
+      if (!order.has(entry.slug)) order.set(entry.slug, 100000 + i)
+      updated.set(entry.slug, entry.updatedAt)
+    }
+    const remoteSlugs = new Set((remoteIndex?.elements ?? []).map((e) => e.slug))
+    const merged = new Map<string, { item: ElementItem; updatedAt: string; rank: number }>()
+    const consider = (slug: string, dir: string, prefix: string, isRemote: boolean): void => {
+      if (!slug || retired.has(slug)) return
+      if (isRemote && remoteIndex && !remoteSlugs.has(slug)) return
+      const item = this.readElementDir(slug, dir, prefix)
+      if (!item) return
+      merged.set(slug, {
+        item,
+        updatedAt: updated.get(slug) ?? '',
+        rank: order.get(slug) ?? 999999
+      })
+    }
+    for (const slug of this.dirs(path.join('library', 'elements'))) {
+      consider(slug, path.join(this.root, 'library', 'elements', slug), `library/elements/${slug}`, false)
+    }
+    for (const slug of this.dirs(path.join('remote-catalog', 'elements'))) {
+      consider(slug, path.join(this.root, 'remote-catalog', 'elements', slug), `remote-catalog/elements/${slug}`, true)
+    }
+    return [...merged.values()]
+      .sort((a, b) => {
+        const byTime = (b.updatedAt || '').localeCompare(a.updatedAt || '')
+        if (byTime !== 0) return byTime
+        if (a.rank !== b.rank) return a.rank - b.rank
+        return a.item.slug.localeCompare(b.item.slug)
+      })
+      .map((entry) => entry.item)
+  }
+
+  private readElementDir(slug: string, dir: string, prefix: string): ElementItem | null {
+    const md = readText(path.join(dir, 'ELEMENT.md'))
+    if (!md.trim()) return null
+    // 名字本身可能带括号，例如「命令面板（⌘K）（组件）」，取最后一组 kind 标题
+    const headingMatch = md.match(/^# 设计元素：(.+)（(配色|字体|图标|动效|组件)）$/m)
+    const heading = headingMatch?.[1]?.trim() ?? slug
+    const title = headingMatch?.[2]
+    const prefixKind = slug.split('-')[0]
+    const kind = KIND_TITLES[prefixKind] ? prefixKind : (title ? KIND_BY_TITLE[title] : undefined) ?? prefixKind
+    const summary = firstParagraph(md)
+    const colors = [...md.matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]).filter((c, i, a) => a.indexOf(c) === i).slice(0, 6)
+    return {
+      slug,
+      kind,
+      kindTitle: KIND_TITLES[kind] ?? '元素',
+      name: heading,
+      summary,
+      colors,
+      elementMD: md,
+      previewUrl: this.fileUrl(`${prefix}/preview.html`)
+    }
   }
 
   inspirations(): InspirationItem[] {
@@ -864,24 +1472,11 @@ export class Store {
     return next
   }
 
+  /** 灵感 feed：优先用远端同步下来的缓存，缓存缺失时退回 seed；媒体地址统一到主域名 */
   feed(): { items: FeedItem[]; updatedAt?: string } {
-    const feed = readJSON<any>(path.join(this.root, 'inspiration-feed', 'feed.json'))
-    if (!feed) return { items: [] }
-    const base = feed.mediaBaseUrl ?? ''
-    const items = (feed.items ?? []).map((it: any) => ({
-      id: it.id ?? it.slug,
-      title: it.title ?? '',
-      category: it.category ?? 'Motion',
-      creatorName: it.creatorName ?? '',
-      creatorAvatar: it.creatorAvatar ? absoluteMedia(base, it.creatorAvatar) : undefined,
-      sourceUrl: it.sourceUrl ?? '',
-      isVideo: !!it.isVideo,
-      posterUrl: absoluteMedia(base, it.posterUrl ?? it.poster),
-      videoUrl: it.videoUrl ? absoluteMedia(base, it.videoUrl) : undefined,
-      aspectW: it.aspectW ?? 16,
-      aspectH: it.aspectH ?? 10
-    }))
-    return { items, updatedAt: feed.updatedAt }
+    const cached = feedItemsFromCache(path.join(this.root, 'inspiration-feed', 'feed.json'))
+    if (cached.items.length > 0) return cached
+    return feedItemsFromCache(path.join(this.seedDir, 'inspiration-feed', 'feed.json'))
   }
 
   stars(): StarsCache {
@@ -934,55 +1529,41 @@ function sanitizeSlug(raw: string): string {
     .slice(0, 28)
 }
 
-function buildExtractedDesignMD(input: {
-  name: string
-  sourceUrl?: string
-  platform: Platform
-  primary: string
-  bg: string
-  surface: string
-  text: string
-  textSecondary: string
-  border: string
-  fonts: string[]
-  radii: string[]
-  palette: string[]
-  note?: string
-}): string {
-  const fontMain = input.fonts[0] || 'system-ui, sans-serif'
-  const radiusMd = input.radii[0] || '10px'
-  return `---
-name: ${JSON.stringify(input.name)}
-platform: ${input.platform}
-colors:
-  primary: ${JSON.stringify(input.primary)}
-  primaryText: "#FFFFFF"
-  background: ${JSON.stringify(input.bg)}
-  surface: ${JSON.stringify(input.surface)}
-  text: ${JSON.stringify(input.text)}
-  textSecondary: ${JSON.stringify(input.textSecondary)}
-  border: ${JSON.stringify(input.border)}
-typography:
-  body:
-    fontFamily: ${JSON.stringify(fontMain)}
-    fontSize: "14px"
-rounded:
-  md: ${JSON.stringify(radiusMd)}
----
+/** 截图像素采样：nativeImage 解出的位图是预乘 BGRA（Linux 可能 RGBA），通道顺序先实测再转换 */
+let bitmapChannelOrder: 'rgba' | 'bgra' | null = null
 
-# ${input.name}
+function detectBitmapChannelOrder(): 'rgba' | 'bgra' {
+  if (bitmapChannelOrder) return bitmapChannelOrder
+  // 1×1 不透明纯红 PNG：红通道落在哪个字节，位图就是哪种顺序，不靠猜平台
+  const redPixel =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC'
+  try {
+    const probe = nativeImage.createFromDataURL(redPixel).toBitmap()
+    bitmapChannelOrder = probe.length >= 3 && probe[0] === 255 ? 'rgba' : 'bgra'
+  } catch {
+    bitmapChannelOrder = 'bgra'
+  }
+  return bitmapChannelOrder
+}
 
-${input.sourceUrl ? `- 来源网址：${input.sourceUrl}\n` : ''}- 目标平台：${PLATFORM_SPEC[input.platform]}
-- 主色板：${input.palette.join(' / ')}
-- 字体族：${input.fonts.join(', ')}
-- 圆角：${input.radii.join(', ')}
-
-${input.note ? `## 补充说明\n\n${input.note}\n\n` : ''}## 视觉与组件约束
-
-- 画布底色使用 \`${input.bg}\`，卡片与面板使用 \`${input.surface}\`，描边使用 1px \`${input.border}\`。
-- 主要强调色与主按钮使用 \`${input.primary}\`，正文使用 \`${input.text}\`，次要说明文字使用 \`${input.textSecondary}\`。
-- 保持信息层级清晰克制，不使用多余渐变、重阴影或 Emoji。
-`
+/** 把截图 data URL 解成 RGBA 像素；解不开返回 null，调用方退回占位色板 */
+function decodeShotBitmap(dataUrl: string): { width: number; height: number; pixels: Uint8Array } | null {
+  try {
+    const image = nativeImage.createFromDataURL(dataUrl)
+    if (image.isEmpty()) return null
+    const size = image.getSize()
+    if (!size.width || !size.height) return null
+    const bitmap = image.toBitmap()
+    const pixelCount = size.width * size.height
+    if (bitmap.length < pixelCount * 4) return null
+    return {
+      width: size.width,
+      height: size.height,
+      pixels: bitmapToRgba(bitmap, pixelCount, detectBitmapChannelOrder())
+    }
+  } catch {
+    return null
+  }
 }
 
 /** 和 macOS 原生版 JSONEncoder .iso8601 一样的时间格式：不带毫秒，否则原生版解码失败 */
@@ -1010,10 +1591,17 @@ async function fetchStars(repo: string): Promise<{ stars: number | null; limited
   }
 }
 
-function absoluteMedia(base: string, raw?: string): string {
-  if (!raw) return ''
-  if (/^https?:/.test(raw)) return raw
-  return base.replace(/\/$/, '') + '/' + raw.replace(/^\//, '')
+/** 从 DESIGN.md 的 colors YAML 里取主色板；没有 front matter 时退回正文里前几个色值 */
+function extractPaletteFromDesignMD(md: string): string[] {
+  const front = md.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ''
+  const colorsBlock = front.match(/(?:^|\r?\n)colors:\s*\r?\n((?:[ \t]+.*(?:\r?\n|$))+)/)?.[1] ?? ''
+  const out: string[] = []
+  for (const key of ['primary', 'background', 'surface', 'text']) {
+    const m = colorsBlock.match(new RegExp(`^\\s*${key}:\\s*["']?(#[0-9a-fA-F]{3,8})`, 'm'))
+    if (m) out.push(m[1])
+  }
+  if (out.length > 0) return [...new Set(out)]
+  return [...md.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0]).filter((c, i, a) => a.indexOf(c) === i).slice(0, 4)
 }
 
 function monthDay(): string {
@@ -1040,6 +1628,47 @@ function sanitize(title: string): string {
     .slice(0, 18)
   if (!clean) return '未命名'
   if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(clean)) clean += '-item'
+  return clean
+}
+
+// MARK: 需求文档命名与模板判定（和原生版 DocStore / DocModels 一致）
+
+/** 内置文档模板的 slug：只有 meta 缺 isBuiltIn 且 slug 命中这里，才算内置 */
+export const BUILTIN_DOC_TEMPLATE_SLUGS = ['prd-standard', 'one-pager', 'iteration-change', 'tracking-spec']
+
+function docTemplateIsBuiltIn(slug: string, meta: Record<string, unknown> | null): boolean {
+  if (meta && typeof meta.isBuiltIn === 'boolean') return meta.isBuiltIn
+  return BUILTIN_DOC_TEMPLATE_SLUGS.includes(slug)
+}
+
+/** 文档名用的短标题：照搬原生版 ProtoStore.summarizeTitle 的口语开头、分句和 16 字规则 */
+export function summarizeDocTitle(raw: string): string {
+  const firstLine = raw.split(/\r?\n/).find((line) => line.trim().length > 0) ?? ''
+  let trimmed = firstLine.replace(/#/g, '').trim()
+  for (const prefix of ['请帮我', '帮我', '我想要', '我想', '我要', '需要', '做一个', '做个', '设计一个', '设计个', '画一个', '画个', '生成一个', '一个']) {
+    if (trimmed.startsWith(prefix)) trimmed = trimmed.slice(prefix.length).trim()
+  }
+  const cut = [...trimmed].findIndex((ch) => /[\uFF1A:,\uFF0C\u3002.;\uFF1B\uFF08(]/.test(ch))
+  if (cut >= 2) trimmed = [...trimmed].slice(0, cut).join('')
+  const short = [...trimmed].slice(0, 16).join('').replace(/[\uFF1A:,\uFF0C\u3002.;\uFF1B\u3001 ]+$/g, '')
+  return short || '新文档'
+}
+
+function docTitleFor(scope: string, protoTitle: string | undefined, templateName: string | undefined): string {
+  const s = scope.trim()
+  if (s) return summarizeDocTitle(s)
+  if (protoTitle) return `${protoTitle} ${templateName ?? ''}`.trim()
+  return templateName?.trim() || '新文档'
+}
+
+function sanitizeDocTitle(title: string): string {
+  const clean = String(title ?? '')
+    .trim()
+    .replace(/[\\/:*?"<>|\x00-\x1f]/g, '')
+    .replace(/[. ]+$/g, '')
+    .slice(0, 24)
+  if (!clean) return '未命名文档'
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(clean)) return `${clean}-doc`
   return clean
 }
 
@@ -1103,8 +1732,9 @@ const PLATFORM_SPEC: Record<Platform, string> = {
   app: '原生 APP 视口，基准 393×852，含状态栏与底部安全区'
 }
 
-function prototypePrompt(id: string, dir: string, input: { title: string; platform: Platform; styleSlug: string; requirement: string }, designMD: string, styleSlug: string): string {
+function prototypePrompt(id: string, dir: string, input: { title: string; platform: Platform; styleSlug: string; requirement: string; mixNote?: string }, designMD: string, styleSlug: string): string {
   const outFile = path.join(dir, 'index.html')
+  const mixNote = (input.mixNote ?? '').trim()
   return `# ${input.title}
 
 - 编号：\`${id}\`
@@ -1115,6 +1745,7 @@ function prototypePrompt(id: string, dir: string, input: { title: string; platfo
 ## 初始需求
 
 ${input.requirement.trim() || '（未填写，按标题做一版）'}
+${mixNote ? '\n' + mixNote : ''}
 
 ## 给 Agent 的说明
 
@@ -1128,26 +1759,54 @@ ${designMD}
 `
 }
 
-function docPrompt(root: string, dir: string, input: { title: string; templateSlug: string; prototypeId?: string; scope: string }, template?: TemplateItem, proto?: ProtoItem): string {
-  const outFile = path.join(dir, 'doc.md')
-  const protoDir = proto ? path.join(root, 'prototypes', proto.meta.id) : ''
+/** 写文档的统一要求，Agent 和「用 Key 生成」两条路共用（照搬原生版 DocGenerator.writingRules） */
+export const DOC_WRITING_RULES = `- 用中文写，按模板的标题结构输出，模板里「> 填写说明：」开头的引用块和 {占位符} 写完后删掉
+- 只写能从原型和需求里确认的内容；拿不准的写进「待确认问题」，不要编造数据和时间
+- 交互规则对照原型里的真实区块、按钮和文案写，字段名和按钮文字跟原型保持一致
+- 多用表格和列表，句子短；不用破折号，不用 emoji，不用「不是 X，是 Y」句式`
+
+/** 从素材提取模板的统一要求（照搬原生版 DocGenerator.templateRules） */
+export const DOC_TEMPLATE_RULES = `- 输出一份 Markdown 模板：一级标题是 \`# {需求名称}\`，下面用二级、三级标题搭出文档骨架
+- 每一节下面放一个「> 填写说明：」开头的引用块，用一两句话说清楚这一节写什么、怎么写
+- 素材里固定的表格（文档信息、改动清单、事件表等）保留表头，内容留空
+- 去掉素材里具体业务的内容，只保留结构和写法；不用破折号，不用 emoji`
+
+function docPrompt(input: {
+  root: string
+  dir: string
+  id: string
+  title: string
+  scope: string
+  template?: TemplateItem
+  proto?: ProtoItem
+}): string {
+  const outFile = path.join(input.dir, 'doc.md')
+  const protoDir = input.proto ? path.join(input.root, 'prototypes', input.proto.meta.id) : ''
+  const scope = input.scope.trim()
   return `# ${input.title}
 
-- 模板：${template?.name ?? input.templateSlug}
-- 关联原型：${proto?.meta.id ?? '未关联'}
-- 写作范围：${input.scope.trim() || '按原型与模板写全篇'}
+- 编号：\`${input.id}\`
+- 模板：${input.template?.name ?? '未选择'}（\`${path.join(input.root, 'doc-templates', input.template?.slug ?? '', 'template.md')}\`）
+- 设计：${input.proto ? `${input.proto.meta.title}（\`${path.join(protoDir, 'index.html')}\`）` : '未选择'}
+- 写作范围：${scope || '未填写，按设计新增的内容写。'}
 - 输出路径：\`${outFile}\`
 
 ## 给 Agent 的说明
 
-按下面的模板结构写一份需求文档，保存到 \`${outFile}\`。写之前先看原型的需求与修改记录：
+按模板写一份需求文档，保存到 \`${outFile}\`，第一行是 \`# ${input.title}\`。
 
-${proto ? `- 原型提示词：\`${path.join(protoDir, 'prompt.md')}\`\n- 原型文件：\`${path.join(protoDir, 'index.html')}\`` : '- 无关联原型，按写作范围写'}
+写作要求：
+${DOC_WRITING_RULES}
 
-模板：
+${input.proto
+    ? `写之前先读设计的需求与修改记录，按页面里真实出现的区块、按钮和文案写：
+- 需求与修改记录：\`${path.join(protoDir, 'prompt.md')}\`
+- 页面：\`${path.join(protoDir, 'index.html')}\``
+    : '没有关联设计，按写作范围写，拿不准的列进「待确认问题」。'}
 
+模板结构（章节标题和表格照这个来，填写说明引用块和占位符删掉）：
 \`\`\`markdown
-${template?.body ?? ''}
+${input.template?.body ?? ''}
 \`\`\`
 `
 }
