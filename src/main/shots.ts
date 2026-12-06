@@ -14,18 +14,27 @@ interface ShotJob {
 export class StyleShots {
   private dir: string
   private queue: ShotJob[] = []
+  private inFlight = new Map<string, Promise<string | null>>()
+  private windows = new Set<BrowserWindow>()
   private active = 0
+  private closed = false
   private static readonly CONCURRENCY = 2
+  private static readonly LOAD_TIMEOUT_MS = 10000
 
   constructor(private root: string) {
     this.dir = path.join(root, '.cache', 'style-shots')
   }
 
   shot(slug: string, previewFile: string, platform: string): Promise<string | null> {
+    if (this.closed) return Promise.resolve(null)
     const cached = path.join(this.dir, `${slug}.jpg`)
     if (fs.existsSync(cached)) return Promise.resolve(this.url(slug))
     if (!fs.existsSync(previewFile)) return Promise.resolve(null)
-    return new Promise((resolve) => {
+
+    const existing = this.inFlight.get(slug)
+    if (existing) return existing
+
+    const promise = new Promise<string | null>((resolve) => {
       const mobile = platform !== 'web'
       this.queue.push({
         slug,
@@ -35,7 +44,23 @@ export class StyleShots {
         resolve
       })
       void this.pump()
+    }).finally(() => {
+      this.inFlight.delete(slug)
     })
+
+    this.inFlight.set(slug, promise)
+    return promise
+  }
+
+  destroyAll(): void {
+    this.closed = true
+    while (this.queue.length > 0) {
+      this.queue.shift()?.resolve(null)
+    }
+    for (const win of this.windows) {
+      if (!win.isDestroyed()) win.destroy()
+    }
+    this.windows.clear()
   }
 
   private url(slug: string): string {
@@ -43,31 +68,56 @@ export class StyleShots {
   }
 
   private async pump(): Promise<void> {
-    while (this.active < StyleShots.CONCURRENCY && this.queue.length > 0) {
+    while (!this.closed && this.active < StyleShots.CONCURRENCY && this.queue.length > 0) {
       const job = this.queue.shift()!
       this.active++
       void this.capture(job)
         .catch(() => job.resolve(null))
-        .finally(() => { this.active--; void this.pump() })
+        .finally(() => {
+          this.active--
+          void this.pump()
+        })
     }
   }
 
   private async capture(job: ShotJob): Promise<void> {
+    if (this.closed) {
+      job.resolve(null)
+      return
+    }
     const win = new BrowserWindow({
       show: false,
       width: job.width,
       height: job.height,
       webPreferences: { offscreen: true, sandbox: true, contextIsolation: true }
     })
+    this.windows.add(win)
     try {
-      await win.loadFile(job.file)
-      await new Promise((resolve) => setTimeout(resolve, 450))
+      await Promise.race([
+        win.loadFile(job.file),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('shot timeout')), StyleShots.LOAD_TIMEOUT_MS)
+        )
+      ])
+      if (this.closed || win.isDestroyed()) {
+        job.resolve(null)
+        return
+      }
+      await new Promise((resolve) => setTimeout(resolve, 420))
+      if (this.closed || win.isDestroyed()) {
+        job.resolve(null)
+        return
+      }
       const image = await win.webContents.capturePage()
       const jpeg = image.toJPEG(82)
       fs.mkdirSync(this.dir, { recursive: true })
-      fs.writeFileSync(path.join(this.dir, `${job.slug}.jpg`), jpeg)
+      const finalPath = path.join(this.dir, `${job.slug}.jpg`)
+      const tmpPath = `${finalPath}.${process.pid}.${Date.now()}.tmp`
+      fs.writeFileSync(tmpPath, jpeg)
+      fs.renameSync(tmpPath, finalPath)
       job.resolve(this.url(job.slug))
     } finally {
+      this.windows.delete(win)
       if (!win.isDestroyed()) win.destroy()
     }
   }

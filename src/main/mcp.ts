@@ -89,6 +89,28 @@ export function startMcpServer(store: Store): void {
         properties: { query: { type: 'string' }, category: { type: 'string' } },
         additionalProperties: false
       }
+    },
+    {
+      name: 'list_elements',
+      description: '列出内置设计元素（组件、动效、图标、配色、字体），可按类型或关键词过滤。',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['comp', 'motion', 'icon', 'palette', 'font'] },
+          query: { type: 'string' }
+        },
+        additionalProperties: false
+      }
+    },
+    {
+      name: 'get_element',
+      description: '读取一个设计元素的完整 ELEMENT.md 规范与源码。',
+      inputSchema: {
+        type: 'object',
+        properties: { slug: { type: 'string' } },
+        required: ['slug'],
+        additionalProperties: false
+      }
     }
   ]
 
@@ -173,21 +195,43 @@ export function startMcpServer(store: Store): void {
         return tools.filter((t) => (!category || t.category === category) &&
           (!q || `${t.name} ${t.summary} ${t.url}`.toLowerCase().includes(q)))
       }
+      case 'list_elements': {
+        const q = String(args?.query ?? '').toLowerCase()
+        const kind = args?.kind
+        return store.elements()
+          .filter((e) => (!kind || e.kind === kind) && (!q || `${e.name} ${e.summary} ${e.slug}`.toLowerCase().includes(q)))
+          .map((e) => ({ slug: e.slug, kind: e.kind, kindTitle: e.kindTitle, name: e.name, summary: e.summary }))
+      }
+      case 'get_element': {
+        const el = store.elements().find((e) => e.slug === args?.slug)
+        if (!el) throw new Error(`没有这个设计元素：${args?.slug}`)
+        return {
+          slug: el.slug,
+          kind: el.kind,
+          name: el.name,
+          elementMD: el.elementMD,
+          dir: path.join(store.root, 'library', 'elements', el.slug)
+        }
+      }
       default:
         throw new Error(`未知工具：${name}`)
     }
   }
 
   function handle(request: RpcRequest): void {
+    const isNotification = request.id === undefined
     if (request.method === 'initialize') {
+      const clientVer = typeof request.params?.protocolVersion === 'string'
+        ? request.params.protocolVersion
+        : '2025-06-18'
       reply(request.id, {
-        protocolVersion: '2025-06-18',
+        protocolVersion: clientVer,
         capabilities: { tools: {} },
         serverInfo: { name: 'spacedesign', version: app.getVersion() }
       })
       return
     }
-    if (request.method === 'notifications/initialized') return
+    if (request.method === 'notifications/initialized' || isNotification) return
     if (request.method === 'ping') { reply(request.id, {}); return }
     if (request.method === 'tools/list') { reply(request.id, { tools: toolsList }); return }
     if (request.method === 'tools/call') {
@@ -208,20 +252,25 @@ export function startMcpServer(store: Store): void {
     fail(request.id ?? null, -32601, `不支持的方法：${request.method}`)
   }
 
+  function processLine(line: string): void {
+    if (!line.trim()) return
+    try {
+      handle(JSON.parse(line))
+    } catch (error) {
+      process.stderr.write(`bad request: ${String(error)}\n`)
+    }
+  }
+
   let buffer = ''
   process.stdin.setEncoding('utf8')
   process.stdin.on('data', (chunk: string) => {
     buffer += chunk
     const lines = buffer.split('\n')
     buffer = lines.pop() ?? ''
-    for (const line of lines) {
-      if (!line.trim()) continue
-      try {
-        handle(JSON.parse(line))
-      } catch (error) {
-        process.stderr.write(`bad request: ${String(error)}\n`)
-      }
-    }
+    for (const line of lines) processLine(line)
   })
-  process.stdin.on('end', () => app.quit())
+  process.stdin.on('end', () => {
+    if (buffer.trim()) processLine(buffer)
+    app.quit()
+  })
 }

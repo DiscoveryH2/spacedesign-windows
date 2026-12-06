@@ -2,9 +2,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { fileURLToPath } from 'node:url'
 
 const src = process.env.SD_SEED_SOURCE || path.join(os.homedir(), 'Documents', 'SpaceDesign')
-const here = path.dirname(new URL(import.meta.url).pathname)
+const here = path.dirname(fileURLToPath(import.meta.url))
 const out = path.join(here, '..', 'resources', 'seed')
 
 function ensure(dir) { fs.mkdirSync(dir, { recursive: true }) }
@@ -47,8 +48,12 @@ for (const slug of fs.readdirSync(path.join(src, 'library', 'inspirations'))) {
 for (const slug of fs.readdirSync(path.join(src, 'doc-templates'))) {
   const dir = path.join(src, 'doc-templates', slug)
   if (!fs.statSync(dir).isDirectory()) continue
+  const metaPath = path.join(dir, 'meta.json')
+  if (!fs.existsSync(metaPath)) continue
+  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
+  if (!meta.isBuiltIn) continue
   const dest = path.join(out, 'doc-templates', slug)
-  const ok = copy(path.join(dir, 'template.md'), dest) & copy(path.join(dir, 'meta.json'), dest)
+  const ok = copy(path.join(dir, 'template.md'), dest) & copy(metaPath, dest)
   if (ok) counts.templates++
 }
 

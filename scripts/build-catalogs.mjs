@@ -39,19 +39,11 @@ const skillCategories = {
 }
 
 const toolCategories = {
-  interface: { title: '界面设计', note: '从画布到可发布网站，产品设计的起点', symbol: 'window' },
-  components: { title: '组件库', note: '复制进项目就能改的界面模块', symbol: 'stack' },
-  icons: { title: '图标库', note: '统一风格的图标，按需取用', symbol: 'star' },
-  motion: { title: '动效设计', note: '做能上线的动效，而不是静态稿', symbol: 'play' },
-  type: { title: '字体排印', note: '找字体，也看字体在真实项目里的样子', symbol: 'text' },
-  craft: { title: '细节打磨', note: '对比度、缓动、渐变、SVG，细节决定质感', symbol: 'palette' },
-  visual: { title: '视觉编程', note: '着色器与节点式创作，自己生成画面', symbol: 'wave' },
-  threeD: { title: '3D 设计', note: '建模、扫描与 Web 端预览', symbol: 'cube' },
-  build: { title: '开发与构建', note: '把设计写成能跑的产品', symbol: 'code' },
-  ai: { title: 'AI 生成', note: '一句提示词出界面，再交给工程', symbol: 'spark' },
-  capture: { title: '录屏与剪辑', note: '把成品录成演示，剪成能发的视频', symbol: 'record' },
-  workspace: { title: '效率与协作', note: '收素材、写笔记、管项目、开会', symbol: 'grid' },
-  sound: { title: '音频与音效', note: '配音与音效，补上听感', symbol: 'sound' }
+  design: { title: '设计素材', note: '画布、图标、字体、配色与细节打磨', symbol: 'window' },
+  components: { title: '组件库', note: '复制进项目就能改的界面与动效模块', symbol: 'stack' },
+  motion3d: { title: '动效 3D', note: '交互动效、着色器视觉编程与 3D 创作', symbol: 'cube' },
+  aiDev: { title: 'AI 编程', note: 'AI 界面生成、代码编辑器与编程智能体', symbol: 'spark' },
+  mediaWork: { title: '录屏效率', note: '产品演示录屏剪辑、音效与日常协作', symbol: 'record' }
 }
 
 const out = `// 由 scripts/build-catalogs.mjs 从 mac 版 Swift 源生成，别手改
